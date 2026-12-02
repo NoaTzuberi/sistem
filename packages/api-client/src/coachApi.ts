@@ -363,7 +363,8 @@ export function createCoachApi(client: AxiosInstance) {
       // Already running: that one is the answer.
       const running: unknown = axios.isAxiosError(error) && error.response?.status === 409 ? error.response.data?.recommendation : undefined;
       if (running) return running as AiRecommendationOf<T>;
-      throw new Error(extractErrorMessage(error, "Couldn't start the AI draft. Please try again."));
+      // Unchanged: the screen needs the status (503 = AI off on this server) and the code, not just the text.
+      throw error;
     }
   }
 

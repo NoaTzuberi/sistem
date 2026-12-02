@@ -14,13 +14,15 @@ interface NewPlanStartOptionsProps {
   traineeId: string;
   /** How many workouts the AI draft that would be loaded has; undefined = no ready draft. */
   aiWorkoutCount: number | undefined;
+  /** Why there is no AI draft to use; null = none was made yet. */
+  aiProblem: string | null;
   /** "חלוקת אימונים": the AI draft sheet (split cards, regenerate). */
   onOpenSplits: () => void;
   labelledBy: string;
 }
 
 /** Step 2, "איך להתחיל?": three option cards (the one selected look) and the training-split row. */
-export function NewPlanStartOptions({ popover, traineeId, aiWorkoutCount, onOpenSplits, labelledBy }: NewPlanStartOptionsProps) {
+export function NewPlanStartOptions({ popover, traineeId, aiWorkoutCount, aiProblem, onOpenSplits, labelledBy }: NewPlanStartOptionsProps) {
   const language = useLanguage();
   const text = useCopy(sharedCopy).newPlanFlow;
   const aiStatus = useCopy(aiDraftCopy).status;
@@ -43,7 +45,7 @@ export function NewPlanStartOptions({ popover, traineeId, aiWorkoutCount, onOpen
       id: 'ai',
       icon: 'spark',
       label: text.ai,
-      hint: popover.canUseAi && aiWorkoutCount !== undefined ? formatPlural(language, text.aiHint, aiWorkoutCount) : popover.canUseAi ? aiStatus.ready : text.aiNone,
+      hint: popover.canUseAi && aiWorkoutCount !== undefined ? formatPlural(language, text.aiHint, aiWorkoutCount) : popover.canUseAi ? aiStatus.ready : (aiProblem ?? text.aiNone),
       disabled: !popover.canUseAi,
     },
   ];

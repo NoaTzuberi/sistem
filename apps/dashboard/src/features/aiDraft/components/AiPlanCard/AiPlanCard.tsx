@@ -100,15 +100,9 @@ export function AiPlanCard({ ai, disabled, onOpenInBuilder, onOpenOptions }: AiP
           <div className="ai-plan-state" aria-live="polite">
             {ai.isLoading && <p>{shared.common.loading}</p>}
             {ai.error && <p className="ai-plan-error">{ai.error}</p>}
-            {unavailableReason && <p>{unavailableReason}</p>}
             {!ai.isLoading && !latest && !unavailableReason && <p>{copy.training.none}</p>}
             {running && <p>{copy.training.generating}</p>}
-            {latest?.status === 'failed' && latest.error && (
-              <p className="ai-plan-error">
-                {copy.training.failedPrefix} {latest.error.message}
-              </p>
-            )}
-            {ai.startError && <p className="ai-plan-error">{ai.startError}</p>}
+            {ai.problem && <p className="ai-plan-error">{ai.problem}</p>}
           </div>
           {!unavailableReason && !running && !ai.isLoading && (
             <div className="ai-plan-actions">

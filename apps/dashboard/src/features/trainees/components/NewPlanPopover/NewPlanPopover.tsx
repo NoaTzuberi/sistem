@@ -17,6 +17,8 @@ interface NewPlanPopoverProps {
   traineeId: string;
   /** How many workouts the AI draft that would be loaded has; undefined = there is no ready draft. */
   aiWorkoutCount: number | undefined;
+  /** Why there is no AI draft to use (AI off, the last run failed / took too long); null = none was made yet. */
+  aiProblem: string | null;
   /** "חלוקת אימונים": the AI draft sheet (split cards, regenerate). */
   onOpenAiOptions: () => void;
 }
@@ -27,7 +29,7 @@ interface NewPlanPopoverProps {
  * popover under the Plans toolbar: it grows from its corner, closes on Esc / a press outside / ✕, and gives
  * the focus back to what opened it. The steps slide in from the reading side (a fade under reduced motion).
  */
-export function NewPlanPopover({ popover, traineeId, aiWorkoutCount, onOpenAiOptions }: NewPlanPopoverProps) {
+export function NewPlanPopover({ popover, traineeId, aiWorkoutCount, aiProblem, onOpenAiOptions }: NewPlanPopoverProps) {
   const language = useLanguage();
   const shared = useCopy(sharedCopy);
   const text = shared.newPlanFlow;
@@ -173,7 +175,7 @@ export function NewPlanPopover({ popover, traineeId, aiWorkoutCount, onOpenAiOpt
         )}
 
         {step === 2 && (
-          <NewPlanStartOptions popover={popover} traineeId={traineeId} aiWorkoutCount={aiWorkoutCount} onOpenSplits={onOpenAiOptions} labelledBy={titleId} />
+          <NewPlanStartOptions popover={popover} traineeId={traineeId} aiWorkoutCount={aiWorkoutCount} aiProblem={aiProblem} onOpenSplits={onOpenAiOptions} labelledBy={titleId} />
         )}
 
         {popover.error && (

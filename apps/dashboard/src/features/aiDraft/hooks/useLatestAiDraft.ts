@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AiRecommendation, AiRecommendationType } from '@sistem/types';
-import { getActiveLanguage, useLoad } from '@sistem/shared';
+import { getActiveLanguage, sharedCopy, useLoad } from '@sistem/shared';
 import { generateAiRecommendation, getLatestAiRecommendation } from '../../../services/coach/coachService';
 import {AI_DRAFT_POLL_MS} from '../data/aiDraftDisplay';
 import { aiDraftCopy } from '../copy';
+import { describeAiFailure, describeAiStartError } from '../data/aiDraftErrors';
 
 function isRunning(recommendation: AiRecommendation | null | undefined): boolean {
   return recommendation?.status === 'pending' || recommendation?.status === 'running';
@@ -33,14 +34,20 @@ export function useLatestAiDraft<T extends AiRecommendationType = 'training_plan
       await generateAiRecommendation(traineeId, type, options);
       reload();
     } catch (failure) {
-      setStartError(failure instanceof Error ? failure.message : aiDraftCopy[getActiveLanguage()].training.loadError);
+      const language = getActiveLanguage();
+      setStartError(describeAiStartError(failure, aiDraftCopy[language].training, sharedCopy[language].common.noConnection));
     } finally {
       setIsStarting(false);
     }
   }, [traineeId, type, reload]);
 
+  const training = aiDraftCopy[getActiveLanguage()].training;
+  // The one line every screen shows when there is no draft to use: AI off on the server, the start failed, or the last run failed.
+  const problem = startError ?? (data?.unavailableReason ? training.unavailable : latest?.status === 'failed' ? describeAiFailure(latest.error, training) : null);
+
   return {
     latest,
+    problem,
     /** The newest draft when it is ready to load. */
     ready: latest?.status === 'ready' && latest.output ? latest : null,
     running,

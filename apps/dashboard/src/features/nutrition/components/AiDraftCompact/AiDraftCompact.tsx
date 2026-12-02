@@ -29,13 +29,7 @@ export function AiDraftCompact({ ai, hiddenDraft, onShow }: AiDraftCompactProps)
           {aiCopy.nutrition.title}
         </h3>
         {running && <p className="nb-ai-compact-line">{aiCopy.nutrition.generating}</p>}
-        {unavailableReason && <p className="nb-ai-compact-line">{unavailableReason}</p>}
-        {latest?.status === 'failed' && latest.error && (
-          <p className="nb-ai-compact-line nb-ai-compact-error">
-            {aiCopy.training.failedPrefix} {latest.error.message}
-          </p>
-        )}
-        {ai.startError && <p className="nb-ai-compact-line nb-ai-compact-error">{ai.startError}</p>}
+        {ai.problem && <p className="nb-ai-compact-line nb-ai-compact-error">{ai.problem}</p>}
       </div>
       <div className="nb-ai-compact-actions">
         {hiddenDraft && (

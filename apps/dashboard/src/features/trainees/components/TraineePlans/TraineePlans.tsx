@@ -111,6 +111,7 @@ export function TraineePlans({ trainee, plansLoad, wantsNewPlan, onNewPlanHandle
             previous={previous}
             canStart={selected.time !== 'past' && daysUntil(selected.weekStartDate) <= STARTABLE_DAYS}
             hasAiDraft={ai.ready !== null}
+            aiProblem={ai.problem}
             onStart={(method) => startWeek(method, selected.weekStartDate)}
           />
         </WeekHero>
@@ -156,6 +157,7 @@ export function TraineePlans({ trainee, plansLoad, wantsNewPlan, onNewPlanHandle
           popover={popover}
           traineeId={trainee.id}
           aiWorkoutCount={ai.ready?.output?.workouts.length}
+          aiProblem={ai.problem}
           onOpenAiOptions={() => {
             popover.close();
             setIsAiSheetOpen(true);

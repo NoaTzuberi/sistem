@@ -131,15 +131,9 @@ export function AiDraftSheet({ isOpen, onClose, traineeId, ai, config, linkedRec
       <div className="ai-sheet-status" aria-live="polite">
         {ai.isLoading && <p className="ai-sheet-muted">{shared.common.loading}</p>}
         {ai.error && <p className="ai-sheet-error">{ai.error}</p>}
-        {unavailableReason && <p className="ai-sheet-muted">{unavailableReason}</p>}
         {!ai.isLoading && !latest && !unavailableReason && <p className="ai-sheet-muted">{copy.training.none}</p>}
         {running && <p className="ai-sheet-muted">{copy.training.generating}</p>}
-        {latest?.status === 'failed' && latest.error && (
-          <p className="ai-sheet-error">
-            {copy.training.failedPrefix} {latest.error.message}
-          </p>
-        )}
-        {ai.startError && <p className="ai-sheet-error">{ai.startError}</p>}
+        {ai.problem && <p className="ai-sheet-error">{ai.problem}</p>}
       </div>
 
       {output && options.length > 0 && (

@@ -26,6 +26,9 @@ export const en: CopyShape<typeof he> = {
     tryAgain: 'Try again',
     generating: 'Generating the draft… this can take a minute.',
     failedPrefix: "Couldn't generate an AI draft:",
+    // DRAFT translations of the owner's Hebrew.
+    unavailable: 'AI drafts aren’t available right now. You can start from scratch or duplicate a plan.',
+    timedOut: 'This is taking too long, try again.',
     replaceConfirm: 'Replace the workouts in this plan with the AI draft?',
     reviewNote: 'AI draft — review and edit everything before publishing. Only you see it; the trainee sees the plan only after you publish.',
     reviewBadge: 'AI draft — review before publishing',

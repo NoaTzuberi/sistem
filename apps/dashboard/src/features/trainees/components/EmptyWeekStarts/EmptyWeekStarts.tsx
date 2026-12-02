@@ -14,11 +14,13 @@ interface EmptyWeekStartsProps {
   canStart: boolean;
   /** A ready AI draft exists. */
   hasAiDraft: boolean;
+  /** Why there is no AI draft to use (AI off, the last run failed / took too long). */
+  aiProblem?: string | null;
   onStart: (method: PlanStartMethod) => void;
 }
 
 /** An empty week: a quiet hello and three big ways to start it — each opens the new-plan popover on this week and method. */
-export function EmptyWeekStarts({ week, previous, canStart, hasAiDraft, onStart }: EmptyWeekStartsProps) {
+export function EmptyWeekStarts({ week, previous, canStart, hasAiDraft, aiProblem, onStart }: EmptyWeekStartsProps) {
   const language = useLanguage();
   const shared = useCopy(sharedCopy);
   const copy = useCopy(traineesCopy);
@@ -60,7 +62,7 @@ export function EmptyWeekStarts({ week, previous, canStart, hasAiDraft, onStart 
               <Icon name="spark" />
             </span>
             <b>{ai.training.title}</b>
-            {hasAiDraft && <small>{copy.aiReadyTag}</small>}
+            {hasAiDraft ? <small>{copy.aiReadyTag}</small> : aiProblem && <small>{aiProblem}</small>}
           </button>
         </div>
       ) : (

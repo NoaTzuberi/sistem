@@ -27,6 +27,9 @@ export const he = {
     tryAgain: 'ניסיון נוסף',
     generating: 'יוצרת את הטיוטה… זה יכול לקחת דקה.',
     failedPrefix: 'לא הצלחנו ליצור טיוטת AI:',
+    // Owner's wording (2026-12-02), DRAFT: the AI service is off / out of quota / not answering; a draft that took too long.
+    unavailable: 'יצירת טיוטת AI לא זמינה כרגע. אפשר להתחיל מאפס או לשכפל תוכנית',
+    timedOut: 'זה לוקח יותר מדי זמן, נסי שוב',
     replaceConfirm: 'להחליף את האימונים בתוכנית הזו בטיוטת ה־AI?',
     reviewNote: 'טיוטת AI — בדקי וערכי הכול לפני פרסום. רק את רואה אותה; המתאמנת רואה את התוכנית רק אחרי שתפרסמי.',
     reviewBadge: 'טיוטת AI — לבדוק לפני פרסום',
