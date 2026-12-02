@@ -6,6 +6,7 @@ import { useAuth } from '../../../services/auth/AuthContext';
 import { enableOwnCoachMode } from '../../../services/admin/adminService';
 import { hasRole } from '../../auth/data/roles';
 import { adminCopy } from '../copy';
+import { adminErrorText } from '../data/adminErrors';
 
 /**
  * "Coach mode for my account": the server adds the coach role + her profile to THIS account (idempotent),
@@ -25,7 +26,7 @@ export function useOwnCoachMode() {
       updateUser(await enableOwnCoachMode());
       navigate(ROUTES.HOME);
     } catch (failure) {
-      setError((failure instanceof Error && failure.message) || copy.actionError);
+      setError(adminErrorText(failure, copy));
     } finally {
       setIsBusy(false);
     }

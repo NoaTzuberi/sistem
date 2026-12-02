@@ -34,6 +34,18 @@ describe('admin: coach mode on her own account', () => {
     trainee = await createTestUser('trainee@example.com', { coachId: coach.user._id });
   });
 
+  it('answers what the dashboard maps: 200 as admin, 401 without a session, 404 without a code for no such route', async () => {
+    expect((await enable(admin.token)).status).toBe(200);
+    expect((await api.request('GET', '/admin/users?q=coach', { token: admin.token })).status).toBe(200);
+    const signedOut = await api.request<{ code?: string }>('POST', '/admin/me/coach-mode');
+    expect(signedOut.status).toBe(401);
+    expect(signedOut.body.code).toBeTruthy();
+    // An older server without the route: Express's own 404, never the API's JSON code.
+    const missing = await api.request<{ code?: string } | string>('POST', '/admin/me/no-such-route', { token: admin.token });
+    expect(missing.status).toBe(404);
+    expect(typeof missing.body === 'object' && missing.body !== null ? missing.body.code : undefined).toBeUndefined();
+  });
+
   it('refuses a non-admin', async () => {
     for (const user of [coach, trainee]) {
       expect((await enable(user.token)).status).toBe(403);

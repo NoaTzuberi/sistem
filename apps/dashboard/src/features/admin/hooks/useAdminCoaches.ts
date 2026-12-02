@@ -3,12 +3,13 @@ import type { AdminCoach, CoachPasswordLinkResponse } from '@sistem/types';
 import { useCopy, useLoad } from '@sistem/shared';
 import { createCoach, createResetLink, listCoaches, resendPasswordLink, setCoachStatus } from '../../../services/admin/adminService';
 import { adminCopy } from '../copy';
+import { adminErrorText } from '../data/adminErrors';
 
 /** The admin's coach list and its actions (create, new password link, reset link, pause / reactivate). */
 export function useAdminCoaches() {
   const copy = useCopy(adminCopy);
   const load = useCallback(() => listCoaches(), []);
-  const { data: coaches, error, isLoading, reload } = useLoad(load, copy.loadError);
+  const { data: coaches, error, isLoading, reload } = useLoad(load, copy.loadError, (failure) => adminErrorText(failure, copy, copy.loadError));
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string>();
   const [link, setLink] = useState<CoachPasswordLinkResponse | null>(null);
@@ -20,8 +21,8 @@ export function useAdminCoaches() {
     try {
       await action();
       reload();
-    } catch {
-      setActionError(copy.actionError);
+    } catch (failure) {
+      setActionError(adminErrorText(failure, copy));
     } finally {
       setBusyId(null);
     }

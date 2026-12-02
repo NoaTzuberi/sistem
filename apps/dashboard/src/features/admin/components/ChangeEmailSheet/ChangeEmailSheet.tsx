@@ -5,6 +5,7 @@ import { useCopy } from '@sistem/shared';
 import { PillButton } from '../../../../components/common/PillButton/PillButton';
 import { SideSheet } from '../../../../components/common/SideSheet/SideSheet';
 import { adminCopy } from '../../copy';
+import { adminErrorText } from '../../data/adminErrors';
 import './ChangeEmailSheet.css';
 
 interface ChangeEmailSheetProps {
@@ -35,7 +36,7 @@ export function ChangeEmailSheet({ user, onClose, onSave }: ChangeEmailSheetProp
     try {
       await onSave(user, email.trim());
     } catch (saveError) {
-      setError((saveError instanceof Error && saveError.message) || copy.changeEmailError);
+      setError(adminErrorText(saveError, copy, copy.changeEmailError));
     } finally {
       setIsSaving(false);
     }

@@ -5,19 +5,17 @@ import { useCopy } from '@sistem/shared';
 import type { CopyShape } from '@sistem/shared';
 import { changeUserEmail, createUserResetLink, searchUsers } from '../../../services/admin/adminService';
 import { adminCopy } from '../copy';
+import { adminErrorText } from '../data/adminErrors';
 import type { he } from '../copy/he';
 
 const MIN_QUERY_LENGTH = 2;
 
 type AdminCopy = CopyShape<typeof he>;
 
-/** What went wrong, in words: an old server (no route), no admin role, a short query — else the generic line. */
+/** A short query in words; everything else through the admin page's one mapper. */
 function searchErrorText(error: unknown, copy: AdminCopy): string {
-  const answer = extractErrorStatus(error);
-  if (answer?.status === 404 && !answer.code) return copy.usersNotDeployed;
-  if (answer?.status === 403) return copy.usersNoAdmin;
-  if (answer?.code === 'admin_user_search_short') return copy.usersSearchShort;
-  return copy.usersLoadError;
+  if (extractErrorStatus(error)?.code === 'admin_user_search_short') return copy.usersSearchShort;
+  return adminErrorText(error, copy, copy.usersLoadError);
 }
 
 /**
@@ -58,7 +56,7 @@ export function useAdminUsers() {
     try {
       setLink(await createUserResetLink(user.id));
     } catch (error) {
-      setActionError((error instanceof Error && error.message) || copy.actionError);
+      setActionError(adminErrorText(error, copy));
     } finally {
       setBusyId(null);
     }

@@ -5,6 +5,7 @@ import { useCopy } from '@sistem/shared';
 import { PillButton } from '../../../../components/common/PillButton/PillButton';
 import { SideSheet } from '../../../../components/common/SideSheet/SideSheet';
 import { adminCopy } from '../../copy';
+import { adminErrorText } from '../../data/adminErrors';
 import { PasswordLink } from '../PasswordLink/PasswordLink';
 import './CreateCoachSheet.css';
 
@@ -38,7 +39,7 @@ export function CreateCoachSheet({ isOpen, onClose, onCreate }: CreateCoachSheet
     try {
       setResult(await onCreate(name.trim(), email.trim()));
     } catch (createError) {
-      setError((createError instanceof Error && createError.message) || copy.createError);
+      setError(adminErrorText(createError, copy, copy.createError));
     } finally {
       setIsSaving(false);
     }
