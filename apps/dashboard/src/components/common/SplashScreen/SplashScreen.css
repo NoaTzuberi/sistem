@@ -1,0 +1,151 @@
+/* Same as apps/mobile SplashScreen (mirror it). The full pink stage over the whole viewport (the LARGE
+   viewport height, so nothing white shows under iOS Safari's floating toolbar). */
+
+/* The page behind it (Safari's bars, overscroll) takes the stage's bottom pink while it shows. */
+html:has(.splash-screen),
+html:has(.splash-screen) body {
+  background-color: var(--color-stage-full-bottom);
+}
+
+.splash-screen {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-splash);
+  height: 100vh;
+  height: 100lvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding-inline: var(--space-4);
+  background: var(--surface-profile-stage);
+  color: var(--color-splash-text);
+  text-align: center;
+}
+
+.splash-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--opacity-profile-grain);
+  mix-blend-mode: multiply;
+  background-image: var(--texture-profile-grain);
+  pointer-events: none;
+}
+
+.splash-screen > * {
+  position: relative;
+  z-index: var(--z-raised);
+}
+
+.splash-screen .splash-mark {
+  height: var(--size-splash-mark);
+  /* One breath each way: in, then out. */
+  animation: splash-breathe var(--duration-splash-breathe) ease-in-out infinite alternate;
+}
+
+.splash-bar {
+  position: relative;
+  width: var(--width-splash-bar);
+  height: var(--height-splash-bar);
+  overflow: hidden;
+  border-radius: var(--radius-round);
+  background: var(--color-splash-track);
+}
+
+.splash-bar::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--color-splash-shimmer);
+  animation: splash-shimmer var(--duration-splash-shimmer) var(--ease-standard) infinite;
+}
+
+/* The shimmer runs in reading direction. */
+[dir='rtl'] .splash-bar {
+  transform: scaleX(-1);
+}
+
+.splash-text {
+  margin: 0;
+  color: var(--color-splash-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  animation: splash-text-in var(--duration-splash-text) var(--ease-out) both;
+}
+
+.splash-refresh {
+  min-height: var(--touch-target-min);
+  padding-inline: var(--space-4);
+  border: none;
+  border-radius: var(--radius-round);
+  background: var(--surface-splash-button);
+  color: var(--color-splash-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  animation: splash-text-in var(--duration-splash-text) var(--ease-out) both;
+  transition: background-color var(--transition-press) var(--ease-press);
+}
+
+@media (hover: hover) {
+  .splash-refresh:hover {
+    background: var(--surface-splash-button-press);
+  }
+}
+
+.splash-refresh:active {
+  background: var(--surface-splash-button-press);
+}
+
+.splash-refresh:focus-visible {
+  outline: 2px solid var(--color-splash-text);
+  outline-offset: 2px;
+}
+
+@keyframes splash-breathe {
+  from {
+    transform: scale(1);
+    opacity: var(--opacity-splash-breathe);
+  }
+  to {
+    transform: scale(var(--scale-splash-breathe));
+    opacity: 1;
+  }
+}
+
+@keyframes splash-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes splash-text-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Still: the mark at rest, the shimmer parked in the middle of its track. */
+@media (prefers-reduced-motion: reduce) {
+  .splash-screen .splash-mark,
+  .splash-bar::after {
+    animation: none;
+  }
+
+  .splash-bar::after {
+    inset-inline-start: 30%;
+  }
+}

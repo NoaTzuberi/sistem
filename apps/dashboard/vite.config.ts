@@ -1,4 +1,6 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
+import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // The sub-path the app is served from. Set only by the GitHub Pages workflow
@@ -19,10 +21,21 @@ function apiProxyTarget(mode: string): string {
   }
 }
 
+/**
+ * Dev server only: the inline splash in index.html shows the mark from packages/tokens/brand (outside this
+ * app's folder). `vite build` rewrites that relative path itself; the dev server needs it as /@fs/.
+ */
+const brandDir = fileURLToPath(new URL('../../packages/tokens/brand/', import.meta.url))
+const bootSplashLogoInDev: Plugin = {
+  name: 'boot-splash-logo-in-dev',
+  apply: 'serve',
+  transformIndexHtml: (html) => html.replaceAll('../../packages/tokens/brand/', `/@fs${brandDir}`),
+}
+
 // Port 5174 so the dashboard runs next to the mobile app (5173) with `npm run dev:all`.
 export default defineConfig(({ mode }) => ({
   base: basePath,
-  plugins: [react()],
+  plugins: [react(), bootSplashLogoInDev],
   server: {
     port: 5174,
     strictPort: true,
