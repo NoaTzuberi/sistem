@@ -57,7 +57,7 @@ export function CoachesPage() {
       </header>
 
       <main className="coaches-main">
-        <PageHeader title={copy.title} subtitle={copy.subtitle}>
+        <PageHeader title={copy.title} subtitle={copy.subtitle} isDisplayTitle>
           <div className="coaches-header-actions">
             {ownCoachMode.isOffered && (
               <PillButton disabled={ownCoachMode.isBusy} aria-busy={ownCoachMode.isBusy} onClick={() => void ownCoachMode.enable()}>
@@ -123,7 +123,7 @@ export function CoachesPage() {
                             </PillButton>
                           )}
                           {coach.status === 'active' ? (
-                            <PillButton size="sm" variant="danger" disabled={isBusy} onClick={() => admin.askSuspend(coach)}>
+                            <PillButton size="sm" className="coaches-suspend" disabled={isBusy} onClick={() => admin.askSuspend(coach)}>
                               {copy.suspend}
                             </PillButton>
                           ) : (

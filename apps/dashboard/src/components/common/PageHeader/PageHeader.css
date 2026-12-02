@@ -20,6 +20,16 @@
   text-wrap: balance;
 }
 
+.page-title-display {
+  font-family: var(--font-display);
+  font-style: var(--font-display-style);
+  font-weight: var(--font-display-weight);
+  font-size: var(--text-display-2xl);
+  line-height: var(--line-height-display);
+  text-transform: var(--font-display-case);
+  letter-spacing: 0; /* Hebrew is never letter-spaced */
+}
+
 .page-subtitle {
   margin: 8px 0 0;
   font-size: var(--text-sm);
@@ -29,5 +39,9 @@
 @media (max-width: 860px) { /* = --breakpoint-dash-nav */
   .page-title {
     font-size: var(--text-3xl);
+  }
+
+  .page-title-display {
+    font-size: var(--text-display-xl);
   }
 }
