@@ -29,6 +29,12 @@ export const he = {
     logout: 'התנתקות',
     listSeparator: ', ',
   },
+  // The branded loading screen (SplashScreen). Owner's wording (2026-12-02), DRAFT.
+  splash: {
+    slow: 'מעירים את השרת… עוד רגע',
+    failed: 'משהו לא נטען. נסי לרענן',
+    refresh: 'רענון',
+  },
   // Each language by its own name, in both locales (the Settings picker).
   languageNames: { he: 'עברית', en: 'English' },
   // The two-letter labels of the compact toggle (LanguageToggle), the same in both locales.

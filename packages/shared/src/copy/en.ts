@@ -27,6 +27,12 @@ export const en: CopyShape<typeof he> = {
     logout: 'Log Out',
     listSeparator: ', ',
   },
+  // The branded loading screen (SplashScreen). DRAFT translations of the owner's Hebrew.
+  splash: {
+    slow: 'Waking up the server… one moment',
+    failed: 'Something didn’t load. Try refreshing',
+    refresh: 'Refresh',
+  },
   languageNames: { he: 'עברית', en: 'English' },
   // The two-letter labels of the compact toggle (LanguageToggle), the same in both locales.
   languageShort: { he: 'עב', en: 'EN' },

@@ -1,0 +1,20 @@
+/* Components · splash — the branded loading screen (SplashScreen in both apps + the inline copy in each
+   index.html, which repeats these values as hex: keep them in step). It sits on the full pink stage
+   (--surface-profile-stage + --texture-profile-grain; edges --color-stage-full-top / -bottom). */
+:root {
+  --size-splash-mark: 88px;                 /* The Sistem mark (height; the file keeps its own ratio) */
+  --width-splash-bar: 64px;                 /* The thin progress shimmer under it */
+  --height-splash-bar: 3px;
+  --color-splash-track: color-mix(in srgb, var(--color-on-primary) 30%, transparent);
+  --color-splash-shimmer: var(--color-on-primary);
+  --color-splash-text: var(--color-on-primary);
+  --surface-splash-button: color-mix(in srgb, var(--color-on-primary) 22%, transparent);   /* The soft "refresh" pill */
+  --surface-splash-button-press: color-mix(in srgb, var(--color-on-primary) 32%, transparent);
+  --scale-splash-breathe: 1.04;
+  --opacity-splash-breathe: 0.9;            /* The mark breathes 0.9 → 1 */
+  --duration-splash-breathe: 1.6s;          /* One breath (ease-in-out, both ways) */
+  --duration-splash-shimmer: 1.2s;          /* One pass of the shimmer */
+  --duration-splash-text: 400ms;            /* The slow-load line / the timeout fading in */
+  --duration-splash-fade: 200ms;            /* The inline splash leaving once React draws */
+  --z-splash: 2000;                         /* Over everything, the modal too */
+}

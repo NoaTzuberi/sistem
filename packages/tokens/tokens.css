@@ -23,6 +23,7 @@
 @import './components/controls.css';
 @import './components/sheets.css';
 @import './components/slide.css';
+@import './components/splash.css';
 
 /* Domains: one screen family each. Coach comes after nutrition (two names are defined in both; coach's win). */
 @import './domains/auth.css';
