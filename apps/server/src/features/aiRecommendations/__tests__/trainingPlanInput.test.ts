@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import type { AiTraineeProfile, PatternId } from '@sistem/types';
-import { ageInYears, buildKnowledgeQuery, buildTraineeProfile, scrubFreeText } from '../trainingPlan/trainingPlanProfile';
+import { buildKnowledgeQuery, buildTraineeProfile, toCurrentTraineeProfile } from '../trainingPlan/trainingPlanProfile';
 import { accessForProfile, aliasFor, allowedEquipment, selectFamilyCandidates } from '../trainingPlan/trainingPlanCandidates';
 import type { FamilyPoolEntry } from '../trainingPlan/trainingPlanCandidates';
 import { buildSplitMenu, neededPatterns } from '../trainingPlan/trainingPlanSplits';
 import { mergeTrainingConfig } from '../../trainingSplits/trainingSplit.service';
 import { buildTrainingPlanSchema, buildTrainingPlanUserMessage } from '../trainingPlan/trainingPlanPrompt';
-import { FREE_TEXT_MAX_LENGTH, MAX_CANDIDATES } from '../trainingPlan/trainingPlan.constants';
+import { MAX_CANDIDATES } from '../trainingPlan/trainingPlan.constants';
 
 // Phase 12 / 12b: what the model is told about a trainee (minimized), which exercise families it may
 // choose from (chosen in code), and which splits.
@@ -21,7 +21,6 @@ function profile(overrides: Partial<AiTraineeProfile> = {}): AiTraineeProfile {
     muscleFocus: [],
     equipment: ['full_gym'],
     recoveryFlags: [],
-    notes: {},
     ...overrides,
   };
 }
@@ -46,72 +45,53 @@ function family(name: string, patterns: PatternId[], variants = ['barbell']): Fa
   };
 }
 
-describe('scrubFreeText', () => {
-  it('removes emails and phone numbers', () => {
-    expect(scrubFreeText('Write me at maya.t@example.com or call 054-123-4567')).toBe(
-      'Write me at [email removed] or call [phone removed]',
-    );
-    expect(scrubFreeText('+972 54 123 4567 anytime')).toBe('[phone removed] anytime');
-  });
+describe('buildTraineeProfile (AI_MODE: the anonymized payload)', () => {
+  const answers = {
+    birthDate: new Date('1995-10-08T00:00:00Z'),
+    height: 165.4,
+    weight: 60.6,
+    gender: 'female',
+    goals: ['build_muscle'],
+    trainingFrequency: { minDays: 3, maxDays: 4, flexibleSchedule: true },
+    preferredActivities: ['pilates'],
+    exercisePreferences: { favoriteExerciseNotes: 'Hip thrusts like Dana showed me', improvementExerciseNotes: 'pull-ups', muscleFocus: ['glutes'] },
+    equipment: ['full_gym'],
+    recovery: { flags: ['has_injury_or_limitation'], notes: 'Maya here, knee surgery on 12/03/2024 — call 054-123-4567' },
+  };
 
-  it('keeps training numbers', () => {
-    const text = 'Did 3x10 squats at 60-80 kg in 2019, knee hurt after 12.5 km';
-    expect(scrubFreeText(text)).toBe(text);
-  });
-
-  it('trims to the limit and drops empty text', () => {
-    const long = 'a'.repeat(FREE_TEXT_MAX_LENGTH + 50);
-    expect(scrubFreeText(long)).toHaveLength(FREE_TEXT_MAX_LENGTH + 1);
-    expect(scrubFreeText(long)?.endsWith('…')).toBe(true);
-    expect(scrubFreeText('   ')).toBeUndefined();
-    expect(scrubFreeText(undefined)).toBeUndefined();
-  });
-});
-
-describe('buildTraineeProfile', () => {
-  it('sends age (not the birth date), rounded numbers and ids — never a name or email', () => {
-    const result = buildTraineeProfile(
-      {
-        birthDate: new Date('1995-10-08T00:00:00Z'),
-        height: 165.4,
-        weight: 60.6,
-        gender: 'female',
-        goals: ['build_muscle'],
-        trainingFrequency: { minDays: 3, maxDays: 4, flexibleSchedule: true },
-        preferredActivities: ['pilates'],
-        exercisePreferences: { favoriteExerciseNotes: 'Hip thrusts, mail maya@x.io', muscleFocus: ['glutes'] },
-        equipment: ['full_gym'],
-        recovery: { flags: ['nothing_to_add'], notes: '  ' },
-      },
-      NOW,
-    );
+  it('sends exactly the allowed fields: an age band, option ids and her limitations sanitized', () => {
+    const result = buildTraineeProfile(answers, NOW, ['Maya Levi', 'Dana Coach']);
 
     expect(result).toEqual({
-      ageYears: 30, // her birthday is tomorrow
-      heightCm: 165,
-      weightKg: 61,
+      ageRange: '25–34', // 30: her birthday is tomorrow
       gender: 'female',
       goals: ['build_muscle'],
       trainingDays: { min: 3, max: 4, flexible: true },
       preferredActivities: ['pilates'],
       muscleFocus: ['glutes'],
       equipment: ['full_gym'],
-      recoveryFlags: [],
-      notes: { favoriteExercises: 'Hip thrusts, mail [email removed]', exercisesToImprove: undefined, recovery: undefined },
+      recoveryFlags: ['has_injury_or_limitation'],
+      limitations: '[removed] here, knee surgery on [removed] — call [removed]',
     });
-    const json = JSON.stringify(result);
-    expect(json).not.toContain('1995');
-    expect(json).not.toContain('@');
   });
 
-  it('computes age on the birthday', () => {
-    expect(ageInYears(new Date('1995-10-07T00:00:00Z'), NOW)).toBe(31);
+  it('never carries her name, contacts, birth date, body numbers or other free text', () => {
+    const json = JSON.stringify(buildTraineeProfile(answers, NOW, ['Maya Levi', 'Dana Coach']));
+    for (const leak of ['Maya', 'Dana', '1995', '2024', '054', '165', '60', 'Hip thrusts', 'pull-ups']) {
+      expect(json).not.toContain(leak);
+    }
+    for (const field of ['ageYears', 'birthDate', 'heightCm', 'weightKg', 'notes', 'name', 'email', 'phone']) {
+      expect(json).not.toContain(`"${field}"`);
+    }
+  });
+
+  it('shows a draft stored before AI_MODE in the current shape', () => {
+    const old = { ...profile(), ageYears: 41, heightCm: 170, weightKg: 70, notes: { recovery: 'bad back', favoriteExercises: 'x' } };
+    expect(toCurrentTraineeProfile(old)).toEqual({ ...profile(), ageRange: '35–44', limitations: 'bad back' });
   });
 
   it('builds the knowledge search from answer ids only (no free text to the embeddings provider)', () => {
-    const query = buildKnowledgeQuery(
-      profile({ recoveryFlags: ['has_injury_or_limitation'], notes: { recovery: 'my left knee hurts' } }),
-    );
+    const query = buildKnowledgeQuery(profile({ recoveryFlags: ['has_injury_or_limitation'], limitations: 'my left knee hurts' }));
     expect(query).toContain('build muscle');
     expect(query).toContain('Training 3-4 days a week');
     expect(query).toContain('has injury or limitation');

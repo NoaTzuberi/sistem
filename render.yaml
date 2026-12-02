@@ -36,11 +36,12 @@ services:
         sync: false
       - key: VOYAGE_API_KEY
         sync: false
-      # Read only when AI_PAID_TIER is 'true': in production the AI stays off on the free tier (PRD §14).
       - key: GEMINI_API_KEY
         sync: false
-      - key: AI_PAID_TIER
-        value: "false"
+      # off | free_anonymized | paid (PRD §14). free_anonymized: the Gemini free tier with the anonymized payload
+      # only (features/ai/aiPrivacy.ts). Replaces AI_PAID_TIER (still read as an alias when AI_MODE is unset).
+      - key: AI_MODE
+        value: free_anonymized
       # Public, not secrets: the bases of the links the server hands out (invite /join → trainee app,
       # set-password → dashboard). Required — the server refuses to start without them. Pages uses
       # hash routing, so both end with '/#'.

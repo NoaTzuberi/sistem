@@ -15,7 +15,8 @@ import { LANGUAGE_NAMES } from '../aiRecommendation.constants';
 // Bump the version whenever the prompt or schema changes: it is stored with every
 // recommendation, so drafts can be compared by prompt.
 // v2 (Phase 15): the coach-facing texts are written in the coach's language.
-export const NUTRITION_PLAN_PROMPT_VERSION = 'nutrition-plan-v2';
+// v3 (AI_MODE): the anonymized profile — age band; no height, weight, sex, target weight, bmr or tdee.
+export const NUTRITION_PLAN_PROMPT_VERSION = 'nutrition-plan-v3';
 
 export function buildNutritionPlanSystemPrompt(language: Language): string {
   return `You draft a daily meal structure for a personal coach who uses exchange lists ("portions"). Every food in the list is one portion of its group (protein, carb, fat, snack); vegetables are free and not counted. The coach reviews and edits your draft and decides what the trainee sees. You never address the trainee.
@@ -119,10 +120,11 @@ export function buildNutritionPlanUserMessage(
   slots: string[],
   candidates: FoodCandidate[],
 ): string {
-  // The calculation without the parts the model must not touch twice (portions go separately).
-  const { dailyPortions, groupKcal, ...numbers } = calculation;
+  // The calculation without the parts the model must not touch twice (portions go separately), and without
+  // bmr / tdee: they are her body numbers in another form, and the draft needs only the target and the change.
+  const { dailyPortions, groupKcal, bmr: _bmr, tdee: _tdee, ...numbers } = calculation;
   return [
-    'TRAINEE PROFILE (JSON; ids are her onboarding answers; freeText is her own words):',
+    'TRAINEE PROFILE (JSON; ids are her onboarding answers; freeText is her own words, with personal details removed):',
     JSON.stringify(profile, null, 2),
     '',
     'CALCULATION (computed by the coach\'s calculation — final, do not recompute):',

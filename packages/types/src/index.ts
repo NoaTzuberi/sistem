@@ -1463,10 +1463,13 @@ export type AiRecommendationTrigger = 'onboarding' | 'coach';
  * Exactly what the model was told about the trainee — no name, email, ids or exact
  * birth date. Free text is trimmed, with emails and phone numbers removed.
  */
+/**
+ * EXACTLY what the training draft sends to the AI provider about her (AI_MODE, PRD §14): option ids, an age band,
+ * her limitations text sanitized. Never her name, contact details, ids, birth date, height / weight, photos or logs.
+ */
 export interface AiTraineeProfile {
-  ageYears?: number;
-  heightCm?: number;
-  weightKg?: number;
+  /** e.g. "25–34" — never her age or birth date. */
+  ageRange?: string;
   gender?: string;
   goals: string[];
   trainingDays?: { min: number; max: number; flexible: boolean };
@@ -1476,7 +1479,8 @@ export interface AiTraineeProfile {
   recoveryFlags: string[];
   /** Phase 12b; missing = she didn't answer. */
   experience?: TrainingExperience;
-  notes: { favoriteExercises?: string; exercisesToImprove?: string; recovery?: string };
+  /** Her injuries / limitations in her words, sanitized (no names, contacts, dates, URLs) and short. */
+  limitations?: string;
 }
 
 /** One exercise of the AI draft. No target weight and no notes (the coach writes those). */
@@ -1588,14 +1592,17 @@ export interface AiNutritionFreeText {
  * birth date, photos, logs or body history. Restrictions are option ids (already enforced in code
  * by filtering the food list); free text is cleaned.
  */
+/**
+ * EXACTLY what the nutrition draft sends about her (AI_MODE, PRD §14). Her numbers stay in the calculation, which
+ * is computed in code: no height, weight, sex or target weight here.
+ */
 export interface AiNutritionProfile {
-  ageYears?: number;
-  heightCm?: number;
-  weightKg?: number;
-  gender?: string;
+  /** e.g. "25–34" — never her age or birth date. */
+  ageRange?: string;
   goals: string[];
   trainingDays?: { min: number; max: number };
-  weightGoal?: { targetWeightKg: number; weeks: number | null };
+  /** Weeks left of her weight goal's timeframe (null = no timeframe); missing = no weight goal. */
+  weightGoalWeeks?: number | null;
   /** false = she skipped the nutrition step: nothing was filtered. */
   nutritionAnswered: boolean;
   dietType?: DietType;

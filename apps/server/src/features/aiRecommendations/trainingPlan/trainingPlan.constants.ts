@@ -3,9 +3,6 @@ import type { Equipment } from '../../exercises/exercise.constants';
 
 // Tunables of the AI training-plan draft (Phase 12; exercise families and splits since 12b). The prompt lives in trainingPlanPrompt.ts.
 
-/** Her free-text answers are cut to this many characters before they are sent. */
-export const FREE_TEXT_MAX_LENGTH = 500;
-
 /** Aliases F001…F200: a fixed list, so the alias part of the reply schema never changes. */
 export const MAX_CANDIDATES = 200;
 /** Fewer families than this after filtering: the model is not called and the coach is told why. */

@@ -355,7 +355,7 @@ export const en: Record<keyof typeof he, string> = {
   source_low_fodmap: 'low-FODMAP',
   // AI drafts (coach)
   ai_not_configured: 'AI drafts are not set up on this server (no GEMINI_API_KEY).',
-  ai_off_in_production: 'AI drafts are off in production until a paid AI tier that excludes training on our data is set up.',
+  ai_off: 'AI drafts are off on this server (AI_MODE=off).',
   ai_type_invalid: 'type must be one of: training_plan, nutrition_plan.',
   ai_recommendation_id_invalid: 'Invalid recommendation id.',
   ai_recommendation_not_found: 'Recommendation not found.',

@@ -255,7 +255,10 @@ describe('AI plan recommendations', () => {
     expect(sent).not.toContain('054-123-4567');
     expect(sent).not.toContain('1995');
     expect(sent).not.toContain(trainee.id);
-    expect(sent).toContain('Old knee injury, email [email removed]');
+    expect(sent).toContain('Old knee injury, email [removed]');
+    // The anonymized payload (AI_MODE): an age band, no body numbers, no other free text.
+    expect(sent).not.toMatch(/\\"(ageYears|birthDate|heightCm|weightKg|notes|name|email|phone)\\"/);
+    expect(sent).toMatch(/\\"ageRange\\"/);
     expect(request.system).toContain('personal coach');
     expect(request.messages[0].text).toContain('Return exactly 3 split option(s)');
 
@@ -264,7 +267,7 @@ describe('AI plan recommendations', () => {
     expect(res.body.unavailableReason).toBeNull();
     const recommendation = res.body.recommendation;
     expect(recommendation).toMatchObject({ status: 'ready', trigger: 'onboarding', model: 'fake-model', attemptCount: 1, error: null });
-    expect(recommendation.input.profile).toMatchObject({ ageYears: expect.any(Number), recoveryFlags: ['has_injury_or_limitation'] });
+    expect(recommendation.input.profile).toMatchObject({ ageRange: expect.any(String), recoveryFlags: ['has_injury_or_limitation'] });
     expect(recommendation.input.candidates).toBeUndefined();
     expect(recommendation.input.guidanceNote).toBeTruthy(); // no embeddings key in tests
     expect(recommendation.output.summary).toBe('Three full-body sessions.');

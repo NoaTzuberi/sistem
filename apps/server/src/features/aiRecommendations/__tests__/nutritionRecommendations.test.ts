@@ -186,7 +186,10 @@ describe('AI nutrition recommendations', () => {
     expect(slots).toEqual(['M1', 'M2', 'M3']);
     // Her words, cleaned; no name / email / ids / birth date.
     expect(text).toContain('Lactose ok in yogurt.');
-    expect(text).toContain('[email removed]');
+    expect(text).toContain('[removed]');
+    // The anonymized payload (AI_MODE): an age band; no body numbers, sex or target weight; no bmr / tdee.
+    expect(text).not.toMatch(/"(ageYears|birthDate|heightCm|weightKg|gender|targetWeightKg|bmr|tdee)"/);
+    expect(text).toMatch(/"ageRange"/);
     for (const secret of ['maya@example.com', 'Maya', '1995-04-12', trainee.id, coach.id]) expect(text).not.toContain(secret);
 
     const res = await latest();

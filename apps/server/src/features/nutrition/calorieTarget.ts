@@ -11,7 +11,7 @@ import type {
   TimelineLimit,
   TimelineNote,
 } from '@sistem/types';
-import { ageInYears } from '../aiRecommendations/trainingPlan/trainingPlanProfile';
+import { ageInYears } from '../ai/aiPrivacy';
 import { daysBetween } from '../plans/planWeek';
 import { MIFFLIN_SEX_CONSTANT, SUGGESTION_ROUND_TO_KCAL } from './nutrition.config';
 import { PORTION_GROUP_IDS, PORTION_STEP, TARGET_REACHED_KG } from './nutrition.constants';

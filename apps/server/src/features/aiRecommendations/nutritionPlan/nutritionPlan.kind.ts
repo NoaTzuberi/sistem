@@ -19,7 +19,8 @@ import { RECOMMENDATION_ERROR } from '../aiRecommendation.constants';
 import type { RecommendationKind } from '../aiRecommendation.kind';
 import { mealSlotNames } from './nutritionPlan.constants';
 import { selectFoods } from './nutritionPlanFoods';
-import { buildNutritionProfile } from './nutritionPlanProfile';
+import { buildNutritionProfile, toCurrentNutritionProfile } from './nutritionPlanProfile';
+import { loadKnownNames } from '../knownNames';
 import {
   NUTRITION_PLAN_PROMPT_VERSION,
   buildNutritionPlanSchema,
@@ -56,13 +57,14 @@ export const nutritionPlanKind: RecommendationKind<NutritionPlanValidationContex
   type: 'nutrition_plan',
 
   async prepare({ traineeId, coachId }, now) {
-    const [response, plan, config, foods, inputs, language] = await Promise.all([
+    const [response, plan, config, foods, inputs, language, knownNames] = await Promise.all([
       OnboardingResponse.findOne({ userId: traineeId }).select('answers').lean(),
       NutritionPlan.findOne({ traineeId }).select('calorieTarget').lean(),
       getEffectiveNutritionConfig(coachId),
       listCoachFoods(coachId),
       loadCalorieInputs(traineeId, now),
       getUserLanguage(coachId),
+      loadKnownNames(traineeId, coachId),
     ]);
     if (!response) {
       return { ok: false, code: RECOMMENDATION_ERROR.notEnoughData, message: msg('ai_no_onboarding'), input: null };
@@ -78,7 +80,7 @@ export const nutritionPlanKind: RecommendationKind<NutritionPlanValidationContex
       config,
       now,
     );
-    const profile = buildNutritionProfile(response.answers, preferences, suggestion);
+    const profile = buildNutritionProfile(response.answers, preferences, suggestion, knownNames);
     const slots = mealSlotNames(preferences?.mealsPerDay, language);
 
     const planKcal = target?.kcal ?? null;
@@ -157,7 +159,7 @@ export const nutritionPlanKind: RecommendationKind<NutritionPlanValidationContex
   // The alias list is long and only useful for debugging: kept in the database.
   presentInput(input): AiNutritionInputSummary {
     const { foodAliases: _aliases, ...summary } = input as unknown as StoredInput;
-    return summary;
+    return { ...summary, profile: toCurrentNutritionProfile(summary.profile) };
   },
 
   async present(output, { coachId }): Promise<AiNutritionPlanDraft> {

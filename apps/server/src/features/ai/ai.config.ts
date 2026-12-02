@@ -1,8 +1,8 @@
 import { config } from '../../config/env';
 import { msg, type ServerMessage } from '../../i18n';
 
-// One place for every AI setting. The provider is Google Gemini (free tier, dev only —
-// see PRD §14); switching provider means a new provider file behind ai.client.ts.
+// One place for every AI setting. The provider is Google Gemini; AI_MODE (config/aiMode.ts, PRD §14) says whether
+// it runs. What is sent about a trainee: features/ai/aiPrivacy.ts. Switching provider = a new file behind ai.client.ts.
 
 export const AI_CONFIG = {
   /** AI_MODEL overrides. Supports structured JSON output (responseJsonSchema). */
@@ -29,8 +29,7 @@ export const AI_CONFIG = {
 /** Why the AI can't run on this server, or null when it can. */
 export function aiUnavailableReason(): ServerMessage | null {
   if (!config.ai.geminiApiKey) return msg('ai_not_configured');
-  if (config.nodeEnv === 'production' && !config.ai.paidTier) {
-    return msg('ai_off_in_production');
-  }
+  // AI_MODE=off (the production default until it is set). free_anonymized and paid both run.
+  if (config.ai.mode === 'off') return msg('ai_off');
   return null;
 }

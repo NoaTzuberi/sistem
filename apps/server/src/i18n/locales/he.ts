@@ -355,7 +355,7 @@ export const he = {
   source_low_fodmap: 'דל FODMAP',
   // AI drafts (coach)
   ai_not_configured: 'טיוטות AI לא מוגדרות בשרת הזה (אין GEMINI_API_KEY).',
-  ai_off_in_production: 'טיוטות AI כבויות בפרודקשן עד שיוגדר מסלול AI בתשלום שלא מתאמן על המידע שלנו.',
+  ai_off: 'טיוטות AI כבויות בשרת הזה (AI_MODE=off).',
   ai_type_invalid: 'type חייב להיות training_plan או nutrition_plan.',
   ai_recommendation_id_invalid: 'מזהה המלצה לא תקין.',
   ai_recommendation_not_found: 'ההמלצה לא נמצאה.',

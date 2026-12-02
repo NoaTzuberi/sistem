@@ -175,18 +175,23 @@ describe('gemini provider', () => {
     }
   });
 
-  it('ai.client refuses to run in production until a paid tier is set', async () => {
-    const saved = { key: config.ai.geminiApiKey, env: config.nodeEnv, paid: config.ai.paidTier };
+  it('ai.client refuses to run with AI_MODE=off, and runs with free_anonymized or paid (production too)', async () => {
+    const saved = { key: config.ai.geminiApiKey, env: config.nodeEnv, mode: config.ai.mode };
     Object.assign(config, { nodeEnv: 'production' });
     config.ai.geminiApiKey = 'test-key';
-    config.ai.paidTier = false;
     try {
+      config.ai.mode = 'off';
       await expect(aiClient.generateJson(REQUEST)).rejects.toMatchObject({ code: 'not_configured' });
       expect(fetchMock).not.toHaveBeenCalled();
+      for (const mode of ['free_anonymized', 'paid'] as const) {
+        config.ai.mode = mode;
+        fetchMock.mockResolvedValueOnce(ok([{ text: '{}' }]));
+        await expect(aiClient.generateJson(REQUEST)).resolves.toMatchObject({ text: '{}' });
+      }
     } finally {
       Object.assign(config, { nodeEnv: saved.env });
       config.ai.geminiApiKey = saved.key;
-      config.ai.paidTier = saved.paid;
+      config.ai.mode = saved.mode;
     }
   });
 });

@@ -119,15 +119,16 @@ describe('AI nutrition draft — what is sent about her', () => {
       preferences({
         intolerances: [{ id: 'lactose_free', details: 'Lactose ok in yogurt.' }],
         allergies: [{ id: 'other', details: 'Kiwi. Call 054-123-4567' }],
-        foodsLoved: 'Hummus',
+        foodsLoved: 'Hummus, like Maya makes',
         foodsDisliked: 'Mushrooms, write to me@example.com',
       }),
+      ['Maya Levi'],
     );
     expect(texts).toEqual([
       { source: 'intolerance:lactose_free', text: 'Lactose ok in yogurt.' },
-      { source: 'allergy:other', text: 'Kiwi. Call [phone removed]' },
-      { source: 'foods_loved', text: 'Hummus' },
-      { source: 'foods_disliked', text: 'Mushrooms, write to [email removed]' },
+      { source: 'allergy:other', text: 'Kiwi. Call [removed]' },
+      { source: 'foods_loved', text: 'Hummus, like [removed] makes' },
+      { source: 'foods_disliked', text: 'Mushrooms, write to [removed]' },
     ]);
     expect(collectFreeText(null)).toEqual([]);
   });

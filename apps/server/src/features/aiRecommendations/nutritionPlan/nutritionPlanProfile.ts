@@ -1,22 +1,18 @@
 import type { AiNutritionFreeText, AiNutritionProfile, CalorieSuggestion, NutritionPreferences } from '@sistem/types';
 import type { OnboardingAnswersFields } from '../../onboarding/onboardingResponse.model';
-import { scrubFreeText } from '../trainingPlan/trainingPlanProfile';
+import { ageRange, sanitizeFreeText } from '../../ai/aiPrivacy';
 
-// What the model may know about her for the nutrition draft (owner decision, Phase 13c):
-// the same rules as the training draft — option ids, rounded numbers, age instead of the
-// birth date, cleaned free text. Never her name, email, ids, photos, logs or body history.
-// Her restrictions go as ids: they are already enforced in code (the food list is filtered).
+// What the model may know about her for the nutrition draft (AI_MODE, PRD §14; rules in ai/aiPrivacy.ts):
+// option ids, an age band, the weeks left of her weight goal and her food texts sanitized. Her body numbers stay
+// inside the calculation (computed in code); never her name, contact details, ids, birth date, height / weight,
+// sex, photos, logs or body history. Her restrictions go as ids: they are already enforced in code (the food list).
 
-function roundHalf(value: number): number {
-  return Math.round(value * 2) / 2;
-}
-
-/** Every text she wrote in the nutrition step, cleaned (emails / phones removed, trimmed). */
-export function collectFreeText(preferences: NutritionPreferences | null): AiNutritionFreeText[] {
+/** Every text she wrote in the nutrition step, sanitized (names, contacts, dates, URLs removed) and short. */
+export function collectFreeText(preferences: NutritionPreferences | null, knownNames: readonly string[] = []): AiNutritionFreeText[] {
   if (!preferences) return [];
   const texts: AiNutritionFreeText[] = [];
   const add = (source: string, value: string | undefined) => {
-    const text = scrubFreeText(value);
+    const text = sanitizeFreeText(value, { knownNames });
     if (text) texts.push({ source, text });
   };
   add(`diet_type:${preferences.dietType}`, preferences.dietTypeDetails);
@@ -29,31 +25,22 @@ export function collectFreeText(preferences: NutritionPreferences | null): AiNut
   return texts;
 }
 
-/**
- * Her numbers are the ones the calculation used (the coach's overrides included), rounded.
- * The weight goal's weeks are what is left of her timeframe.
- */
+/** The weight goal's weeks are what is left of her timeframe. `knownNames`: hers and her coach's. */
 export function buildNutritionProfile(
   answers: OnboardingAnswersFields,
   preferences: NutritionPreferences | null,
   suggestion: CalorieSuggestion,
+  knownNames: readonly string[] = [],
 ): AiNutritionProfile {
   const inputs = suggestion.inputs;
   const frequency = answers.trainingFrequency;
   return {
-    ageYears: inputs.ageYears ?? undefined,
-    heightCm: inputs.heightCm !== null ? Math.round(inputs.heightCm) : undefined,
-    weightKg: inputs.weightKg !== null ? Math.round(inputs.weightKg) : undefined,
-    gender: answers.gender || undefined,
+    ...(inputs.ageYears !== null && inputs.ageYears !== undefined ? { ageRange: ageRange(inputs.ageYears) } : {}),
     goals: answers.goals ?? [],
-    trainingDays: frequency ? { min: frequency.minDays, max: frequency.maxDays } : undefined,
-    weightGoal:
-      inputs.targetWeightKg !== null
-        ? {
-            targetWeightKg: roundHalf(inputs.targetWeightKg),
-            weeks: inputs.timelineWeeks !== null ? Math.round(inputs.timelineWeeks * 10) / 10 : null,
-          }
-        : undefined,
+    ...(frequency ? { trainingDays: { min: frequency.minDays, max: frequency.maxDays } } : {}),
+    ...(inputs.targetWeightKg !== null
+      ? { weightGoalWeeks: inputs.timelineWeeks !== null ? Math.round(inputs.timelineWeeks * 10) / 10 : null }
+      : {}),
     nutritionAnswered: preferences !== null,
     dietType: preferences?.dietType,
     dietStyles: preferences?.dietStyles.map((item) => item.id) ?? [],
@@ -61,6 +48,22 @@ export function buildNutritionProfile(
     intolerances: preferences?.intolerances.map((item) => item.id) ?? [],
     allergies: preferences?.allergies.map((item) => item.id) ?? [],
     mealsPerDay: preferences?.mealsPerDay ?? null,
-    freeText: collectFreeText(preferences),
+    freeText: collectFreeText(preferences, knownNames),
+  };
+}
+
+/** A draft stored before AI_MODE kept her exact age, height, weight, sex and target weight: shown in today's shape. */
+export function toCurrentNutritionProfile(
+  stored: AiNutritionProfile & { ageYears?: number; weightGoal?: { weeks: number | null } },
+): AiNutritionProfile {
+  const { ageYears, weightGoal, heightCm: _height, weightKg: _weight, gender: _gender, ...rest } = stored as typeof stored & {
+    heightCm?: number;
+    weightKg?: number;
+    gender?: string;
+  };
+  return {
+    ...rest,
+    ...(rest.ageRange === undefined && ageYears !== undefined ? { ageRange: ageRange(ageYears) } : {}),
+    ...(rest.weightGoalWeeks === undefined && weightGoal ? { weightGoalWeeks: weightGoal.weeks } : {}),
   };
 }

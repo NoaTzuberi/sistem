@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import { parseClientOrigins } from './clientOrigins';
 import { parsePublicUrl } from './publicUrls';
 import { parseTrustProxy } from './trustProxy';
+import { parseAiMode } from './aiMode';
 
 // A setup script given --env-file already loaded that file instead (config/envFile.ts).
 if (!process.env.SISTEM_ENV_FILE) dotenv.config();
@@ -39,9 +40,8 @@ export const config = {
     geminiApiKey: process.env.GEMINI_API_KEY || '',
     model: (process.env.AI_MODEL || '').trim(),
     fallbackModel: (process.env.AI_FALLBACK_MODEL || '').trim(),
-    // The Gemini free tier may use what we send to improve Google's products, so the AI
-    // never runs in production until a paid tier / provider that excludes training is set.
-    paidTier: process.env.AI_PAID_TIER === 'true',
+    // off | free_anonymized | paid (config/aiMode.ts); AI_PAID_TIER=true is the older alias of paid.
+    mode: parseAiMode(process.env.AI_MODE, process.env.AI_PAID_TIER, NODE_ENV),
   },
 };
 

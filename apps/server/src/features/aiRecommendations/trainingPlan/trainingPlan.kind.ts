@@ -10,7 +10,8 @@ import { accessForProfile, coachUsedFamilyIds, loadFamilyPool, selectFamilyCandi
 import { buildSplitMenu, neededPatterns } from './trainingPlanSplits';
 import type { SplitMenu } from './trainingPlanPrompt';
 import { getEffectiveTrainingConfig } from '../../trainingSplits/trainingSplit.service';
-import { buildKnowledgeQuery, buildTraineeProfile } from './trainingPlanProfile';
+import { buildKnowledgeQuery, buildTraineeProfile, toCurrentTraineeProfile } from './trainingPlanProfile';
+import { loadKnownNames } from '../knownNames';
 import { TRAINING_PLAN_PROMPT_VERSION, buildTrainingPlanSchema, buildTrainingPlanSystemPrompt, buildTrainingPlanUserMessage } from './trainingPlanPrompt';
 import { getUserLanguage } from '../../users/userLanguage';
 import { validateTrainingPlanReply } from './trainingPlanValidation';
@@ -41,12 +42,15 @@ export const trainingPlanKind: RecommendationKind<TrainingPlanValidationContext,
   type: 'training_plan',
 
   async prepare({ traineeId, coachId, request }, now) {
-    const response = await OnboardingResponse.findOne({ userId: traineeId }).select('answers').lean();
+    const [response, knownNames] = await Promise.all([
+      OnboardingResponse.findOne({ userId: traineeId }).select('answers').lean(),
+      loadKnownNames(traineeId, coachId),
+    ]);
     if (!response) {
       return { ok: false, code: RECOMMENDATION_ERROR.notEnoughData, message: msg('ai_no_onboarding'), input: null };
     }
 
-    const profile = buildTraineeProfile(response.answers, now);
+    const profile = buildTraineeProfile(response.answers, now, knownNames);
     const config = await getEffectiveTrainingConfig(coachId);
     const range = profile.trainingDays ?? DEFAULT_TRAINING_DAYS;
     const menu = buildSplitMenu(config, range, request?.splitId);
@@ -109,7 +113,7 @@ export const trainingPlanKind: RecommendationKind<TrainingPlanValidationContext,
   presentInput(input): AiRecommendationInputSummary {
     const stored = input as unknown as AiRecommendationInputSummary;
     return {
-      profile: stored.profile,
+      profile: toCurrentTraineeProfile(stored.profile),
       guidanceSources: stored.guidanceSources,
       guidanceNote: stored.guidanceNote,
       candidateCount: stored.candidateCount,
