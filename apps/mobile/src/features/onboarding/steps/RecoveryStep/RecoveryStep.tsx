@@ -40,6 +40,8 @@ export function RecoveryStep({ formState, updateFormState }: RecoveryStepProps) 
       {showNotes && (
         <Input
           label={copy.notesLabel}
+          placeholder={copy.notesPlaceholder}
+          helperText={copy.notesHint}
           dir="auto"
           enterKeyHint="done"
           value={recovery.notes}

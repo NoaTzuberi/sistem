@@ -206,3 +206,9 @@
     transition: none;
   }
 }
+
+/* The line under a field ("if none, you can skip this"). */
+.qn-field-hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}

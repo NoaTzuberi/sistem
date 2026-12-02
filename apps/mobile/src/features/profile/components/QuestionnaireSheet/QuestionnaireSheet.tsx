@@ -51,11 +51,20 @@ function ChipPicker({ label, options, selected, onToggle }: { label: string; opt
   );
 }
 
-function TextField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+interface TextFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  hint?: string;
+}
+
+function TextField({ label, value, onChange, placeholder, hint }: TextFieldProps) {
   return (
     <label className="qn-field">
       <span className="qn-field-label">{label}</span>
-      <textarea className="qn-textarea" dir="auto" rows={3} value={value} onChange={(event) => onChange(event.target.value)} />
+      <textarea className="qn-textarea" dir="auto" rows={3} placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} />
+      {hint && <span className="qn-field-hint">{hint}</span>}
     </label>
   );
 }
@@ -245,7 +254,13 @@ export function QuestionnaireSheet({ step, title, tint, formState, onClose, onSa
             />
             {/* As in onboarding: the notes field belongs to "injury or limitation". */}
             {recovery.flags.includes('has_injury_or_limitation') && (
-              <TextField label={flow.recovery.notesLabel} value={recovery.notes} onChange={(notes) => update({ recovery: { ...recovery, notes } })} />
+              <TextField
+                label={flow.recovery.notesLabel}
+                placeholder={flow.recovery.notesPlaceholder}
+                hint={flow.recovery.notesHint}
+                value={recovery.notes}
+                onChange={(notes) => update({ recovery: { ...recovery, notes } })}
+              />
             )}
             <p className="qn-sheet-note">{flow.recovery.note}</p>
           </>

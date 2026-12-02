@@ -100,7 +100,9 @@ export const en: CopyShape<typeof he> = {
   recovery: {
     title: 'Anything Sistem should consider?',
     hint: 'Optional.',
-    notesLabel: 'Tell us anything helpful for adapting your training.',
+    notesLabel: 'Any injuries, pain or limitations your coach should know about?',
+    notesPlaceholder: 'e.g. lower back pain, knee surgery, postpartum, blood pressure',
+    notesHint: 'If none, you can skip this.',
     note: 'Sistem can adapt training suggestions, but it does not diagnose medical conditions.',
   },
   equipment: {

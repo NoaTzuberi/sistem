@@ -101,7 +101,10 @@ export const he = {
   recovery: {
     title: 'משהו ש־Sistem צריכה לקחת בחשבון?',
     hint: 'לא חובה.',
-    notesLabel: 'ספרי לנו כל מה שיעזור להתאים את האימונים שלך.',
+    // Injuries / health limitations — owner's wording (2026-12-02), DRAFT.
+    notesLabel: 'יש פציעות, כאבים או מגבלות שהמאמנת צריכה לדעת עליהן?',
+    notesPlaceholder: 'למשל: כאב בגב התחתון, ניתוח בברך, אחרי לידה, לחץ דם',
+    notesHint: 'אם אין, אפשר לדלג.',
     note: 'Sistem יכולה להתאים הצעות לאימונים, אבל היא לא מאבחנת מצבים רפואיים.',
   },
   equipment: {
