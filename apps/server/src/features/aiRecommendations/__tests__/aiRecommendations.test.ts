@@ -430,6 +430,21 @@ describe('AI plan recommendations', () => {
     expect((await latest()).body.recommendation.error.code).toBe('quota_exhausted');
   });
 
+  it('ends a draft that hangs past staleAfterMs as a timeout, and lets the coach start a new one', async () => {
+    generate.mockImplementation(() => new Promise(() => {})); // never answers
+    await completeOnboarding();
+    const hung = await waitForStatus(trainee.id, ['pending', 'running']);
+    // The raw collection: Mongoose keeps createdAt immutable.
+    await AiRecommendation.collection.updateOne({ _id: hung._id }, { $set: { createdAt: new Date(Date.now() - AI_CONFIG.staleAfterMs - 1000) } });
+
+    const res = await latest();
+    expect(res.body.recommendation).toMatchObject({ status: 'failed', error: { code: 'timeout' } });
+
+    generate.mockImplementation(async (request) => reply(validReply(request)));
+    const post = await api.request('POST', `/coach/trainees/${trainee.id}/ai-recommendations`, { token: coach.token, body: { type: 'training_plan' } });
+    expect(post.status).toBe(202);
+  });
+
   it('does not ask the model when too few exercises fit her equipment', async () => {
     await Exercise.deleteMany({});
     await seedExercises(5);

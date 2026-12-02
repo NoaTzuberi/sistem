@@ -37,7 +37,9 @@ export type AiErrorCode =
   | 'declined'
   | 'bad_request'
   | 'auth'
-  | 'network';
+  | 'network'
+  /** No answer within AI_CONFIG.requestTimeoutMs (or the whole draft ran past staleAfterMs). */
+  | 'timeout';
 
 /** The provider could not produce a reply (after its own retries and fallback). */
 export class AiProviderError extends Error {

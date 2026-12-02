@@ -374,6 +374,7 @@ export const en: Record<keyof typeof he, string> = {
   ai_rules_broken: 'The AI draft broke the rules {max} times. Last problems: {problems}',
   ai_internal: 'Something went wrong while generating the draft.',
   ai_interrupted: 'The server restarted while the draft was being generated.',
+  ai_timed_out: 'The draft took too long and was stopped. Try again.',
   ai_provider_failed: 'The AI service did not answer ({reason}). Try again later.',
   // Email (password reset — not in the MVP, kept working)
   email_reset_subject: 'Reset your Sistem password',

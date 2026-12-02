@@ -90,6 +90,10 @@ async function callOnce(model: string, request: AiJsonRequest): Promise<AiJsonRe
       signal: AbortSignal.timeout(AI_CONFIG.requestTimeoutMs),
     });
   } catch (error) {
+    // Waiting the full timeout again on the same model would only double the wait: the fallback model gets its turn.
+    if (error instanceof Error && error.name === 'TimeoutError') {
+      throw new CallFailure('timeout', `Gemini did not answer within ${AI_CONFIG.requestTimeoutMs / 1000}s.`, model, false);
+    }
     const reason = error instanceof Error ? error.message : 'unknown error';
     throw new CallFailure('network', `Could not reach Gemini: ${reason}`, model, true);
   }

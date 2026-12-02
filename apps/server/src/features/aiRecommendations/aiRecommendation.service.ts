@@ -55,8 +55,22 @@ export interface StartedRecommendation {
   run: Promise<void> | null;
 }
 
+/**
+ * A run still pending / running after AI_CONFIG.staleAfterMs is failed as 'timeout': otherwise a hung run would
+ * keep the coach's screen polling forever and refuse every new draft for this trainee (one active run). A late
+ * reply from that run may still land as 'ready' — harmless, the newest draft is the one shown.
+ */
+export async function expireStaleRecommendations(filter: { coachingId?: string; type?: AiRecommendationType } = {}): Promise<number> {
+  const result = await AiRecommendation.updateMany(
+    { ...filter, active: true, createdAt: { $lt: new Date(Date.now() - AI_CONFIG.staleAfterMs) } },
+    { $set: { status: 'failed', active: false, completedAt: new Date(), error: failure('timeout', msg('ai_timed_out')) } },
+  );
+  return result.modifiedCount;
+}
+
 /** Creates a pending recommendation and runs it in the background. One active run per coaching + type. */
 export async function startRecommendation(input: StartRecommendationInput): Promise<StartedRecommendation> {
+  await expireStaleRecommendations({ coachingId: input.coachingId, type: input.type });
   // Two tries: the active run can finish between the duplicate-key refusal and the lookup.
   for (let attempt = 1; ; attempt += 1) {
     try {
@@ -268,6 +282,8 @@ export async function getLatestRecommendation(
   type: AiRecommendationType,
   language: Language,
 ): Promise<PublicAiRecommendation | null> {
+  // The coach's screen polls this while a draft runs: a hung one ends here as 'timeout'.
+  await expireStaleRecommendations({ coachingId, type });
   const doc = await AiRecommendation.findOne({ coachingId, type }).sort({ createdAt: -1, _id: -1 }).lean<LeanRecommendation>();
   return doc ? toPublicRecommendation(doc, language) : null;
 }

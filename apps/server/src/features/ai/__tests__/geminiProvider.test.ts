@@ -145,6 +145,17 @@ describe('gemini provider', () => {
     expect(reply.finish).toBe('max_tokens');
   });
 
+  it('does not wait out a timeout twice on the same model: goes straight to the fallback model', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new DOMException('The operation was aborted due to timeout', 'TimeoutError'))
+      .mockResolvedValueOnce(ok([{ text: '{}' }]));
+
+    const reply = await generateGeminiJson(REQUEST);
+    expect(sleeps).toEqual([]);
+    expect(modelsCalled()).toEqual([AI_CONFIG.model, AI_CONFIG.fallbackModel]);
+    expect(reply.fallbackReason).toContain(`${AI_CONFIG.model}: timeout`);
+  });
+
   it('retries network errors with backoff', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(ok([{ text: '{}' }]));
 

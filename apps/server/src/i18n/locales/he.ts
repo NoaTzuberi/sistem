@@ -373,6 +373,7 @@ export const he = {
   ai_rules_broken: 'טיוטת ה־AI הפרה את הכללים {max} פעמים. הבעיות האחרונות: {problems}',
   ai_internal: 'משהו השתבש ביצירת הטיוטה.',
   ai_interrupted: 'השרת הופעל מחדש בזמן יצירת הטיוטה.',
+  ai_timed_out: 'הטיוטה לקחה יותר מדי זמן ונעצרה. נסי שוב.',
   ai_provider_failed: 'שירות ה־AI לא ענה ({reason}). נסי שוב מאוחר יותר.',
   // Email (password reset)
   email_reset_subject: 'איפוס הסיסמה שלך ב־Sistem',
