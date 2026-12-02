@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface LoadState<T> {
   data: T | undefined;
@@ -9,9 +9,13 @@ interface LoadState<T> {
 
 /**
  * Runs `load` on mount and whenever it changes (wrap it in useCallback), ignoring
- * the answer of a call that was replaced in the meantime.
+ * the answer of a call that was replaced in the meantime. `describeError` (optional) turns the failure
+ * into words (e.g. "no connection"); without it every failure shows `fallbackError`.
  */
-export function useLoad<T>(load: () => Promise<T>, fallbackError: string): LoadState<T> {
+export function useLoad<T>(load: () => Promise<T>, fallbackError: string, describeError?: (error: unknown) => string): LoadState<T> {
+  // The latest describer: a new function each render must not reload.
+  const describe = useRef(describeError);
+  describe.current = describeError;
   const [data, setData] = useState<T>();
   const [error, setError] = useState<string>();
   const [isLoading, setIsLoading] = useState(true);
@@ -26,8 +30,8 @@ export function useLoad<T>(load: () => Promise<T>, fallbackError: string): LoadS
         setData(result);
         setError(undefined);
       })
-      .catch(() => {
-        if (isCurrent) setError(fallbackError);
+      .catch((failure: unknown) => {
+        if (isCurrent) setError(describe.current?.(failure) || fallbackError);
       })
       .finally(() => {
         if (isCurrent) setIsLoading(false);

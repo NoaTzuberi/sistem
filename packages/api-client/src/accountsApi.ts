@@ -164,6 +164,8 @@ export function createCoachTourApi(client: AxiosInstance) {
 }
 
 /** The platform admin (dashboard): coach accounts only. */
+// Admin calls: errors are passed on as they came (the dashboard's admin error mapper reads the status,
+// the server code and its message).
 export function createAdminApi(client: AxiosInstance) {
   async function listCoaches(): Promise<AdminCoach[]> {
     const { data } = await client.get<AdminCoachesResponse>('/admin/coaches');
@@ -171,12 +173,8 @@ export function createAdminApi(client: AxiosInstance) {
   }
 
   async function createCoach(payload: CreateCoachPayload): Promise<CoachPasswordLinkResponse> {
-    try {
-      const { data } = await client.post<CoachPasswordLinkResponse>('/admin/coaches', payload);
-      return data;
-    } catch (error) {
-      throw new Error(extractErrorMessage(error, ''));
-    }
+    const { data } = await client.post<CoachPasswordLinkResponse>('/admin/coaches', payload);
+    return data;
   }
 
   async function resendPasswordLink(coachId: string): Promise<CoachPasswordLinkResponse> {
@@ -203,32 +201,20 @@ export function createAdminApi(client: AxiosInstance) {
 
   /** A one-time 60-minute reset link, in this answer only. */
   async function createUserResetLink(userId: string): Promise<AdminUserResetLinkResponse> {
-    try {
-      const { data } = await client.post<AdminUserResetLinkResponse>(`/admin/users/${userId}/reset-link`);
-      return data;
-    } catch (error) {
-      throw new Error(extractErrorMessage(error, ''));
-    }
+    const { data } = await client.post<AdminUserResetLinkResponse>(`/admin/users/${userId}/reset-link`);
+    return data;
   }
 
   /** Test accounts only (the server refuses a real address). */
   async function changeUserEmail(userId: string, email: string): Promise<AdminUser> {
-    try {
-      const { data } = await client.patch<{ user: AdminUser }>(`/admin/users/${userId}/email`, { email });
-      return data.user;
-    } catch (error) {
-      throw new Error(extractErrorMessage(error, ''));
-    }
+    const { data } = await client.patch<{ user: AdminUser }>(`/admin/users/${userId}/email`, { email });
+    return data.user;
   }
 
   /** Coach mode for the admin's OWN account (idempotent): her refreshed user, now with the coach role. */
   async function enableOwnCoachMode(): Promise<AuthUser> {
-    try {
-      const { data } = await client.post<AdminOwnCoachModeResponse>('/admin/me/coach-mode');
-      return data.user;
-    } catch (error) {
-      throw new Error(extractErrorMessage(error, ''));
-    }
+    const { data } = await client.post<AdminOwnCoachModeResponse>('/admin/me/coach-mode');
+    return data.user;
   }
 
   return {
