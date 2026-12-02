@@ -4,6 +4,8 @@ import { plural } from '@sistem/shared';
 // text. The model's own texts arrive in the coach's language (Phase 15). DRAFT Hebrew (phase-15 report).
 export const he = {
   training: {
+    // Shown once, the first time the coach opens the AI sheet. Owner's wording (2026-12-02), DRAFT.
+    firstUseNotice: 'הטיוטה נוצרת בעזרת AI של Google. לא נשלחים שם, פרטי קשר או תמונות של המתאמנת.',
     // Phase 12b — Training summary (split options, the coach's paths)
     splitOptions: 'אפשרויות חלוקה',
     recommended: 'מומלץ',
@@ -38,7 +40,7 @@ export const he = {
     considerations: 'לבדוק איתה',
     workouts: 'אימונים',
     inputTitle: 'מה ה־AI קיבל',
-    inputNoIdentity: 'נשלח בלי השם, האימייל, תאריך הלידה או התמונות שלה. טקסט חופשי קוצר, אימיילים ומספרי טלפון הוסרו.',
+    inputNoIdentity: 'נשלח בלי השם, פרטי הקשר, תאריך הלידה, הגובה, המשקל או התמונות שלה — רק טווח גיל ותשובות השאלון. מהטקסט שלה הוסרו שמות, פרטי קשר, תאריכים וקישורים.', // DRAFT
     missingExercise: 'התרגיל כבר לא בספרייה',
     fromAiBadge: 'מטיוטת AI',
     loadError: 'לא הצלחנו לטעון את טיוטת ה־AI.',
@@ -63,7 +65,7 @@ export const he = {
     notAnswered: 'היא לא ענתה על שלב התזונה — רשימת המזון לא סוננה.',
     rationaleTitle: 'ההסבר של ה־AI',
     inputTitle: 'מה ה־AI קיבל',
-    inputNoIdentity: 'נשלח בלי השם, האימייל, תאריך הלידה או התמונות שלה. טקסט חופשי קוצר, אימיילים ומספרי טלפון הוסרו. קלוריות ומנות חושבו בקוד.',
+    inputNoIdentity: 'נשלח בלי השם, פרטי הקשר, תאריך הלידה, הגובה, המשקל או התמונות שלה — רק טווח גיל ותשובות השאלון. מהטקסט שלה הוסרו שמות, פרטי קשר, תאריכים וקישורים. קלוריות ומנות חושבו בקוד.', // DRAFT
     foodsSent: 'פריטי מזון שנשלחו (סוננו לפי התשובות שלה)',
     excludedTags: 'נפסלו לפי התשובות שלה',
     missingFood: 'הפריט כבר לא ברשימה שלך',
@@ -76,9 +78,7 @@ export const he = {
     failed: 'נכשלה',
   },
   profile: {
-    age: 'גיל',
-    heightWeight: 'גובה / משקל',
-    heightWeightValue: '{height} ס״מ / {weight} ק״ג',
+    age: 'טווח גיל',
     gender: 'מגדר',
     goals: 'מטרות',
     daysPerWeek: 'ימים בשבוע',
@@ -87,12 +87,9 @@ export const he = {
     equipment: 'ציוד',
     activities: 'פעילויות',
     recoveryFlags: 'סימוני התאוששות',
-    favoriteExercises: 'תרגילים אהובים',
-    wantsToImprove: 'רוצה להשתפר ב־',
-    recoveryNotes: 'הערות התאוששות',
+    recoveryNotes: 'פציעות / מגבלות',
     experience: 'ניסיון באימונים',
-    targetWeight: 'משקל יעד',
-    targetWeightValue: '{weight} ק״ג',
+    targetWeight: 'יעד משקל',
     inWeeks: ' תוך {weeks} שבועות',
     diet: 'תזונה',
     dietStylesReligious: 'סגנונות תזונה / דת',

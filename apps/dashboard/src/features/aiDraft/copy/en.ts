@@ -3,6 +3,8 @@ import type { he } from './he';
 
 export const en: CopyShape<typeof he> = {
   training: {
+    // DRAFT translation of the owner's Hebrew.
+    firstUseNotice: 'The draft is made with Google’s AI. The trainee’s name, contact details and photos are never sent.',
     // Phase 12b — Training summary (split options, the coach's paths)
     splitOptions: 'Split options',
     recommended: 'Recommended',
@@ -37,7 +39,7 @@ export const en: CopyShape<typeof he> = {
     considerations: 'Check with her',
     workouts: 'Workouts',
     inputTitle: 'What the AI was given',
-    inputNoIdentity: 'Sent without her name, email, birth date or photos. Free text trimmed, emails and phone numbers removed.',
+    inputNoIdentity: 'Sent without her name, contact details, birth date, height, weight or photos — only an age range and her questionnaire answers. Names, contact details, dates and links were removed from her text.', // DRAFT
     missingExercise: 'Exercise no longer in the library',
     fromAiBadge: 'From AI draft',
     loadError: "Couldn't load the AI draft.",
@@ -62,7 +64,7 @@ export const en: CopyShape<typeof he> = {
     notAnswered: "She didn't answer the nutrition step — the food list was not filtered.",
     rationaleTitle: 'AI rationale',
     inputTitle: 'What the AI was given',
-    inputNoIdentity: 'Sent without her name, email, birth date or photos. Free text trimmed, emails and phone numbers removed. Calories and portions were computed in code.',
+    inputNoIdentity: 'Sent without her name, contact details, birth date, height, weight or photos — only an age range and her questionnaire answers. Names, contact details, dates and links were removed from her text. Calories and portions were computed in code.', // DRAFT
     foodsSent: 'Food items sent (filtered out by her answers)',
     excludedTags: 'Ruled out by her answers',
     missingFood: 'Item no longer in your list',
@@ -75,9 +77,7 @@ export const en: CopyShape<typeof he> = {
     failed: 'Failed',
   },
   profile: {
-    age: 'Age',
-    heightWeight: 'Height / weight',
-    heightWeightValue: '{height} cm / {weight} kg',
+    age: 'Age range',
     gender: 'Gender',
     goals: 'Goals',
     daysPerWeek: 'Days per week',
@@ -86,12 +86,9 @@ export const en: CopyShape<typeof he> = {
     equipment: 'Equipment',
     activities: 'Activities',
     recoveryFlags: 'Recovery flags',
-    favoriteExercises: 'Favorite exercises',
-    wantsToImprove: 'Wants to improve',
-    recoveryNotes: 'Recovery notes',
+    recoveryNotes: 'Injuries / limitations',
     experience: 'Training experience',
-    targetWeight: 'Target weight',
-    targetWeightValue: '{weight} kg',
+    targetWeight: 'Weight goal',
     inWeeks: ' in {weeks} weeks',
     diet: 'Diet',
     dietStylesReligious: 'Diet styles / religious',

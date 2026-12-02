@@ -34,8 +34,7 @@ function profileRows(profile: AiTraineeProfile, copy: AiDraftText, language: Lan
   const options = sharedCopy[language].onboardingOptions;
   const days = profile.trainingDays;
   const rows = [
-    { label: labels.age, value: profile.ageYears !== undefined ? String(profile.ageYears) : '—' },
-    { label: labels.heightWeight, value: fill(labels.heightWeightValue, { height: profile.heightCm ?? '—', weight: profile.weightKg ?? '—' }) },
+    { label: labels.age, value: profile.ageRange ? isolateLtr(profile.ageRange) : '—' },
     { label: labels.gender, value: profile.gender ? ((options.gender as Record<string, string>)[profile.gender] ?? humanizeId(profile.gender)) : '—' },
     { label: labels.goals, value: labelList(profile.goals, options.goals, language) },
     { label: labels.daysPerWeek, value: days ? `${isolateLtr(`${days.min}–${days.max}`)}${days.flexible ? labels.flexible : ''}` : '—' },
@@ -44,9 +43,7 @@ function profileRows(profile: AiTraineeProfile, copy: AiDraftText, language: Lan
     { label: labels.activities, value: labelList(profile.preferredActivities, options.activities, language) },
     { label: labels.recoveryFlags, value: labelList(profile.recoveryFlags, options.recoveryFlags, language) },
     { label: labels.experience, value: profile.experience ? options.trainingExperience[profile.experience] : '—' },
-    { label: labels.favoriteExercises, value: profile.notes.favoriteExercises ?? '—' },
-    { label: labels.wantsToImprove, value: profile.notes.exercisesToImprove ?? '—' },
-    { label: labels.recoveryNotes, value: profile.notes.recovery ?? '—' },
+    { label: labels.recoveryNotes, value: profile.limitations ?? '—' },
   ];
   return rows;
 }

@@ -8,6 +8,7 @@ import { SideSheet } from '../../../../components/common/SideSheet/SideSheet';
 import { aiDraftCopy } from '../../copy';
 import type { useLatestAiDraft } from '../../hooks/useLatestAiDraft';
 import { useSplitChoice } from '../../hooks/useSplitChoice';
+import { useAiFirstUseNotice } from '../../hooks/useAiFirstUseNotice';
 import { AiRationalePanel } from '../AiRationalePanel/AiRationalePanel';
 import './AiDraftSheet.css';
 
@@ -38,6 +39,7 @@ export function AiDraftSheet({ isOpen, onClose, traineeId, ai, config, linkedRec
   const shared = useCopy(sharedCopy);
   const copy = useCopy(aiDraftCopy);
   const { latest, ready, running, unavailableReason } = ai;
+  const showNotice = useAiFirstUseNotice(isOpen);
   const { options, selectedIndex, select, option, hasPlanForSelection } = useSplitChoice(ready);
   const [regenerateFor, setRegenerateFor] = useState('');
   const canGenerate = !unavailableReason && !running && !ai.isStarting;
@@ -128,6 +130,7 @@ export function AiDraftSheet({ isOpen, onClose, traineeId, ai, config, linkedRec
         </>
       }
     >
+      {showNotice && <p className="ai-sheet-notice">{copy.training.firstUseNotice}</p>}
       <div className="ai-sheet-status" aria-live="polite">
         {ai.isLoading && <p className="ai-sheet-muted">{shared.common.loading}</p>}
         {ai.error && <p className="ai-sheet-error">{ai.error}</p>}

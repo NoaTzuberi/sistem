@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import type { AiNutritionInputSummary, AiNutritionRecommendation, Language } from '@sistem/types';
-import { describeMealPortions, describePortionAmount, fill, formatKcal, humanizeId, labelList, PORTION_GROUPS, sharedCopy, useCopy, useLanguage, useLoad } from '@sistem/shared';
+import { describeMealPortions, describePortionAmount, fill, formatKcal, isolateLtr, labelList, PORTION_GROUPS, sharedCopy, useCopy, useLanguage, useLoad } from '@sistem/shared';
 import { getAiRecommendation } from '../../../../services/coach/coachService';
 import { Badge } from '../../../../components/common/Badge/Badge';
 import { aiDraftCopy } from '../../copy';
@@ -17,21 +17,14 @@ function inputRows(input: AiNutritionInputSummary, copy: (typeof aiDraftCopy)['h
   const { profile, calculation } = input;
   const labels = copy.profile;
   const shared = sharedCopy[language];
-  const weeks = profile.weightGoal?.weeks;
+  const weeks = profile.weightGoalWeeks;
   return [
-    { label: labels.age, value: profile.ageYears !== undefined ? String(profile.ageYears) : '—' },
-    { label: labels.heightWeight, value: fill(labels.heightWeightValue, { height: profile.heightCm ?? '—', weight: profile.weightKg ?? '—' }) },
-    {
-      label: labels.gender,
-      value: profile.gender ? ((shared.onboardingOptions.gender as Record<string, string>)[profile.gender] ?? humanizeId(profile.gender)) : '—',
-    },
+    { label: labels.age, value: profile.ageRange ? isolateLtr(profile.ageRange) : '—' },
     { label: labels.goals, value: labelList(profile.goals, shared.onboardingOptions.goals, language) },
     {
       label: labels.targetWeight,
-      value: profile.weightGoal
-        ? fill(labels.targetWeightValue, { weight: profile.weightGoal.targetWeightKg }) +
-          (weeks !== null && weeks !== undefined ? fill(labels.inWeeks, { weeks }) : '')
-        : '—',
+      // The target itself is not sent (its numbers stay in the calculation): only the time left.
+      value: weeks === undefined ? '—' : weeks === null ? shared.common.yes : fill(labels.inWeeks, { weeks }).trim(),
     },
     { label: labels.diet, value: profile.dietType ? shared.nutrition.dietTypes[profile.dietType] : '—' },
     {
