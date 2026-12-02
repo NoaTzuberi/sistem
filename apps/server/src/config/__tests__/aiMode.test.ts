@@ -9,6 +9,13 @@ describe('AI_MODE', () => {
     }
   });
 
+  it('forgives case, spaces, hyphens and pasted quotes (Render dashboard values)', () => {
+    for (const value of ['Free_Anonymized', ' free_anonymized\n', 'free-anonymized', '"free_anonymized"', "'FREE ANONYMIZED'"]) {
+      expect(parseAiMode(value, undefined, 'production')).toBe('free_anonymized');
+    }
+    expect(parseAiMode(undefined, ' TRUE ', 'production')).toBe('paid');
+  });
+
   it('keeps AI_PAID_TIER=true working as paid when AI_MODE is not set', () => {
     expect(parseAiMode(undefined, 'true', 'production')).toBe('paid');
     expect(parseAiMode('', 'false', 'production')).toBe('off');

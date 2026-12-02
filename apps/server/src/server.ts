@@ -7,6 +7,7 @@ import { migrateCardioSessions } from './features/cardio/cardioSessionMigration'
 import { CardioLog } from './features/cardio/cardio.model';
 import { syncMealLogIndexes } from './features/mealLogs/mealLog.model';
 import { migrateAccounts } from './features/coachings/accountsMigration';
+import { aiStatus } from './features/ai/ai.config';
 
 async function startServer(): Promise<void> {
   try {
@@ -41,6 +42,9 @@ async function startServer(): Promise<void> {
 
   app.listen(config.port, () => {
     console.log(`Sistem server running on port ${config.port}`);
+    const ai = aiStatus();
+    // One line per start, so Render logs show how the AI is set (never the key).
+    console.log(`[ai] mode=${ai.mode} key=${ai.keyConfigured ? 'set' : 'missing'} model=${ai.model} → ${ai.available ? 'on' : `off (${ai.refused})`}`);
   });
 }
 

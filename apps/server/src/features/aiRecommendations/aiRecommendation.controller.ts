@@ -1,7 +1,7 @@
 import type { Response } from 'express';
 import type { AiRecommendationLatest } from '@sistem/types';
 import type { AuthenticatedRequest } from '../../middleware/auth.middleware';
-import { aiUnavailableReason } from '../ai/ai.config';
+import { aiUnavailableReason, logAiRefusal } from '../ai/ai.config';
 import {
   getLatestRecommendation,
   getRecommendation,
@@ -53,6 +53,7 @@ export async function createTraineeRecommendation(req: AuthenticatedRequest, res
   }
   const unavailable = aiUnavailableReason();
   if (unavailable) {
+    logAiRefusal('coach_request');
     sendError(res, 503, unavailable);
     return;
   }

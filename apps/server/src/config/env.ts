@@ -37,7 +37,8 @@ export const config = {
   },
   // AI recommendations (Phase 12). Defaults and limits live in features/ai/ai.config.ts.
   ai: {
-    geminiApiKey: process.env.GEMINI_API_KEY || '',
+    // Trimmed: a key pasted with a space / newline would count as set and then fail at Google.
+    geminiApiKey: (process.env.GEMINI_API_KEY || '').trim(),
     model: (process.env.AI_MODEL || '').trim(),
     fallbackModel: (process.env.AI_FALLBACK_MODEL || '').trim(),
     // off | free_anonymized | paid (config/aiMode.ts); AI_PAID_TIER=true is the older alias of paid.

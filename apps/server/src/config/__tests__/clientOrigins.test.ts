@@ -70,6 +70,6 @@ describe('GET /api/health', () => {
     };
     getHealth({} as Request, res as unknown as Response);
     expect(statusCode).toBe(200);
-    expect(body).toEqual({ ok: true });
+    expect(body).toMatchObject({ ok: true }); // + `ai` (features/health)
   });
 });

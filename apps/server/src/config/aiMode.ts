@@ -10,13 +10,18 @@
 export const AI_MODES = ['off', 'free_anonymized', 'paid'] as const;
 export type AiMode = (typeof AI_MODES)[number];
 
+/** "Free_Anonymized", " free-anonymized ", '"free_anonymized"' (quotes pasted into the dashboard) → free_anonymized. */
+function normalize(value: string | undefined): string {
+  return (value ?? '').trim().replace(/^["']+|["']+$/g, '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+}
+
 export function parseAiMode(value: string | undefined, paidTier: string | undefined, nodeEnv: string): AiMode {
-  const wanted = value?.trim();
+  const wanted = normalize(value);
   if (wanted) {
     if ((AI_MODES as readonly string[]).includes(wanted)) return wanted as AiMode;
     console.warn(`[ai] AI_MODE "${wanted}" is not one of ${AI_MODES.join(' | ')}: AI drafts are off.`);
     return 'off';
   }
-  if (paidTier === 'true') return 'paid';
+  if (normalize(paidTier) === 'true') return 'paid';
   return nodeEnv === 'production' ? 'off' : 'free_anonymized';
 }

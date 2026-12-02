@@ -1,6 +1,6 @@
 import { appEvents } from '../../events/appEvents';
 import type { TraineeOnboardedEvent } from '../../events/appEvents';
-import { aiUnavailableReason } from '../ai/ai.config';
+import { aiUnavailableReason, logAiRefusal } from '../ai/ai.config';
 import { coachHasActiveFoods } from '../nutrition/foodItem.service';
 import { startRecommendation } from './aiRecommendation.service';
 
@@ -9,7 +9,10 @@ import { startRecommendation } from './aiRecommendation.service';
 // coaching. Onboarding never waits for them and never fails because of them.
 
 export async function onTraineeOnboardedStartDraft(event: TraineeOnboardedEvent): Promise<void> {
-  if (aiUnavailableReason()) return;
+  if (aiUnavailableReason()) {
+    logAiRefusal('onboarding');
+    return;
+  }
   const base = { traineeId: event.traineeId, coachId: event.coachId, coachingId: event.coachingId, trigger: 'onboarding' as const };
   await startRecommendation({ ...base, type: 'training_plan' });
   // The nutrition draft needs the coach's food list; without one there is nothing to draft from.
