@@ -1,4 +1,6 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
+import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 
@@ -23,6 +25,17 @@ function apiProxyTarget(mode: string): string {
   }
 }
 
+/**
+ * Dev server only: the inline splash in index.html shows the mark from packages/tokens/brand (outside this
+ * app's folder). `vite build` rewrites that relative path itself; the dev server needs it as /@fs/.
+ */
+const brandDir = fileURLToPath(new URL('../../packages/tokens/brand/', import.meta.url))
+const bootSplashLogoInDev: Plugin = {
+  name: 'boot-splash-logo-in-dev',
+  apply: 'serve',
+  transformIndexHtml: (html) => html.replaceAll('../../packages/tokens/brand/', `/@fs${brandDir}`),
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   base: basePath,
@@ -31,7 +44,7 @@ export default defineConfig(({ mode }) => ({
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0'),
   },
   // Self-signed HTTPS so a phone gets a secure context (Screen Wake Lock needs one).
-  plugins: [react(), ...(phoneHttps ? [basicSsl()] : [])],
+  plugins: [react(), bootSplashLogoInDev, ...(phoneHttps ? [basicSsl()] : [])],
   server: {
     // Listen on the local network so a phone on the same Wi-Fi can open the app.
     host: true,

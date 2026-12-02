@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" class="is-booting">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/app-icon-512.png" />
@@ -26,9 +26,106 @@
         /* Storage blocked: Hebrew. */
       }
     </script>
+    <!-- The boot splash (before any JS): the same look as SplashScreen. Hex values = the tokens — stage
+         --color-profile-stage-from / --color-primary / --color-profile-stage-to (domains/profile.css), sizes and
+         timing in components/splash.css. The app removes all three (useBootSplashDismiss). -->
+    <meta id="boot-theme-color" name="theme-color" content="#ff2e86" />
+    <style>
+      html.is-booting,
+      html.is-booting body {
+        background-color: #e0005f;
+      }
+      #boot-splash {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 2000;
+        height: 100vh;
+        height: 100lvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        background: linear-gradient(160deg, #ff2e86 0%, #ff006e 55%, #e0005f 100%);
+        transition: opacity 200ms cubic-bezier(0, 0, 0.2, 1);
+      }
+      #boot-splash[data-leaving] {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #boot-splash::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        opacity: 0.25;
+        mix-blend-mode: multiply;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.2 0 0 0 0 0.35 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        pointer-events: none;
+      }
+      #boot-splash > * {
+        position: relative;
+        z-index: 1;
+      }
+      #boot-splash img {
+        display: block;
+        width: auto;
+        height: 88px;
+        animation: boot-breathe 1.6s ease-in-out infinite alternate;
+      }
+      #boot-splash .boot-bar {
+        width: 64px;
+        height: 3px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 30%);
+      }
+      [dir='rtl'] #boot-splash .boot-bar {
+        transform: scaleX(-1);
+      }
+      #boot-splash .boot-bar::after {
+        content: '';
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: inherit;
+        background: #ffffff;
+        animation: boot-shimmer 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes boot-breathe {
+        from {
+          transform: scale(1);
+          opacity: 0.9;
+        }
+        to {
+          transform: scale(1.04);
+          opacity: 1;
+        }
+      }
+      @keyframes boot-shimmer {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(250%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-splash img,
+        #boot-splash .boot-bar::after {
+          animation: none;
+        }
+        #boot-splash .boot-bar::after {
+          margin-inline-start: 30%;
+        }
+      }
+    </style>
     <title>Sistem</title>
   </head>
   <body>
+    <div id="boot-splash" aria-hidden="true">
+      <img src="../../packages/tokens/brand/sistem_mark_transparent.png" alt="" />
+      <span class="boot-bar"></span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
