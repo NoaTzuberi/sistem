@@ -229,7 +229,7 @@ export const he = {
     muscleFocus: 'דגש על שרירים',
     recovery: 'התאוששות',
     flags: 'סימונים',
-    notes: 'הערות',
+    notes: 'פציעות / מגבלות', // the recovery free text (injuries / health limitations)
     equipment: 'ציוד',
     nutritionAndGoal: 'תזונה ומטרה',
     weightGoal: 'יעד משקל',

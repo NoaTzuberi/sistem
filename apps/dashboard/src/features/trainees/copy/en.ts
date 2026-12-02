@@ -83,7 +83,7 @@ export const en: CopyShape<typeof he> = {
   age: 'Age',
   ageYears: 'age {age}',
   attentionTitle: 'Notice before you build',
-  noteSource: 'Note from the questionnaire',
+  limitationsSource: 'Injuries / limitations',
   missingFields: plural({ one: '{count} field not filled in', other: '{count} fields not filled in' }),
   showEmptyFields: 'Show empty fields',
   hideEmptyFields: 'Hide empty fields',

@@ -244,7 +244,7 @@ export function buildQuestionnaireProfile(onboarding: MyOnboarding, language: La
 
   // What can change the programming: her recovery flags and note, and what she must not eat.
   const attention: AttentionItem[] = [
-    ...(answers?.recovery?.notes?.trim() ? [{ id: 'recovery-notes', source: copy.noteSource, text: answers.recovery.notes.trim() }] : []),
+    ...(answers?.recovery?.notes?.trim() ? [{ id: 'recovery-notes', source: copy.limitationsSource, text: answers.recovery.notes.trim() }] : []),
     ...optionLabels(answers?.recovery?.flags, options.recoveryFlags).map((flag, index) => ({ id: `recovery-${index}`, source: labels.recovery, text: flag })),
     ...itemLabels(preferences?.allergies, nutrition.allergies).map((item, index) => ({ id: `allergy-${index}`, source: nutrition.preferences.allergies, text: item })),
     ...itemLabels(preferences?.intolerances, nutrition.intolerances).map((item, index) => ({ id: `intolerance-${index}`, source: nutrition.preferences.intolerances, text: item })),

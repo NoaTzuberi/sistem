@@ -84,7 +84,7 @@ export const he = {
   age: 'גיל',
   ageYears: 'גיל {age}', // PLACEHOLDER
   attentionTitle: 'שימי לב לפני שאת בונה תוכנית',
-  noteSource: 'הערה מהשאלון',
+  limitationsSource: 'פציעות / מגבלות',
   missingFields: plural({ one: 'שדה אחד לא מולא', two: 'שני שדות לא מולאו', other: '{count} שדות לא מולאו' }),
   showEmptyFields: 'הצגת שדות ריקים',
   hideEmptyFields: 'הסתרת שדות ריקים', // PLACEHOLDER

@@ -221,7 +221,7 @@ export const en: CopyShape<typeof he> = {
     muscleFocus: 'Muscle focus',
     recovery: 'Recovery',
     flags: 'Flags',
-    notes: 'Notes',
+    notes: 'Injuries / limitations', // the recovery free text (injuries / health limitations)
     equipment: 'Equipment',
     nutritionAndGoal: 'Nutrition & goal',
     weightGoal: 'Weight goal',

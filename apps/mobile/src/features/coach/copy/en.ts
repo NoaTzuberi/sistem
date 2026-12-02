@@ -177,7 +177,7 @@ export const en: CopyShape<typeof he> = {
     goal: 'Goal',
     days: 'Training days a week',
     experience: 'Experience',
-    limitations: 'Injuries & limitations',
+    limitations: 'Injuries / limitations',
     nutrition: 'Nutrition notes',
     fullQuestionnaire: 'Full questionnaire',
     coachingTitle: 'Coaching',

@@ -181,7 +181,7 @@ export const he = {
     goal: 'מטרה',
     days: 'ימי אימון בשבוע',
     experience: 'ניסיון',
-    limitations: 'פציעות ומגבלות',
+    limitations: 'פציעות / מגבלות',
     nutrition: 'הערות תזונה',
     fullQuestionnaire: 'לשאלון המלא',
     coachingTitle: 'ליווי',
