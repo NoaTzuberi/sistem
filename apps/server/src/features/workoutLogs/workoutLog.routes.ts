@@ -11,6 +11,8 @@ import {
   patchMySets,
   patchMySummary,
   postAbandonWorkout,
+  postExternalDone,
+  postUndoExternalDone,
   postFinishWorkout,
   postFreeExercise,
   postStartFreeWorkout,
@@ -32,12 +34,15 @@ workoutLogsRouter.get('/active', getMyActiveSession);
 // Free workouts: her own, outside the plan (trainee-owned; a coach she has sees them as history).
 workoutLogsRouter.post('/free', requireRole('trainee'), postStartFreeWorkout);
 workoutLogsRouter.get('/free/exercises', requireRole('trainee'), getFreeExercises);
+// External workouts (a title only, e.g. a studio class): marked done in one tap, or undone this week.
+workoutLogsRouter.post('/external', postExternalDone);
 workoutLogsRouter.get('/:id', getMyWorkoutLog);
 workoutLogsRouter.get('/:id/session', getMySession);
 workoutLogsRouter.patch('/:id/sets', patchMySets);
 workoutLogsRouter.post('/:id/exercises', postFreeExercise);
 workoutLogsRouter.post('/:id/finish', postFinishWorkout);
 workoutLogsRouter.post('/:id/abandon', postAbandonWorkout);
+workoutLogsRouter.post('/:id/undo-external', postUndoExternalDone);
 workoutLogsRouter.patch('/:id/summary', patchMySummary);
 workoutLogsRouter.put('/:id/pump-photo', readPhotoBody, putMyPumpPhoto);
 workoutLogsRouter.delete('/:id/pump-photo', deleteMyPumpPhoto);

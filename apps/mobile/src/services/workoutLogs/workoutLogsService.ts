@@ -13,6 +13,8 @@ export const {
   updateWorkoutSets,
   finishWorkout,
   abandonWorkout,
+  markExternalDone,
+  undoExternalDone,
   updateWorkoutSummary,
   uploadPumpPhoto,
   removePumpPhoto,

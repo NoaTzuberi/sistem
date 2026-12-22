@@ -62,6 +62,19 @@
   outline: none;
 }
 
+/* The weight: never narrower than 4 digits + a decimal ("102.5"), in the number's own font. */
+.wp-stepper-decimal {
+  min-width: min-content;
+}
+
+.wp-stepper-decimal .wp-stepper-input {
+  min-width: 5ch;
+}
+
+.wp-stepper-input[data-long] {
+  font-size: var(--text-lg);
+}
+
 .wp-stepper-input::placeholder {
   font-family: var(--font-body);
   font-size: var(--text-base);
@@ -86,6 +99,22 @@
 
 .wp-stepper-locked:focus-within {
   box-shadow: none;
+}
+
+/* Small phones: smaller round buttons (the tap area still reaches the pill's 48px height). */
+@media (max-width: 400px) {
+  .wp-stepper {
+    padding: 0 2px;
+  }
+
+  .wp-stepper-button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .wp-stepper-button::after {
+    inset: -9px -2px;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

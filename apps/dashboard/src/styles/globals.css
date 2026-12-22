@@ -155,6 +155,12 @@ button {
   --workout-color-soft: var(--tint-purple);
   }
 
+/* An external workout (a studio class, Dec 22), whatever its place: the identity blue. */
+.workout-kind-external {
+  --workout-color: var(--ink-blue);
+  --workout-color-soft: var(--tint-blue);
+  }
+
 /*
  * A movement pattern's color, by its group (patternGroupClass in exerciseLibrary/data/patternGroups.ts).
  * --pattern-color strong, --pattern-soft soft. Identity only — never a status.

@@ -5,7 +5,8 @@ import type { PlanWorkout, WorkoutStatus } from './index';
 // blocks. Units: seconds, km. Intensity is stored 1–10; how it is shown (RPE "8/10" or a heart-rate
 // zone Z1–Z5) follows the metric.
 
-export type WorkoutKind = 'strength' | 'cardio';
+/** external (Dec 22) = a title only (+ day / note), done outside the app — she marks it done. */
+export type WorkoutKind = 'strength' | 'cardio' | 'external';
 export type CardioSport = 'run' | 'intervals' | 'walk' | 'bike';
 export type CardioMetric = 'rpe' | 'pace' | 'speed' | 'hrZone';
 export type CardioBlockKind = 'warmup' | 'steady' | 'work' | 'recovery' | 'cooldown';

@@ -77,7 +77,11 @@ export function WorkoutTicket({ planned, onOpen }: WorkoutTicketProps) {
         </bdi>
       </span>
       <span className="workout-ticket-meta">
-        {profile ? withNumbers(meta) : `${exerciseCountLabel(workout.exercises.length, copy, language)} · ${day}`}
+        {profile
+          ? withNumbers(meta)
+          : workout.kind === 'external'
+            ? `${copy.external.meta} · ${day}`
+            : `${exerciseCountLabel(workout.exercises.length, copy, language)} · ${day}`}
       </span>
       {profile && <CardioIntensityStrip segments={profile.segments} label={stripLabel} />}
       <span className="workout-ticket-chip">

@@ -34,6 +34,7 @@ import { PlayerQueue } from '../../components/PlayerQueue/PlayerQueue';
 import { RestSheet } from '../../components/RestSheet/RestSheet';
 import type { RestNext } from '../../components/RestSheet/RestSheet';
 import './WorkoutSessionPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 type Dialog = 'menu' | 'confirmDiscard' | 'confirmFinish' | 'allDone' | 'nothingDone';
 
@@ -237,6 +238,9 @@ export function WorkoutSessionPage() {
     if (error) setActionError(error);
     setDialog(null);
   }
+
+  // Still loading: the pink splash, like every full-screen wait (Dec 22).
+  if ((!session || !model) && !loadError) return <SplashScreen />;
 
   if (!session || !model) {
     return (

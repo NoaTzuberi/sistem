@@ -117,6 +117,17 @@ export function createTraineeApi(client: AxiosInstance) {
     return data.log;
   }
 
+  /** An external workout (a title only, e.g. a studio class): one tap = done. Answers the completed log. */
+  async function markExternalDone(planId: string, workoutId: string): Promise<WorkoutLog> {
+    const { data } = await client.post<{ log: WorkoutLog }>('/workout-logs/external', { planId, workoutId });
+    return data.log;
+  }
+
+  /** "Not done after all" for an external workout (this week only). */
+  async function undoExternalDone(logId: string): Promise<void> {
+    await client.post(`/workout-logs/${logId}/undo-external`);
+  }
+
   async function abandonWorkout(logId: string): Promise<WorkoutLog> {
     const { data } = await client.post<{ log: WorkoutLog }>(`/workout-logs/${logId}/abandon`);
     return data.log;
@@ -316,6 +327,8 @@ export function createTraineeApi(client: AxiosInstance) {
     updateWorkoutSets,
     finishWorkout,
     abandonWorkout,
+    markExternalDone,
+    undoExternalDone,
     updateWorkoutSummary,
     uploadPumpPhoto,
     removePumpPhoto,

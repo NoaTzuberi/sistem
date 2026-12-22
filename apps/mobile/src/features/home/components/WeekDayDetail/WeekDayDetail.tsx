@@ -25,7 +25,7 @@ export function WeekDayDetail({ day, planId }: WeekDayDetailProps) {
     if (workout.status === 'done') return copy.week.done;
     if (workout.inProgress) return workoutText.status.inProgress;
     if (workout.status === 'missed') return workoutText.status.missed;
-    const exercises = exerciseCountLabel(workout.exercises.length, workoutText, language);
+    const exercises = workout.kind === 'external' ? workoutText.external.meta : exerciseCountLabel(workout.exercises.length, workoutText, language);
     return fill(workout.isToday ? copy.week.today : copy.week.planned, { exercises });
   }
 
@@ -42,7 +42,8 @@ export function WeekDayDetail({ day, planId }: WeekDayDetailProps) {
           <Link
             key={planned.workout.id}
             className={`week-day-detail-row ${planned.colorClass}`}
-            to={planned.workout.logId ? workoutLogPath(planned.workout.logId) : workoutPath(planId, planned.workout.id)}
+            // An external workout's log has no sets: its own page shows "done" (and undo) instead.
+            to={planned.workout.logId && planned.workout.kind !== 'external' ? workoutLogPath(planned.workout.logId) : workoutPath(planId, planned.workout.id)}
           >
             <span className="week-day-detail-chip" aria-hidden="true" />
             <bdi

@@ -11,7 +11,8 @@
 
 .wp-set-row {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr) 52px;
+  /* The kg column never gets narrower than its number (min 4 digits + a decimal — Dec 22); reps share the rest. */
+  grid-template-columns: 34px minmax(min-content, 1.3fr) minmax(0, 1fr) 52px;
   align-items: center;
   gap: var(--space-2);
 }
@@ -163,5 +164,17 @@
 
   .wp-set-pop .wp-set-check {
     animation: none;
+  }
+}
+
+/* Small phones (iPhone SE, 360px Androids): tighter gaps so the kg number keeps its full width. */
+@media (max-width: 400px) {
+  .wp-set-row {
+    grid-template-columns: 30px minmax(min-content, 1.3fr) minmax(0, 1fr) 46px;
+    gap: var(--space-1);
+  }
+
+  .wp-set-check {
+    width: 46px;
   }
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { IconBarbell, IconPlus, IconRun } from '@tabler/icons-react';
 import { useCopy } from '@sistem/shared';
-import { cardioDetailPath, OWN_CARDIO_NEW, workoutLogPath, workoutSessionPath } from '../../../../app/config/routes';
+import { cardioDetailPath, OWN_CARDIO_NEW, workoutLogPath, workoutPath, workoutSessionPath } from '../../../../app/config/routes';
 import { SgEmptyState } from '../../../../components/common/SgEmptyState/SgEmptyState';
 import { useAuth } from '../../../../services/auth/AuthContext';
 import { OwnCardioList } from '../../../cardio/components/OwnCardioList/OwnCardioList';
@@ -37,6 +37,7 @@ import { HistoryFilters } from '../HistoryFilters/HistoryFilters';
 import { WorkoutLogGroup } from '../WorkoutLogGroup/WorkoutLogGroup';
 import { workoutCopy } from '../../copy';
 import './WorkoutsScreen.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 type WorkoutsTab = 'plan' | 'history';
 
@@ -108,11 +109,13 @@ export function WorkoutsScreen() {
     else void starter.start(plan.id, planned.workout.id);
   }
 
-  /** A ticket: strength opens its preview sheet, cardio its own workout screen. */
+  /** A ticket: strength opens its preview sheet, cardio its own workout screen, external its page (mark done). */
   function openTicket(planned: PlannedWorkout) {
     const planId = weekPlan?.plan?.id;
     if (planned.workout.kind === 'cardio') {
       if (planId) navigate(cardioDetailPath(planId, planned.workout.id));
+    } else if (planned.workout.kind === 'external') {
+      if (planId) navigate(workoutPath(planId, planned.workout.id));
     } else {
       setPreview({ planned, isNextWeek: false });
     }
@@ -141,7 +144,7 @@ export function WorkoutsScreen() {
 
   const planPanel = (
     <>
-      {isLoading && !weekPlan && <StateMessage>{copy.list.loading}</StateMessage>}
+      {isLoading && !weekPlan && <SplashScreen />}
       {error && !weekPlan && <StateMessage onRetry={reload}>{error}</StateMessage>}
       {weekPlan && (
         <>

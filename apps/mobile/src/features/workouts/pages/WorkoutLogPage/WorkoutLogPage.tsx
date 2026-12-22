@@ -17,6 +17,7 @@ import { workoutCopy } from '../../copy';
 import type { SummaryLocationState } from '../WorkoutSummaryPage/WorkoutSummaryPage';
 import { nameScript } from '../../data/weekPlanDisplay';
 import './WorkoutLogPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 // One workout log, read-only (PRD §5.4, direction B): the hero card, the stats, the summary and the
 // Daily Pump photo, then what was performed. The summary itself is changed on the summary screen.
@@ -41,7 +42,7 @@ export function WorkoutLogPage() {
           <BackButton variant="disc" />
         </div>
 
-        {isLoading && !log && <StateMessage>{copy.list.loading}</StateMessage>}
+        {isLoading && !log && <SplashScreen />}
         {error && !log && <StateMessage onRetry={reload}>{error}</StateMessage>}
 
         {log && (

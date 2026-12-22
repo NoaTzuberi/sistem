@@ -4,6 +4,16 @@ import { plural } from '@sistem/shared';
 // PLACEHOLDER copy — the owner sends the final text ("Missed" in particular is expected to be softened).
 // DRAFT Hebrew of the English placeholders (phase-15 report).
 export const he = {
+  // Dec 22: an external workout (a title only, e.g. a studio class) — she marks it done. DRAFT wording.
+  external: {
+    markDone: 'סימון כבוצע',
+    done: 'בוצע ✓',
+    undo: 'ביטול הסימון',
+    notYet: 'אפשר לסמן כשהשבוע שלו מתחיל.',
+    explain: 'אימון מחוץ לאפליקציה. אחרי שעשית אותו, מסמנים כאן שבוצע.',
+    meta: 'אימון חיצוני',
+    error: 'לא הצלחנו לשמור. נסי שוב.',
+  },
   status: {
     upcoming: 'בקרוב',
     done: 'בוצע',

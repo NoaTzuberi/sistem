@@ -1,0 +1,15 @@
+/* The card itself is .workout-card (its frame and hero come from WorkoutHero). */
+.external-workout-explain {
+  margin: var(--space-4) 22px 22px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.external-workout-issues {
+  margin: 0 22px 22px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-error);
+}

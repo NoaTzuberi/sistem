@@ -21,6 +21,7 @@ import { SummaryNextAchievement } from '../../components/SummaryNextAchievement/
 import { nextWorkoutAchievement } from '../../data/summaryDisplay';
 import { workoutCopy } from '../../copy';
 import './WorkoutSummaryPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 const NOTES_MAX_LENGTH = 1000;
 /** The "Saved and sent" toast stays this long before Home opens. */
@@ -119,7 +120,7 @@ export function WorkoutSummaryPage() {
       <div className="ws">
         {!log && (
           <div className="ws-state">
-            {error ? <StateMessage onRetry={reload}>{error}</StateMessage> : <StateMessage>{copy.summary.loading}</StateMessage>}
+            {error ? <StateMessage onRetry={reload}>{error}</StateMessage> : <SplashScreen />}
           </div>
         )}
         {log && log.status !== 'completed' && (

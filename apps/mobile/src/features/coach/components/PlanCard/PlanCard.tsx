@@ -58,9 +58,11 @@ export function PlanCard({ plan, statuses, children }: PlanCardProps) {
                 </span>
                 <span className="plan-workout-meta">
                   {workout.dayOfWeek !== undefined && `${dayName(workout.dayOfWeek, language)} · `}
-                  {workout.kind === 'cardio' && workout.cardio
-                    ? `${shared.cardio.cardioTag} · ${cardioMinutesLabel(cardioTotals(workout.cardio.steps).totalSec, language)}`
-                    : plural(copy.exerciseCount, workout.exercises.length)}
+                  {workout.kind === 'external'
+                    ? shared.coach.externalWorkout
+                    : workout.kind === 'cardio' && workout.cardio
+                      ? `${shared.cardio.cardioTag} · ${cardioMinutesLabel(cardioTotals(workout.cardio.steps).totalSec, language)}`
+                      : plural(copy.exerciseCount, workout.exercises.length)}
                 </span>
               </span>
               {status === 'done' && (

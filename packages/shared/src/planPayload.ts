@@ -35,6 +35,7 @@ function workoutInput(workout: PlanWorkout): PlanWorkoutInput {
     notes: workout.notes,
     workoutType: workout.workoutType,
     ...(workout.kind === 'cardio' && workout.cardio ? { kind: 'cardio' as const, cardio: workout.cardio } : {}),
+    ...(workout.kind === 'external' ? { kind: 'external' as const } : {}),
     exercises: workout.exercises.map(exerciseInput),
   };
 }

@@ -34,8 +34,15 @@ export function WorkoutDetailHero({ plan, workout, action }: WorkoutDetailHeroPr
         </h1>
       </div>
       <div className="wk-hero-chips">
-        <span className="wk-chip">{exerciseCountLabel(workout.exercises.length, copy, language)}</span>
-        <span className="wk-chip">{formatPlural(language, copy.plan.setCount, setTotal(workout))}</span>
+        {workout.kind === 'external' ? (
+          // A studio class: no exercises or sets to count.
+          <span className="wk-chip">{copy.external.meta}</span>
+        ) : (
+          <>
+            <span className="wk-chip">{exerciseCountLabel(workout.exercises.length, copy, language)}</span>
+            <span className="wk-chip">{formatPlural(language, copy.plan.setCount, setTotal(workout))}</span>
+          </>
+        )}
         {workout.dayOfWeek !== undefined && <span className="wk-chip">{dayName(workout.dayOfWeek, language)}</span>}
         <span className={badge.variant === 'neutral' && workout.status !== 'missed' ? 'wk-chip' : 'wk-chip wk-chip-status'}>{badge.label}</span>
       </div>

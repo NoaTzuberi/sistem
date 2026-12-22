@@ -63,8 +63,8 @@ export function toTraineePlan(plan: Plan, logs: WorkoutLogRef[], today: string):
  */
 export function pickNextWorkoutId(plan: TraineePlan): string | null {
   if (plan.period !== 'current') return null;
-  // "Start next workout" opens a strength session; cardio workouts start from their own page.
-  const strength = plan.workouts.filter((workout) => workout.kind !== 'cardio');
+  // "Start next workout" opens a strength session; cardio and external workouts open from their own page.
+  const strength = plan.workouts.filter((workout) => workout.kind !== 'cardio' && workout.kind !== 'external');
   const next =
     strength.find((workout) => workout.inProgress) ??
     strength.find((workout) => workout.status === 'upcoming') ??

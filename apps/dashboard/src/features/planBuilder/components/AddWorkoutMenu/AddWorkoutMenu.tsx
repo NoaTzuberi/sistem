@@ -11,17 +11,19 @@ import './AddWorkoutMenu.css';
 interface AddWorkoutMenuProps {
   onAddStrength: () => void;
   onAddCardio: () => void;
+  onAddExternal: () => void;
 }
 
-/** "+ אימון": a strength workout or a cardio workout, both added to this week (in a portal, never clipped). */
-export function AddWorkoutMenu({ onAddStrength, onAddCardio }: AddWorkoutMenuProps) {
+/** "+ אימון": a strength, cardio or external workout, added to this week (in a portal, never clipped). */
+export function AddWorkoutMenu({ onAddStrength, onAddCardio, onAddExternal }: AddWorkoutMenuProps) {
   const copy = useCopy(planBuilderCopy);
   const cardio = useCopy(cardioCopy);
   const menu = useAddWorkoutMenu();
   const menuId = useId();
-  const rows: { id: string; tone: 'strength' | 'cardio'; icon: IconName; label: string; hint: string; onSelect: () => void }[] = [
+  const rows: { id: string; tone: 'strength' | 'cardio' | 'external'; icon: IconName; label: string; hint: string; onSelect: () => void }[] = [
     { id: 'strength', tone: 'strength', icon: 'dumbbell', label: cardio.menuStrength, hint: cardio.menuStrengthHint, onSelect: onAddStrength },
     { id: 'cardio', tone: 'cardio', icon: 'pulse', label: cardio.menuCardio, hint: cardio.menuCardioHint, onSelect: onAddCardio },
+    { id: 'external', tone: 'external', icon: 'calendar', label: copy.external.menuLabel, hint: copy.external.menuHint, onSelect: onAddExternal },
   ];
 
   return (

@@ -7,6 +7,7 @@ import { toPublicPhoto } from '../privatePhotos/privatePhoto.service';
 import { WorkoutLog } from './workoutLog.model';
 import type { WorkoutLogDocument } from './workoutLog.types';
 import { LocalizedError } from '../../i18n';
+import { displayWorkoutTitle } from '../plans/workoutTitle';
 
 export class WorkoutLogNotFoundError extends LocalizedError {}
 
@@ -21,7 +22,7 @@ export function toPublicWorkoutLog(log: LeanWorkoutLog): PublicWorkoutLog {
     source: log.source ?? 'plan',
     planId: log.planId ? String(log.planId) : null,
     workoutId: log.workoutId ? String(log.workoutId) : null,
-    workoutTitle: log.workoutTitle,
+    workoutTitle: displayWorkoutTitle(log.workoutTitle),
     status: log.status,
     startedAt: log.startedAt.toISOString(),
     finishedAt: log.finishedAt ? log.finishedAt.toISOString() : null,

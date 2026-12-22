@@ -69,7 +69,7 @@ export function PlayerStepper({ value, step, max, decimal = false, label, placeh
   }
 
   return (
-    <div className={locked ? 'wp-stepper wp-stepper-locked' : 'wp-stepper'} role="group" aria-label={label}>
+    <div className={['wp-stepper', decimal && 'wp-stepper-decimal', locked && 'wp-stepper-locked'].filter(Boolean).join(' ')} role="group" aria-label={label}>
       <button
         type="button"
         className="wp-stepper-button"
@@ -87,6 +87,8 @@ export function PlayerStepper({ value, step, max, decimal = false, label, placeh
         enterKeyHint="done"
         placeholder={placeholder}
         value={draft}
+        // 6+ characters (102.25) step the font down one size instead of clipping.
+        data-long={draft.length > 5 || undefined}
         readOnly={locked}
         aria-label={label}
         onChange={handleChange}

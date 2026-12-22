@@ -8,9 +8,9 @@ interface DraftLike {
   workouts: { kind?: string | null; exercises?: unknown[] | null }[];
 }
 
-/** No workout holds anything (a cardio workout always counts as content). */
+/** No workout holds anything (a cardio or external workout always counts as content). */
 export function hasNoContent(workouts: DraftLike['workouts']): boolean {
-  return workouts.every((workout) => workout.kind !== 'cardio' && (workout.exercises?.length ?? 0) === 0);
+  return workouts.every((workout) => workout.kind !== 'cardio' && workout.kind !== 'external' && (workout.exercises?.length ?? 0) === 0);
 }
 
 /** A standalone draft without content: replaced silently by a new plan, removed by cleanup:empty-drafts. */

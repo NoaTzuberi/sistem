@@ -67,6 +67,11 @@
   color: var(--ink-purple);
 }
 
+.awm-icon-external {
+  background-color: var(--tint-blue);
+  color: var(--ink-blue);
+}
+
 .awm-text {
   display: flex;
   flex-direction: column;

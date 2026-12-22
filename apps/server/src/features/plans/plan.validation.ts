@@ -72,7 +72,7 @@ export interface PlanWorkoutInputFields {
   notes?: string;
   workoutType?: string;
   /** Set only for cardio (missing = strength). */
-  kind?: 'cardio';
+  kind?: 'cardio' | 'external';
   cardio?: PlanCardioFields;
   exercises: PlanExerciseInputFields[];
 }
@@ -274,7 +274,13 @@ export function parseSavePlanPayload(body: unknown): ParseResult<SavePlanInput> 
   body.workouts.forEach((raw, workoutIndex) => {
     const problems: ServerMessage[] = [];
     const isCardio = isRecord(raw) && raw.kind === 'cardio';
-    if (!isRecord(raw) || (!isCardio && !Array.isArray(raw.exercises)) || (!isMissing(raw.kind) && raw.kind !== 'cardio' && raw.kind !== 'strength')) {
+    // An external workout is a title (+ day / note) only: any exercises sent are ignored.
+    const isExternal = isRecord(raw) && raw.kind === 'external';
+    if (
+      !isRecord(raw) ||
+      (!isCardio && !isExternal && !Array.isArray(raw.exercises)) ||
+      (!isMissing(raw.kind) && raw.kind !== 'cardio' && raw.kind !== 'strength' && raw.kind !== 'external')
+    ) {
       issues.push({ ...msg('plan_workout_invalid'), workoutIndex });
       return;
     }
@@ -286,7 +292,7 @@ export function parseSavePlanPayload(body: unknown): ParseResult<SavePlanInput> 
       else problems.push(parsed.error);
       if (Array.isArray(raw.exercises) && raw.exercises.length > 0) problems.push(msg('plan_cardio_no_exercises'));
     }
-    const rawExercises: unknown[] = isCardio ? [] : (raw.exercises as unknown[]);
+    const rawExercises: unknown[] = isCardio || isExternal ? [] : (raw.exercises as unknown[]);
 
     const title = typeof raw.title === 'string' ? raw.title.trim() : '';
     if (!title) problems.push(msg('plan_workout_title_required'));
@@ -336,10 +342,11 @@ export function parseSavePlanPayload(body: unknown): ParseResult<SavePlanInput> 
       title,
       dayOfWeek,
       notes: workoutNotes,
-      // A cardio workout has no slot template.
-      workoutType: isCardio ? undefined : workoutType,
-      ...(!isCardio && workoutType && hiddenSlotIds ? { hiddenSlotIds } : {}),
+      // A cardio or external workout has no slot template.
+      workoutType: isCardio || isExternal ? undefined : workoutType,
+      ...(!isCardio && !isExternal && workoutType && hiddenSlotIds ? { hiddenSlotIds } : {}),
       ...(isCardio && cardio ? { kind: 'cardio' as const, cardio } : {}),
+      ...(isExternal ? { kind: 'external' as const } : {}),
       exercises,
     });
   });
@@ -385,8 +392,9 @@ export function findPublishIssues(workouts: PublishableWorkout[]): PlanProblem[]
 
   const issues: PlanProblem[] = [];
   workouts.forEach((workout, workoutIndex) => {
-    // A cardio workout's blocks were checked on save (at least one block, durations, rounds).
-    if (workout.kind === 'cardio') return;
+    // A cardio workout's blocks were checked on save (at least one block, durations, rounds); an
+    // external workout is a title only.
+    if (workout.kind === 'cardio' || workout.kind === 'external') return;
     if (workout.exercises.length === 0) {
       issues.push({ ...msg('plan_workout_needs_exercise'), workoutIndex });
       return;

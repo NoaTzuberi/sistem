@@ -42,6 +42,21 @@
   color: var(--color-text-muted);
 }
 
+.wk-detail-done {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-deep);
+}
+
+/* An external workout has no exercises: one line says what to do instead. */
+.wk-detail-external {
+  margin: 0;
+  padding-inline: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
 .wk-detail-error {
   margin: 0;
   font-size: var(--text-sm);

@@ -2,6 +2,15 @@ import { plural, type CopyShape } from '@sistem/shared';
 import type { he } from './he';
 
 export const en: CopyShape<typeof he> = {
+  external: {
+    markDone: 'Mark as done',
+    done: 'Done ✓',
+    undo: 'Undo',
+    notYet: 'You can mark it once its week starts.',
+    explain: 'A workout outside the app. Once you’ve done it, mark it here.',
+    meta: 'External workout',
+    error: 'Couldn’t save. Try again.',
+  },
   status: {
     upcoming: 'Upcoming',
     done: 'Done',

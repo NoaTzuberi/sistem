@@ -1,4 +1,5 @@
 import { Response } from 'express';
+import { markExternalWorkoutDone, undoExternalWorkoutDone } from './externalWorkout.service';
 import type { ActiveWorkoutConflictBody } from '@sistem/types';
 import { AuthenticatedRequest } from '../../middleware/auth.middleware';
 import { PlanNotFoundError } from '../plans/plan.service';
@@ -108,6 +109,26 @@ export async function postStartWorkout(req: AuthenticatedRequest, res: Response)
     sendSessionError(res, error);
   }
 }
+
+/** An external workout: one tap = done (a completed log without sets). 201 + the log. */
+export async function postExternalDone(req: AuthenticatedRequest, res: Response) {
+  const parsed = parseStartWorkoutPayload(req.body);
+  if (parsed.error !== undefined) {
+    sendError(res, 400, parsed.error);
+    return;
+  }
+  try {
+    res.status(201).json({ log: await markExternalWorkoutDone(req.userId!, parsed.value.planId, parsed.value.workoutId) });
+  } catch (error) {
+    sendSessionError(res, error);
+  }
+}
+
+/** "Not done after all" for an external workout's log (this week only). 204. */
+export const postUndoExternalDone = withLogId(async (req, res, logId) => {
+  await undoExternalWorkoutDone(req.userId!, logId);
+  res.status(204).end();
+});
 
 export const getMySession = withLogId(async (req, res, logId) => {
   res.status(200).json({ session: await getSession(logId, req.userId!) });

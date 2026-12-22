@@ -29,9 +29,11 @@ export function CalendarWorkout({ workout, index, status, to }: CalendarWorkoutP
         {workout.title}
       </bdi>
       <span className="pw-workout-count">
-        {workout.kind === 'cardio' && workout.cardio
-          ? `${shared.cardio.cardioTag} · ${cardioMinutesLabel(cardioTotals(workout.cardio.steps).totalSec, language)}`
-          : formatPlural(language, shared.coach.exerciseCount, workout.exercises.length)}
+        {workout.kind === 'external'
+          ? shared.coach.externalWorkout
+          : workout.kind === 'cardio' && workout.cardio
+            ? `${shared.cardio.cardioTag} · ${cardioMinutesLabel(cardioTotals(workout.cardio.steps).totalSec, language)}`
+            : formatPlural(language, shared.coach.exerciseCount, workout.exercises.length)}
       </span>
       <span className="pw-workout-chip">{chip}</span>
     </Link>
