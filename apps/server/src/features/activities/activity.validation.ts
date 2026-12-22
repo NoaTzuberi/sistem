@@ -2,7 +2,7 @@ import type { ActivityDetails, ActivitySchedule, ActivityTypeId, Weekday } from 
 import mongoose from 'mongoose';
 import { addDays, isDateString } from '../plans/planWeek';
 import { msg, type ServerMessage } from '../../i18n';
-import { ACTIVITY_LIMITS, ACTIVITY_TYPE_IDS } from './activity.constants';
+import { ACTIVITY_LIMITS, ACTIVITY_TYPE_IDS, RETIRED_ACTIVITY_TYPE_IDS } from './activity.constants';
 
 type Parsed<T> = { value: T; error?: undefined } | { value?: undefined; error: ServerMessage };
 
@@ -67,6 +67,12 @@ export function parseDetails(body: Record<string, unknown>, { partial }: { parti
 /** "Other" needs her words; any other type keeps none. */
 export function checkCustomType(details: Pick<ActivityDetails, 'type' | 'customType'>): ServerMessage | null {
   if (details.type === 'other' && !details.customType) return msg('activity_custom_type_required');
+  return null;
+}
+
+/** A retired type (running) only on an activity that already has it: never on a new one, never changed to it. */
+export function checkRetiredType(type: ActivityTypeId | undefined, currentType: ActivityTypeId | null): ServerMessage | null {
+  if (type && RETIRED_ACTIVITY_TYPE_IDS.includes(type) && type !== currentType) return msg('activity_type_retired');
   return null;
 }
 

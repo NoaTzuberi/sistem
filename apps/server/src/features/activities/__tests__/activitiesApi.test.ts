@@ -5,6 +5,7 @@ import type { ApiTestClient } from '../../../testing/apiTestClient';
 import { addDays, localDateString, weekStartOf } from '../../plans/planWeek';
 import { weekdayOf } from '../activitySchedule';
 import { OnboardingResponse } from '../../onboarding/onboardingResponse.model';
+import { Activity } from '../activity.model';
 
 // Dec 22: her own activities over the API — only she changes them, her live coach reads her week.
 
@@ -86,6 +87,23 @@ describe('her own activities (API)', () => {
       expect((await create(bad)).status).toBe(400);
     }
     expect((await week()).occurrences).toHaveLength(2);
+  });
+
+  it('a new run is refused; an old saved run still edits, keeps its type and can\'t be switched back to later', async () => {
+    const refused = await create({ type: 'running', schedule: { kind: 'once', date: today() } });
+    expect(refused.status).toBe(400);
+    expect(refused.body.code).toBe('activity_type_retired');
+
+    const old = await Activity.create({ traineeId: trainee.user._id, type: 'running', schedule: { kind: 'once', date: today() } });
+    const id = String(old._id);
+    const edited = await api.request('PATCH', `/activities/${id}`, { token: trainee.token, body: { type: 'running', time: '06:30' } });
+    expect(edited.status).toBe(200);
+    expect(edited.body.activity).toMatchObject({ type: 'running', time: '06:30' });
+    expect((await week()).occurrences[0]).toMatchObject({ type: 'running' });
+
+    const yoga = await create({ type: 'yoga', schedule: { kind: 'once', date: today() } });
+    const toRun = await api.request('PATCH', `/activities/${yoga.body.activity.id}`, { token: trainee.token, body: { type: 'running' } });
+    expect(toRun.status).toBe(400);
   });
 
   it('edit "only this time" changes one day; "from now on" changes the rest and keeps the past', async () => {

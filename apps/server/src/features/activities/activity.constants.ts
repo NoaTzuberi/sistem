@@ -15,6 +15,12 @@ export const ACTIVITY_TYPE_IDS = [
   'other',
 ] as const satisfies readonly ActivityTypeId[];
 
+/**
+ * Types she can no longer pick for a NEW activity (owner, 2026-12-22): runs have their own flows (free run, her own
+ * runs). Activities already saved with one keep working — edited, marked done and shown as before.
+ */
+export const RETIRED_ACTIVITY_TYPE_IDS: readonly ActivityTypeId[] = ['running'];
+
 /** Her questionnaire answer (preferredActivities) → the activity types she can pick from it. */
 export function questionnaireTypes(preferredActivities: readonly string[] | undefined): ActivityTypeId[] {
   return (preferredActivities ?? []).filter((id): id is ActivityTypeId =>

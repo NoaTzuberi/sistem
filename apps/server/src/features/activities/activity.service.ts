@@ -19,7 +19,7 @@ import type { ActivityDocument, ActivityExceptionFields } from './activity.types
 import { ACTIVITY_LIMITS, questionnaireTypes } from './activity.constants';
 import { countActiveDays, expandOccurrences, occursOn, seriesStatus, splitSeries, stoppedEndDate } from './activitySchedule';
 import type { ActivityFacts } from './activitySchedule';
-import { checkCustomType, normalizeCustomType } from './activity.validation';
+import { checkCustomType, checkRetiredType, normalizeCustomType } from './activity.validation';
 
 // Her own activities (owner, 2026-12-22). Only she changes them (every write is scoped to traineeId = the caller);
 // a coach with a live coaching reads her week through /api/coach (read-only).
@@ -143,12 +143,19 @@ function requireCustomType(details: Pick<ActivityDetails, 'type' | 'customType'>
   if (problem) throw new ActivityRequestError(problem);
 }
 
+/** New activities can't be runs; an old run keeps its type (currentType = the saved one, null for a new activity). */
+function requireTypeAllowed(type: ActivityDetails['type'] | undefined, currentType: ActivityDetails['type'] | null): void {
+  const problem = checkRetiredType(type, currentType);
+  if (problem) throw new ActivityRequestError(problem);
+}
+
 export async function createActivity(
   traineeId: string,
   payload: { details: ActivityDetails; schedule: ActivitySchedule },
   now: Date = new Date(),
 ): Promise<TraineeActivity> {
   const details = normalizeCustomType(payload.details);
+  requireTypeAllowed(details.type, null);
   requireCustomType(details);
   if ((await Activity.countDocuments({ traineeId })) >= ACTIVITY_LIMITS.maxActivities) {
     throw new ActivityRequestError('activity_too_many', { max: ACTIVITY_LIMITS.maxActivities });
@@ -166,6 +173,7 @@ export async function updateActivity(
 ): Promise<TraineeActivity> {
   const doc = await findMine(traineeId, id);
   const details = normalizeCustomType(payload.details);
+  requireTypeAllowed(details.type, doc.type);
   requireCustomType({ type: details.type ?? doc.type, customType: details.customType !== undefined ? details.customType : (doc.customType ?? null) });
   const $set: Record<string, unknown> = { ...details };
   if (payload.schedule) {
@@ -201,6 +209,7 @@ export async function updateOccurrence(
   const facts = toFacts(doc);
   if (!occursOn(facts, date)) throw new ActivityNotFoundError('activity_occurrence_not_found');
   const changes = normalizeCustomType(payload.changes);
+  requireTypeAllowed(changes.type, doc.type);
 
   if (facts.schedule.kind === 'once') return updateActivity(traineeId, id, { details: changes }, now);
 

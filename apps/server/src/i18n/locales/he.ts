@@ -54,6 +54,7 @@ export const he = {
   language_invalid: "השפה חייבת להיות 'he' או 'en'.",
   // Her own activities (Dec 22).
   activity_type_invalid: 'סוג אימון לא מוכר.',
+  activity_type_retired: 'ריצה נרשמת מ"ריצה חופשית" או מהריצות שלך.',
   activity_custom_type_invalid: 'שם האימון ארוך מדי (עד {max} תווים).',
   activity_custom_type_required: 'כתבי איזה אימון.',
   activity_title_invalid: 'השם ארוך מדי (עד {max} תווים).',

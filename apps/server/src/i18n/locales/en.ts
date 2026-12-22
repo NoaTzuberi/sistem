@@ -55,6 +55,7 @@ export const en: Record<keyof typeof he, string> = {
   language_invalid: "Language must be 'he' or 'en'.",
   // Her own activities (Dec 22).
   activity_type_invalid: 'Unknown workout type.',
+  activity_type_retired: 'Log runs from "Free run" or your own runs.',
   activity_custom_type_invalid: 'The workout name is too long (up to {max} characters).',
   activity_custom_type_required: 'Write which workout.',
   activity_title_invalid: 'The name is too long (up to {max} characters).',
