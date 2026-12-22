@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { getTrainee } from '../../../../services/coach/coachService';
-import { fill, sharedCopy, useCopy, useEndCoaching, useLoad, useServerNow } from '@sistem/shared';
+import { fill, sharedCopy, useCopy, useEndCoaching, useLoad, useServerNow, isolateAuto } from '@sistem/shared';
 import { ROUTES, planPath, traineesPath } from '../../../../app/config/routes';
 import { ConfirmDialog } from '../../../../components/common/ConfirmDialog/ConfirmDialog';
 import { endCoaching } from '../../../../services/coach/coachService';
@@ -101,8 +101,8 @@ export function TraineeDetailPage() {
           </section>
           <ConfirmDialog
             isOpen={ending.isConfirming}
-            title={fill(shared.coach.endCoaching.title, { name: trainee.name })}
-            text={fill(shared.coach.endCoaching.explanation, { name: trainee.name })}
+            title={fill(shared.coach.endCoaching.title, { name: isolateAuto(trainee.name) })}
+            text={fill(shared.coach.endCoaching.explanation, { name: isolateAuto(trainee.name) })}
             confirmLabel={shared.coach.endCoaching.confirm}
             cancelLabel={shared.coach.endCoaching.cancel}
             confirmVariant="cherry"

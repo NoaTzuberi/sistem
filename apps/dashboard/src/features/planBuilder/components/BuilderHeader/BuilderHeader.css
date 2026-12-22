@@ -39,12 +39,4 @@
   gap: 8px;
 }
 
-/* The menu hangs from the far edge of the whole actions group (not of its button), so it
-   always opens inward — also when the group wraps to the start side on a phone. */
-.builder-actions {
-  position: relative;
-}
 
-.builder-actions .action-menu {
-  position: static;
-}

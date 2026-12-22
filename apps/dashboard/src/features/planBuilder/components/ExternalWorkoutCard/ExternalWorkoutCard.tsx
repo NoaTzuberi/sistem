@@ -38,7 +38,6 @@ export function ExternalWorkoutCard({ workout, index, count, autoFocusTitle, iss
         letter={letter}
         autoFocusTitle={autoFocusTitle}
         defaultTitle={letter}
-        titleHint={copy.external.titleHint}
         coveredGroups={[]}
         menuItems={[
           { id: 'up', label: fill(copy.moveUpNamed, { name: title }), disabled: index === 0, onSelect: () => onMove(-1) },

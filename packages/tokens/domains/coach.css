@@ -172,6 +172,24 @@
   --text-coach-group: 24px;                                  /* a portion group's name (Karantina) */
   --size-coach-fuel-cell: 28px;                              /* a read-only fuel cell */
   --radius-coach-fuel: 9px;
+
+  /* "דגשים" (Dec 22): the sticky banner over plan building — dashboard builder + coach mode. */
+  --color-highlights-bg: var(--color-coach-attention-soft);  /* #ffebd6 — attention tint, no border */
+  --color-highlights-ink: var(--color-coach-attention-ink);  /* #c75a00 — icons only, never a fill */
+  --color-highlights-row: var(--color-card);                 /* each item's white row */
+  --color-highlights-label: var(--color-text-muted);
+  --radius-highlights: var(--radius-block);                  /* 20px */
+  --radius-highlights-row: var(--radius-button);             /* 14px */
+  --size-highlights-icon: 36px;                              /* the header's alert tile */
+  --size-highlights-row-icon: 28px;                          /* an item's small icon tile */
+  --text-highlights-title: 24px;                             /* "דגשים ל<name>" (Karantina) */
+  --text-highlights-label: 13px;
+  --text-highlights-value: 15px;
+  --max-height-highlights-open: 30vh;                        /* a long list scrolls inside the banner */
+
+  /* "סיום ליווי" at the end of the trainee drawer: soft cherry, full width. */
+  --color-end-coaching-bg: var(--tint-pink);                 /* #ffe3ee */
+  --color-end-coaching-ink: var(--ink-pink);                 /* #a50047 */
 }
 
 /* English: the Latin display face reads larger — smaller sizes. */

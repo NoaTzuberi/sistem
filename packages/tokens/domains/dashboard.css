@@ -172,4 +172,10 @@
   --text-tour-welcome-note: 13px;
   --scale-tour-welcome-from: 0.96;
   --transition-tour-welcome: 300ms;
+
+  /* The plan builder's workout name field (Dec 22): a clear soft field, empty until named, with
+     suggestion chips under it. */
+  --color-workout-name-field: var(--color-object-chrome);   /* #f5f3f6 */
+  --radius-workout-name-field: var(--radius-button);         /* 14px */
+  --text-workout-name: var(--text-2xl);                      /* 28px (Karantina in Hebrew) */
 }

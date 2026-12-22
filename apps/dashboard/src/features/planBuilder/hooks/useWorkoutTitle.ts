@@ -6,50 +6,54 @@ export const WORKOUT_TITLE_MAX = 40;
 
 interface WorkoutTitleOptions {
   title: string;
-  /** "Workout 2": what an emptied name falls back to. */
+  /** Its letter ("B"): what an emptied name is saved as. */
   defaultTitle: string;
-  /** A new workout: focus and select the name so she renames it right away. */
+  /** A new workout: the name field takes the focus. */
   autoFocus?: boolean;
   onCommit: (title: string) => void;
 }
 
 /**
- * The inline name field: edits stay local and are saved on blur or Enter (trimmed; empty = the
- * default name); Esc puts back the name it had and leaves the field.
+ * The name field: edits stay local and are saved on blur or Enter (trimmed; empty = the letter); Esc puts
+ * back the name it had and leaves the field. A workout still called by its letter shows an EMPTY field
+ * (Dec 22: a selected "A" read as a name to keep) — the letter lives in the round badge only. `pick`
+ * fills in a suggestion chip and saves it at once.
  */
 export function useWorkoutTitle({ title, defaultTitle, autoFocus, onCommit }: WorkoutTitleOptions) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [value, setValue] = useState(title);
+  const shown = (name: string) => (name.trim() === defaultTitle ? '' : name);
+  const [value, setValue] = useState(() => shown(title));
   const cancelled = useRef(false);
 
   // Another change of the workout (undo, AI draft, reload) wins over a field that isn't being edited.
   useEffect(() => {
-    if (document.activeElement !== inputRef.current) setValue(title);
-  }, [title]);
+    if (document.activeElement !== inputRef.current) setValue(title.trim() === defaultTitle ? '' : title);
+  }, [title, defaultTitle]);
 
   useEffect(() => {
-    if (!autoFocus) return;
-    inputRef.current?.focus();
-    inputRef.current?.select();
+    if (autoFocus) inputRef.current?.focus();
   }, [autoFocus]);
 
-  function commit() {
-    const next = value.trim().slice(0, WORKOUT_TITLE_MAX) || defaultTitle;
-    setValue(next);
+  function save(name: string) {
+    const next = name.trim().slice(0, WORKOUT_TITLE_MAX) || defaultTitle;
+    setValue(shown(next));
     if (next !== title) onCommit(next);
   }
 
   return {
     inputRef,
     value,
+    /** No name yet: the suggestion chips show. */
+    isEmpty: value.trim() === '',
+    pick: (name: string) => save(name),
     onChange: (event: ChangeEvent<HTMLInputElement>) => setValue(event.target.value),
     onBlur: () => {
       if (cancelled.current) {
         cancelled.current = false;
-        setValue(title);
+        setValue(shown(title));
         return;
       }
-      commit();
+      save(value);
     },
     onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
       if (event.key === 'Enter') {

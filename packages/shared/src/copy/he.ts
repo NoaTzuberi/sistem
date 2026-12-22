@@ -29,6 +29,11 @@ export const he = {
     logout: 'התנתקות',
     listSeparator: ', ',
   },
+  // Every log out asks first (trainee app, coach mode, dashboard). Owner's wording (Dec 22), DRAFT.
+  logoutConfirm: {
+    title: 'להתנתק מהחשבון?',
+    text: 'אפשר להתחבר שוב בכל רגע.',
+  },
   // The branded loading screen (SplashScreen). Owner's wording (2026-12-02), DRAFT.
   splash: {
     slow: 'מעירים את השרת… עוד רגע',
@@ -114,10 +119,10 @@ export const he = {
       moreActions: 'פעולות נוספות',
       action: 'סיום ליווי',
       title: 'לסיים את הליווי עם {name}?',
-      explanation:
-        'החשבון וההיסטוריה של {name} נשארים. מרגע הסיום לא תראי נתונים חדשים או תמונות פרטיות שלה, והיא תקבל הודעה. כדי לחזור לליווי היא תצטרך הזמנה חדשה.', // DRAFT
-      confirm: 'סיום ליווי',
-      cancel: 'ביטול',
+      // Owner's wording (Dec 22), DRAFT.
+      explanation: '{name} תעבור לארכיון ותמשיך להשתמש באפליקציה בלי מאמנת. אפשר לחדש את הליווי בהזמנה חדשה.',
+      confirm: 'כן, לסיים',
+      cancel: 'לא, ביטול',
       error: 'לא הצלחנו לסיים את הליווי. נסי שוב.', // DRAFT
     },
     // The read-only archive of ended coachings.
@@ -186,13 +191,16 @@ export const he = {
     exerciseCount: plural({ one: 'תרגיל אחד', two: '2 תרגילים', other: '{count} תרגילים' }),
     issueWorkout: 'אימון {letter}',
     externalWorkout: 'אימון חיצוני', // DRAFT (Dec 22: a title-only workout, e.g. a studio class)
-    // "דגשים" at the top of plan building (Dec 22). DRAFT wording.
+    // "דגשים" (redesign, owner Dec 22): a sticky banner over plan building. DRAFT.
     highlights: {
-      title: 'דגשים',
+      title: 'דגשים ל{name}',
+      label: 'דגשים',
+      summary: 'דגשים: {items}',
+      count: plural({ one: 'דגש אחד', two: '2 דגשים', other: '{count} דגשים' }),
       show: 'הצגת הדגשים',
       hide: 'הסתרת הדגשים',
-      none: 'אין דגשים מהשאלון.',
-      important: 'חשוב',
+      more: 'עוד',
+      injuries: 'פציעות',
     },
     // DRAFT — a multi-week plan's publish: the week the problem is in.
     issueWeek: 'שבוע {n}',
@@ -418,7 +426,9 @@ export const he = {
     dietTypes: { none: 'בלי הגבלות', vegetarian: 'צמחונית', vegan: 'טבעונית', pescatarian: 'פסקטריאנית' },
     dietStyles: { keto_low_carb: 'קטו / דל פחמימות', intermittent_fasting: 'צום לסירוגין', other: 'אחר' },
     religious: { kosher: 'כשר', halal: 'חלאל' },
-    intolerances: { lactose_free: 'ללא לקטוז', gluten_free: 'ללא גלוטן', celiac: 'צליאק', low_fodmap: 'דל FODMAP', other: 'אחר' },
+    // low_fodmap: the owner's wording (Dec 22) + its helper line, DRAFT.
+    intolerances: { lactose_free: 'ללא לקטוז', gluten_free: 'ללא גלוטן', celiac: 'צליאק', low_fodmap: 'רגישות למזונות שגורמים לנפיחות (FODMAP)', other: 'אחר' },
+    intoleranceHints: { low_fodmap: 'למשל: בצל, שום, קטניות, חיטה' },
     allergies: {
       dairy: 'חלב',
       eggs: 'ביצים',

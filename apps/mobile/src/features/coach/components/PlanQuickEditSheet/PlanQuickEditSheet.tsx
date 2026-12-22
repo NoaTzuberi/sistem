@@ -56,8 +56,16 @@ function SwapList({ title, options, onPick, disabled }: { title: string; options
 }
 
 /** "עריכה קלה" (docs/design/coach-app.html): the workout, then move / swap / duplicate / build in the dashboard. */
-/** `answers`: her questionnaire — the "דגשים" card stays on top while she edits (Dec 22). */
-export function PlanQuickEditSheet({ edit, answers }: { edit: ReturnType<typeof usePlanQuickEdit>; answers?: OnboardingAnswers | null }) {
+/** `answers` + `traineeName`: her questionnaire — the sticky "דגשים" banner stays on top while she edits (Dec 22). */
+export function PlanQuickEditSheet({
+  edit,
+  answers,
+  traineeName,
+}: {
+  edit: ReturnType<typeof usePlanQuickEdit>;
+  answers?: OnboardingAnswers | null;
+  traineeName: string;
+}) {
   const coach = useCopy(coachCopy);
   const copy = coach.edit;
   const shared = useCopy(sharedCopy);
@@ -88,7 +96,7 @@ export function PlanQuickEditSheet({ edit, answers }: { edit: ReturnType<typeof 
   return (
     <CoachSheet isOpen={edit.isOpen} onClose={edit.close} title={title} subtitle={subtitle}>
       {edit.loadError && <StateMessage onRetry={() => void edit.open(workout?.id)}>{coach.plansLoadError}</StateMessage>}
-      <TraineeHighlights answers={answers} />
+      <TraineeHighlights answers={answers} traineeName={traineeName} />
 
       {step === 'options' && edit.plans && (
         <>

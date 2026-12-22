@@ -308,7 +308,7 @@ export function PlanEditor({ traineeId, traineeName, traineeAnswers, currentWeek
         publishLabel={block ? fill(blockText.publishAll, { count: block.lengthWeeks }) : undefined}
       />
 
-      <TraineeHighlights answers={traineeAnswers} />
+      <TraineeHighlights answers={traineeAnswers} traineeName={traineeName} />
 
       {block && (
         <>

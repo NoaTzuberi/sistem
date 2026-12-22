@@ -30,7 +30,7 @@ export function TraineeWorkouts({ trainee, onPlansChanged, plansVersion, onOpenE
 
   return (
     <>
-      <TraineeHighlights answers={trainee.onboarding?.answers} />
+      <TraineeHighlights answers={trainee.onboarding?.answers} traineeName={trainee.name} />
       <CoachSection
         title={copy.actions.plan}
         action={

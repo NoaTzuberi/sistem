@@ -27,6 +27,11 @@ export const en: CopyShape<typeof he> = {
     logout: 'Log Out',
     listSeparator: ', ',
   },
+  // Every log out asks first (trainee app, coach mode, dashboard). DRAFT.
+  logoutConfirm: {
+    title: 'Log out of your account?',
+    text: 'You can sign back in any time.',
+  },
   // The branded loading screen (SplashScreen). DRAFT translations of the owner's Hebrew.
   splash: {
     slow: 'Waking up the server… one moment',
@@ -109,10 +114,9 @@ export const en: CopyShape<typeof he> = {
       moreActions: 'More actions',
       action: 'End coaching',
       title: 'End coaching with {name}?',
-      explanation:
-        "{name}'s account and history stay. From now on you won't see her new data or private photos, and she'll be notified. To coach her again she'll need a new invite.",
-      confirm: 'End coaching',
-      cancel: 'Cancel',
+      explanation: '{name} moves to your archive and keeps using the app without a coach. You can coach her again with a new invite.',
+      confirm: 'Yes, end it',
+      cancel: 'No, cancel',
       error: "Couldn't end the coaching. Try again.",
     },
     archive: {
@@ -179,12 +183,16 @@ export const en: CopyShape<typeof he> = {
     exerciseCount: plural({ one: '{count} exercise', other: '{count} exercises' }),
     issueWorkout: 'Workout {letter}',
     externalWorkout: 'External workout',
+    // "Key notes" (redesign, Dec 22): a sticky banner over plan building. DRAFT.
     highlights: {
-      title: 'Key notes',
+      title: 'Key notes for {name}',
+      label: 'Key notes',
+      summary: 'Key notes: {items}',
+      count: plural({ one: '1 key note', other: '{count} key notes' }),
       show: 'Show key notes',
       hide: 'Hide key notes',
-      none: 'No key notes from the questionnaire.',
-      important: 'Important',
+      more: 'More',
+      injuries: 'Injuries',
     },
     issueWeek: 'Week {n}',
     issueExercise: 'exercise {n}',
@@ -406,7 +414,8 @@ export const en: CopyShape<typeof he> = {
     dietTypes: { none: 'No restrictions', vegetarian: 'Vegetarian', vegan: 'Vegan', pescatarian: 'Pescatarian' },
     dietStyles: { keto_low_carb: 'Keto / low-carb', intermittent_fasting: 'Intermittent fasting', other: 'Other' },
     religious: { kosher: 'Kosher', halal: 'Halal' },
-    intolerances: { lactose_free: 'Lactose-free', gluten_free: 'Gluten-free', celiac: 'Celiac', low_fodmap: 'Low-FODMAP', other: 'Other' },
+    intolerances: { lactose_free: 'Lactose-free', gluten_free: 'Gluten-free', celiac: 'Celiac', low_fodmap: 'Sensitive to foods that cause bloating (FODMAP)', other: 'Other' },
+    intoleranceHints: { low_fodmap: 'e.g. onion, garlic, legumes, wheat' },
     allergies: {
       dairy: 'Dairy',
       eggs: 'Eggs',

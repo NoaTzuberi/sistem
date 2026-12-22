@@ -1,0 +1,41 @@
+/* Set apart from her profile links: the one action that ends something. */
+.tqv-end {
+  margin-block-start: var(--space-3);
+}
+
+.tqv-end-button {
+  width: 100%;
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-round);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-end-coaching-ink);
+  background-color: var(--color-end-coaching-bg);
+  cursor: pointer;
+  transition:
+    transform var(--transition-press) var(--ease-press),
+    background-color var(--transition-hover) var(--ease-out);
+}
+
+.tqv-end-button:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tqv-end-button:hover {
+    background-color: color-mix(in srgb, var(--color-end-coaching-bg) 80%, var(--color-end-coaching-ink));
+  }
+}
+
+.tqv-end-button:focus-visible {
+  outline: var(--border-width-medium) solid var(--color-primary-deep);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tqv-end-button {
+    transition: none;
+  }
+}

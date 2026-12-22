@@ -217,3 +217,8 @@ li:last-child > .ce-row {
     color: var(--color-primary-deep);
   }
 }
+
+/* The "דגשים" banner sticks to the sheet's own top here (no status bar inside a sheet). */
+.ch-sheet .trainee-highlights {
+  inset-block-start: 0;
+}

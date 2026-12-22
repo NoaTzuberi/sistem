@@ -1,0 +1,97 @@
+/* One "דגשים" item: a white rounded row on the attention tint — no lines, no side bars. */
+.highlight-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 10px 12px;
+  border-radius: var(--radius-highlights-row);
+  background-color: var(--color-highlights-row);
+}
+
+.highlight-row-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-highlights-row-icon);
+  height: var(--size-highlights-row-icon);
+  border-radius: var(--radius-round);
+  color: var(--color-highlights-label);
+  background-color: var(--color-highlights-bg);
+}
+
+/* Injuries / limitations: the attention orange, the first rows of the list. */
+.highlight-row-injury .highlight-row-icon {
+  color: var(--color-highlights-ink);
+}
+
+.highlight-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.highlight-row-label {
+  font-size: var(--text-highlights-label);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-highlights-label);
+}
+
+/* Two lines, then "עוד". */
+.highlight-row-value {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-highlights-value);
+  line-height: var(--line-height-base);
+  color: var(--color-text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.highlight-row-value-open {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+}
+
+.highlight-row-more {
+  align-self: flex-start;
+  position: relative;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: var(--text-highlights-label);
+  font-weight: var(--font-weight-bold);
+  color: var(--ink-pink);
+  background: none;
+  cursor: pointer;
+  transition: transform var(--transition-press) var(--ease-press);
+}
+
+.highlight-row-more::after {
+  content: '';
+  position: absolute;
+  inset: -8px -12px;
+}
+
+.highlight-row-more:active {
+  transform: scale(var(--press-scale));
+}
+
+.highlight-row-more:focus-visible {
+  outline: var(--border-width-medium) solid var(--color-primary-deep);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlight-row-more {
+    transition: none;
+  }
+}

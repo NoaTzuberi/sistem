@@ -1,0 +1,99 @@
+/* The name: a clear soft field (not an underline over a selected letter), chips under it while empty. */
+.workout-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.workout-name-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--radius-workout-name-field);
+  font-family: var(--font-display);
+  font-size: var(--text-workout-name);
+  font-weight: var(--font-display-weight);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+  background-color: var(--color-workout-name-field);
+  transition:
+    background-color var(--transition-hover) var(--ease-out),
+    box-shadow var(--transition-hover) var(--ease-out);
+}
+
+/* No tracking on Hebrew letters. */
+.workout-name-input:lang(he) {
+  letter-spacing: normal;
+}
+
+.workout-name-input::placeholder {
+  color: var(--color-text-faint);
+}
+
+.workout-name-input:focus {
+  outline: none;
+  background-color: var(--color-card);
+  box-shadow: var(--ring-field);
+}
+
+.workout-name-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Soft pills; a press fills the name in. */
+.workout-name-chip {
+  position: relative;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-round);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  background-color: var(--surface-on-workout);
+  cursor: pointer;
+  transition:
+    transform var(--transition-press) var(--ease-press),
+    background-color var(--transition-hover) var(--ease-out);
+}
+
+/* A 44px press area around the 32px pill. */
+.workout-name-chip::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.workout-name-chip:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .workout-name-chip:hover {
+    background-color: var(--color-card);
+  }
+}
+
+.workout-name-chip:focus-visible {
+  outline: var(--border-width-medium) solid var(--workout-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (max-width: 720px) { /* = --breakpoint-builder-rows */
+  .workout-name-input {
+    font-size: var(--text-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workout-name-input,
+  .workout-name-chip {
+    transition: none;
+  }
+}

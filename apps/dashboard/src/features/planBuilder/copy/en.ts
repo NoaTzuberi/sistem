@@ -61,7 +61,7 @@ export const en: CopyShape<typeof he> = {
   deleteWorkout: 'Delete workout',
   deleteWorkoutNamed: 'Delete {name}',
   toastWorkoutDeleted: '{name} deleted',
-  workoutTitle: 'Workout title',
+  workoutTitle: 'Workout name',
   day: 'Day',
   noDay: 'No day',
   duplicate: 'Duplicate',
@@ -150,7 +150,6 @@ export const en: CopyShape<typeof he> = {
   external: {
     menuLabel: 'External workout',
     menuHint: 'Just a name, day and note, e.g. a studio Pilates class',
-    titleHint: 'e.g. Studio Pilates',
     explain: 'No exercises. She sees the name, day and note, and marks it done.',
     tabMeta: 'External',
   },
@@ -160,7 +159,15 @@ export const en: CopyShape<typeof he> = {
   chooseExercise: 'Choose exercise',
   removeSuggestion: 'Remove suggestion: {slot}',
   restoreSuggestions: plural({ one: 'Bring back a removed suggestion', other: 'Bring back {count} removed suggestions' }),
-  workoutTitleHint: 'e.g. Legs & glutes',
+  // The workout name field (Dec 22): empty until named, with suggestion chips under it. DRAFT.
+  workoutName: 'Workout name',
+  nameSuggestions: {
+    fullBody: ['Full body', 'Full body – glute focus', 'Full body – back focus'],
+    upperLower: ['Upper body', 'Legs & glutes'],
+    pushPullLegs: ['Push', 'Pull', 'Legs'],
+    cardio: ['Easy run', 'Intervals', 'Brisk walk'],
+    external: ['Pilates', 'Yoga', 'Studio'],
+  },
   aiSuggestion: 'AI suggestion',
   secondsShort: 'sec',
   addExerciseToSlot: 'To: {title} · {slot}',

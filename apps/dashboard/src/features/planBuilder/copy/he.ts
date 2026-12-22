@@ -60,7 +60,7 @@ export const he = {
   deleteWorkout: 'מחיקת האימון',
   deleteWorkoutNamed: 'מחיקת {name}',
   toastWorkoutDeleted: '{name} נמחק',
-  workoutTitle: 'כותרת האימון',
+  workoutTitle: 'שם האימון',
   day: 'יום',
   noDay: 'בלי יום',
   duplicate: 'שכפול',
@@ -150,7 +150,6 @@ export const he = {
   external: {
     menuLabel: 'אימון חיצוני',
     menuHint: 'רק שם, יום והערה. למשל פילאטיס בסטודיו',
-    titleHint: 'למשל: פילאטיס בסטודיו',
     explain: 'בלי תרגילים. המתאמנת רואה את השם, היום וההערה, ומסמנת שביצעה.',
     tabMeta: 'חיצוני',
   },
@@ -161,7 +160,15 @@ export const he = {
   chooseExercise: 'בחירת תרגיל',
   removeSuggestion: 'הסרת ההצעה: {slot}',
   restoreSuggestions: plural({ one: 'החזרת הצעה שהוסרה', two: 'החזרת שתי הצעות שהוסרו', other: 'החזרת {count} הצעות שהוסרו' }),
-  workoutTitleHint: 'למשל: רגליים וישבן',
+  // The workout name field (owner, Dec 22): empty until named, with suggestion chips under it. DRAFT.
+  workoutName: 'שם האימון',
+  nameSuggestions: {
+    fullBody: ['גוף מלא', 'גוף מלא – דגש ישבן', 'גוף מלא – דגש גב'],
+    upperLower: ['פלג גוף עליון', 'רגליים וישבן'],
+    pushPullLegs: ['דחיפה', 'משיכה', 'רגליים'],
+    cardio: ['ריצה קלה', 'אינטרוולים', 'הליכה מהירה'],
+    external: ['פילאטיס', 'יוגה', 'סטודיו'],
+  },
   aiSuggestion: 'הצעת AI',
   secondsShort: 'שנ׳',
   addExerciseToSlot: 'אל: {title} · {slot}',

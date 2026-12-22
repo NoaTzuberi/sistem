@@ -175,7 +175,7 @@ export function TraineeDetailPage() {
             {tab === 'nutrition' && <TraineeNutritionTab traineeId={trainee.id} />}
             {tab === 'body' && <TraineeBody trainee={trainee} questionnaireRequest={questionnaireRequest} />}
           </section>
-          <PlanQuickEditSheet edit={edit} answers={trainee.onboarding?.answers} />
+          <PlanQuickEditSheet edit={edit} answers={trainee.onboarding?.answers} traineeName={trainee.name} />
           <TraineeDetailsSheet
             trainee={trainee}
             today={localDateOf(nowMs, trainee.timezone)}

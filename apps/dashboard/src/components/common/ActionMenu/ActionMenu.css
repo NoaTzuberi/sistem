@@ -1,6 +1,5 @@
-/* Positioned, so the menu hangs from this button and nothing of it reaches past its own box. */
+/* The button's box; its menu is portaled to the body (useAnchoredMenu places it). */
 .action-menu {
-  position: relative;
   flex: none;
 }
 
@@ -54,10 +53,11 @@
 }
 
 .action-menu-list {
-  position: absolute;
-  inset-block-start: calc(100% + 8px);
-  inset-inline-end: 0;
-  z-index: var(--z-overlay);
+  position: fixed;
+  inset-block-start: var(--menu-top, 0);
+  /* physical: useAnchoredMenu measures the button in screen coordinates (left), in both directions. */
+  left: var(--menu-left, 0);
+  z-index: var(--z-menu);
   display: flex;
   flex-direction: column;
   width: max-content;
@@ -70,13 +70,27 @@
   animation: action-menu-in var(--transition-menu) var(--ease-out);
 }
 
-/* Grows from the button's corner (transform-origin has no logical form). */
-:root[dir='rtl'] .action-menu-list {
+/* The first frame: measured for its size before it is placed, never seen. */
+.action-menu-list-measuring {
+  visibility: hidden;
+  animation: none;
+}
+
+/* Grows from the button's corner (transform-origin has no logical form): under it, or above it when flipped. */
+:root[dir='rtl'] .action-menu-list-down {
   transform-origin: top left; /* physical: the button's side in right-to-left */
 }
 
-:root[dir='ltr'] .action-menu-list {
+:root[dir='ltr'] .action-menu-list-down {
   transform-origin: top right; /* physical: the button's side in left-to-right */
+}
+
+:root[dir='rtl'] .action-menu-list-up {
+  transform-origin: bottom left; /* physical: the button's side in right-to-left */
+}
+
+:root[dir='ltr'] .action-menu-list-up {
+  transform-origin: bottom right; /* physical: the button's side in left-to-right */
 }
 
 @keyframes action-menu-in {

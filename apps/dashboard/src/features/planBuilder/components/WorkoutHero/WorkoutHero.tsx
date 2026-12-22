@@ -5,7 +5,7 @@ import { ActionMenu } from '../../../../components/common/ActionMenu/ActionMenu'
 import { Icon } from '../../../../components/common/Icon/Icon';
 import type { ActionMenuItem } from '../../../../components/common/ActionMenu/ActionMenu';
 import { estimateWorkoutMinutes, workoutSetCount } from '../../data/planStats';
-import { WORKOUT_TITLE_MAX, useWorkoutTitle } from '../../hooks/useWorkoutTitle';
+import { WorkoutNameField } from '../WorkoutNameField/WorkoutNameField';
 import type { DraftWorkout } from '../../types';
 import { planBuilderCopy } from '../../copy';
 import './WorkoutHero.css';
@@ -18,10 +18,8 @@ interface WorkoutHeroProps {
   type: WorkoutTypeConfig | undefined;
   /** Its letter marker (A, B, C …); the name is the title. */
   letter?: string;
-  /** Its letter ("B"): an emptied name falls back to it. */
+  /** Its letter ("B"): an emptied name is saved as it (the field then shows empty). */
   defaultTitle: string;
-  /** The name field's hint; default "e.g. Legs & glutes". */
-  titleHint?: string;
   /** A workout just added: the name field takes the focus. */
   autoFocusTitle?: boolean;
   /** The muscle groups the workout already covers (its slots that have exercises). */
@@ -49,13 +47,12 @@ export interface HeroStat {
  * The top of the selected workout: a soft cloud in the workout's own color, with its title, its
  * day / type / note chips, and the workout in three big numbers.
  */
-export function WorkoutHero({ workout, config, type, letter, defaultTitle, titleHint, autoFocusTitle, coveredGroups, menuItems, onDelete, deleteLabel, onChange, onTypeChange, stats }: WorkoutHeroProps) {
+export function WorkoutHero({ workout, config, type, letter, defaultTitle, autoFocusTitle, coveredGroups, menuItems, onDelete, deleteLabel, onChange, onTypeChange, stats }: WorkoutHeroProps) {
   const language = useLanguage();
   const copy = useCopy(planBuilderCopy);
   // THIS workout's note, always in view inside the workout (Dec 22: a note behind a chip, next to the
   // plan-wide box below, read as "one note copied to every workout").
   const notesId = useId();
-  const titleField = useWorkoutTitle({ title: workout.title, defaultTitle, autoFocus: autoFocusTitle, onCommit: (title) => onChange({ ...workout, title }) });
 
   return (
     <div className="workout-hero">
@@ -70,20 +67,7 @@ export function WorkoutHero({ workout, config, type, letter, defaultTitle, title
         ) : (
           <span className="workout-hero-dot" aria-hidden="true" />
         )}
-        <input
-          ref={titleField.inputRef}
-          className="workout-hero-title"
-          type="text"
-          dir="auto"
-          aria-label={copy.workoutTitle}
-          placeholder={titleHint ?? copy.workoutTitleHint}
-          maxLength={WORKOUT_TITLE_MAX}
-          enterKeyHint="done"
-          value={titleField.value}
-          onChange={titleField.onChange}
-          onBlur={titleField.onBlur}
-          onKeyDown={titleField.onKeyDown}
-        />
+        <WorkoutNameField workout={workout} defaultTitle={defaultTitle} autoFocus={autoFocusTitle} onCommit={(title) => onChange({ ...workout, title })} />
         <button className="workout-hero-delete" type="button" aria-label={deleteLabel} title={deleteLabel} onClick={onDelete}>
           <Icon name="close" className="workout-hero-delete-icon" />
         </button>

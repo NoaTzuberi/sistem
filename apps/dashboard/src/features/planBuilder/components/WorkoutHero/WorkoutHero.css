@@ -31,8 +31,17 @@
   /* Above the rows under it, so the "⋯" menu opens over them. */
   z-index: var(--z-raised);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
+}
+
+/* The badge, × and ⋯ line up with the middle of the 52px name field (its chips hang below it). */
+.workout-hero-top > :not(.workout-name) {
+  margin-block-start: 12px;
+}
+
+.workout-hero-top > .action-menu {
+  margin-block-start: 9px;
 }
 
 .workout-hero-dot {
@@ -58,34 +67,6 @@
   line-height: 1;
   color: var(--workout-on, var(--color-on-primary)); /* contrast-ignore: owner — the fill is the exact week / workout color (2026-11-10) */
   background-color: var(--workout-color);
-}
-
-/* An inline title: it reads as text until it has the focus, then a line in the workout's color. */
-.workout-hero-title {
-  flex: 1;
-  min-width: 0;
-  padding: 2px 0;
-  border: 0;
-  border-bottom: var(--border-width-medium) solid transparent;
-  font-family: var(--font-family-display);
-  font-size: var(--text-hero-title);
-  font-weight: var(--font-weight-regular);
-  color: var(--color-text);
-  background: none;
-}
-
-.workout-hero-title:focus {
-  outline: none;
-  border-bottom-color: var(--workout-color);
-}
-
-.workout-hero-title::placeholder {
-  color: var(--color-text-faint);
-}
-
-/* No tracking on Hebrew letters. */
-.workout-hero-title:lang(he) {
-  letter-spacing: normal;
 }
 
 /* "×": deletes this workout only. Small and quiet next to the "⋯"; its press area reaches 44px. */
@@ -134,11 +115,6 @@
 .workout-hero-delete:focus-visible {
   outline: var(--border-width-medium) solid var(--workout-color);
   outline-offset: var(--focus-ring-offset);
-}
-
-/* The menu hangs from the band's far edge and opens inward. */
-.workout-hero-top .action-menu {
-  position: static;
 }
 
 /* Row 2: compact chips, lined up under the title (past the dot). */
@@ -310,9 +286,6 @@
     padding: 18px 16px 16px;
   }
 
-  .workout-hero-title {
-    font-size: var(--text-xl);
-  }
 
   .hero-stats {
     justify-content: space-between;

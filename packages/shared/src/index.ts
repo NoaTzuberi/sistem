@@ -30,6 +30,7 @@ export { useSplashStage, SPLASH_TIMING } from './hooks/useSplashStage';
 export type { SplashStage } from './hooks/useSplashStage';
 export { useBootSplashDismiss } from './hooks/useBootSplashDismiss';
 export { useEndCoaching } from './hooks/useEndCoaching';
+export { useLineClamp } from './hooks/useLineClamp';
 export { useSendNote } from './hooks/useSendNote';
 export type { SendDefaultsApi, SendNote } from './hooks/useSendNote';
 export { useNewPlanFlow } from './hooks/useNewPlanFlow';

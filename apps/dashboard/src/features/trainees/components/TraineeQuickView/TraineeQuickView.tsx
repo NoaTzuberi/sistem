@@ -8,6 +8,7 @@ import {
   formatNumber,
   formatTimeAgo,
   formatWeekSpan,
+  isolateAuto,
   labelList,
   sharedCopy,
   splitLabel,
@@ -15,15 +16,18 @@ import {
   useI18n,
 } from '@sistem/shared';
 import { AI_PLAN_STATE, NEW_PLAN_STATE, planPath } from '../../../../app/config/routes';
+import { ConfirmDialog } from '../../../../components/common/ConfirmDialog/ConfirmDialog';
 import { Icon } from '../../../../components/common/Icon/Icon';
 import { useDrawerTransition } from '../../../../hooks/useDrawerTransition';
 import { useCoachData } from '../../../../services/coach/CoachDataContext';
 import { traineesCopy } from '../../copy';
 import { describeDaysPerWeek } from '../../data/traineeFacts';
 import { DRAWER_TABS, traineeTabLabel } from '../../data/traineeTabs';
+import { useDrawerEndCoaching } from '../../hooks/useDrawerEndCoaching';
 import { useTraineeDrawer } from '../../hooks/useTraineeDrawer';
 import { useTraineeQuickView } from '../../hooks/useTraineeQuickView';
 import { AiDraftStrip } from '../AiDraftStrip/AiDraftStrip';
+import { EndCoachingSection } from '../EndCoachingSection/EndCoachingSection';
 import { ProfileLinksList } from '../ProfileLinksList/ProfileLinksList';
 import { QuestionnaireSnippet } from '../QuestionnaireSnippet/QuestionnaireSnippet';
 import { QuickFacts } from '../QuickFacts/QuickFacts';
@@ -57,15 +61,17 @@ export function TraineeQuickView() {
   const lastId = useRef(openTraineeId);
   if (openTraineeId) lastId.current = openTraineeId;
   const trainee = trainees.find((item) => item.id === lastId.current);
+  const ending = useDrawerEndCoaching(trainee?.id ?? null, closeDrawer);
 
   useEffect(() => {
-    if (!isOpen) return;
+    // While "סיום ליווי" asks, Esc belongs to that question (it cancels it), not to the drawer.
+    if (!isOpen || ending.isConfirming) return;
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') closeDrawer();
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, closeDrawer]);
+  }, [isOpen, closeDrawer, ending.isConfirming]);
 
   useEffect(() => {
     if (isOpen && isMounted) closeRef.current?.focus();
@@ -104,13 +110,25 @@ export function TraineeQuickView() {
           <Icon name="close" size="sm" />
         </button>
         {/* Keyed by her id: each open starts at the top, with the ring filling again. */}
-        <QuickViewContent key={trainee.id} trainee={trainee} />
+        <QuickViewContent key={trainee.id} trainee={trainee} onEndCoaching={ending.ask} />
       </aside>
+      <ConfirmDialog
+        isOpen={ending.isConfirming}
+        title={fill(shared.coach.endCoaching.title, { name: isolateAuto(trainee.name) })}
+        text={fill(shared.coach.endCoaching.explanation, { name: isolateAuto(trainee.name) })}
+        confirmLabel={shared.coach.endCoaching.confirm}
+        cancelLabel={shared.coach.endCoaching.cancel}
+        confirmVariant="cherry"
+        busy={ending.isEnding}
+        error={ending.error}
+        onConfirm={() => void ending.confirm()}
+        onCancel={ending.cancel}
+      />
     </>
   );
 }
 
-function QuickViewContent({ trainee }: { trainee: CoachTraineeSummary }) {
+function QuickViewContent({ trainee, onEndCoaching }: { trainee: CoachTraineeSummary; onEndCoaching: () => void }) {
   const { language } = useI18n();
   const shared = useCopy(sharedCopy);
   const copy = useCopy(traineesCopy);
@@ -232,6 +250,7 @@ function QuickViewContent({ trainee }: { trainee: CoachTraineeSummary }) {
           <QuestionnaireSnippet title={qv.fromQuestionnaire} summary={summaryParts.length ? summaryParts.join(' · ') : null} flags={flags} />
         )}
         <ProfileLinksList title={qv.inFullProfile} links={links} onOpen={(tab) => openProfile(trainee.id, tab)} />
+        <EndCoachingSection label={shared.coach.endCoaching.action} onEnd={onEndCoaching} />
       </div>
       <QuickViewFooter fullProfileLabel={qv.fullProfile} onFullProfile={() => openProfile(trainee.id)} primaryLabel={primary.label} onPrimary={primary.run} />
     </>

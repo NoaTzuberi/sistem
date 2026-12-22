@@ -1,4 +1,4 @@
-import { fill, sharedCopy, useCopy } from '@sistem/shared';
+import { fill, sharedCopy, useCopy, isolateAuto } from '@sistem/shared';
 import { CoachSheet } from '../CoachSheet/CoachSheet';
 import { SheetButton, SheetButtonRow } from '../SheetButton/SheetButton';
 import './EndCoachingSheet.css';
@@ -16,7 +16,7 @@ interface EndCoachingSheetProps {
 export function EndCoachingSheet({ name, isOpen, isEnding, error, onConfirm, onCancel }: EndCoachingSheetProps) {
   const copy = useCopy(sharedCopy).coach.endCoaching;
   return (
-    <CoachSheet isOpen={isOpen} onClose={onCancel} title={fill(copy.title, { name })} subtitle={fill(copy.explanation, { name })}>
+    <CoachSheet isOpen={isOpen} onClose={onCancel} title={fill(copy.title, { name: isolateAuto(name) })} subtitle={fill(copy.explanation, { name: isolateAuto(name) })}>
       {error && (
         <p className="end-coaching-error" role="alert">
           {error}

@@ -31,4 +31,15 @@
   --color-auth-stage: var(--color-primary-deep);            /* html / body behind the track: the gradient's bottom edge */
   --size-join-avatar: 56px;
   --ring-join-avatar: 0 0 0 3px var(--color-on-primary);    /* white ring on the glass card */
+
+  /* "להישאר מחוברת" (Dec 22): a round-ish check under the password, on every login screen. */
+  --size-remember-box: 22px;
+  --radius-remember-box: 7px;
+  --color-remember-box: var(--color-object-chrome);         /* #f5f3f6 — unchecked fill */
+  --color-remember-border: var(--color-confirm-handle);     /* #e4e0e6 */
+  --color-remember-checked: var(--color-primary);           /* #ff006e — never cherry here */
+  --color-remember-text: var(--color-ink-raised);           /* ink2 */
+  --color-remember-link: var(--solid-pink);                 /* pink text: Neon Pink is under 4.5:1 at 14px */
+  --text-remember: 15px;
+  --transition-remember-check: 160ms;                       /* the check drawing in */
 }
