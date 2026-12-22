@@ -101,7 +101,8 @@ Bottom tab navigation: **Home · Workouts · Profile** (Nutrition added later).
   - Target **sets × reps × weight** and rest time.
   - The **coach's notes** for this exercise — these are the instructions the trainee sees. (Library descriptions are not shown for now; original exercise descriptions are a backlog item — see §14.)
   - Per-set logging: actual reps and weight, mark set complete.
-  - Optional rest timer between sets.
+  - Optional rest timer between sets. Rest length (owner, 2026-12-22): her "save for this exercise" choice in this workout → the coach's rest → her Settings default ("זמן מנוחה ברירת מחדל", 15″ steps, stored on her account) → 45″. A coach's 0 = no rest. In the rest sheet she changes the running rest by ±15″ (15″ – 5′).
+  - Progress by exercise: one top-bar segment per exercise (a superset counts once), filling as its sets are done; "תרגיל N מתוך M".
 - Progress through the workout is saved continuously so the session survives app close.
 - "Finish workout" → Workout Summary.
 
@@ -115,6 +116,13 @@ Bottom tab navigation: **Home · Workouts · Profile** (Nutrition added later).
 ### 5.4 Workouts
 - All of the trainee's workouts: current week, past weeks (history), and completed logs.
 - Tap a past log to see what was performed, the summary, and the Daily Pump photo.
+
+### 5.4b Her own activities (owner, 2026-12-22)
+- She adds her own activities (pilates, yoga, swimming…): from "+ אימון חופשי" → "פעילות קבועה / חיצונית" or "+ פעילות" on her week — with or without a coach plan.
+- Type chips (her questionnaire's activities first, "מהשאלון שלך", then a general list, "אחר" with text), optional name, place, time, duration, note; one-time (a date) or recurring (weekdays + optional end). Recurring ones appear on their days every week.
+- Per day: mark done, edit ("רק הפעם" / "מעכשיו והלאה"), delete ("רק הפעם" / "את כל הסדרה"), stop the series (past kept). "הפעילויות הקבועות שלי" in Settings lists every series (edit / pause / stop).
+- Counting: a done activity makes its day an active day ("ימים פעילים" on her week — workouts and activities, each day once). Streak: a week WITHOUT a coach plan counts when she did ≥ 1 activity; a plan week is completed only by the coach's workouts. Coach plan completion stats never include activities.
+- The coach sees them read-only on the trainee's week (dashboard calendar + coach mode), labelled "נוסף ע״י המתאמנת". Only she changes them.
 
 ### 5.5 Profile
 - Personal details and onboarding answers (editable where it makes sense).
@@ -154,7 +162,7 @@ A meal is defined as **a number of portions per group** (halves allowed, e.g. 1.
 - **Templates**: the coach saves a plan as a template, starts a trainee's plan from one and adjusts it. No template is seeded (the md lists have none).
 - Draft → publish. Editing a published plan and publishing again creates a new version; the trainee always sees the latest published version.
 
-**Trainee — Nutrition tab.** Her meals for the day, each with its portions per group (e.g. "1 protein · 1 carb · 1 fat · vegetables free"), the coach's options and tips. Tapping a portion opens **all swaps from that group** (name, portion description, grams, "new" tag). Portions are the focus: calorie numbers are not on the trainee screens.
+**Trainee — Nutrition tab.** Her meals for the day, each with its portions per group (e.g. "1 protein · 1 carb · 1 fat · vegetables free"), the coach's options and tips. Tapping a portion opens **all swaps from that group** (name, portion description, grams, "new" tag). Portions are the focus: calorie numbers are not on the trainee screens — except, when the coach turns on "להציג למתאמנת קלוריות למנה" (per plan, off by default, saved with each published version; owner 2026-12-22), "עד X קלוריות למנה" above each group's portion cells (the group caps published with that version). Off = no calorie data is sent to her at all.
 
 **Coach mode (mobile).** Read-only view of a trainee's nutrition plan (Trainee detail → Nutrition). Building and editing happen on the web dashboard.
 
@@ -185,8 +193,8 @@ A meal is defined as **a number of portions per group** (halves allowed, e.g. 1.
 
 **Decisions (owner, 2026-10-08 — Phase 13a+, extensions before 13c).** These refine the 13a text above where they differ.
 - **One onboarding step "Nutrition & goal"** (step id `nutrition_preferences` — onboarding still grows by one step only, no new step ids). Accordion sections on one screen: "My goal" (only when her goals include lose weight or build muscle; open by default when shown), "How I eat", "Intolerances & allergies" (collapsed by default, each shows a short summary when collapsed). Mostly chips; a details text field (≤ 300 chars) appears only under a selected item; "Other" needs its text. The whole step is optional (one Skip), saved per step and resumable. Placeholder copy.
-- **Nutrition preferences (v2)**: diet type (none / vegetarian / vegan / pescatarian — one of them) + diet styles (keto / low-carb, intermittent fasting, other — combinable); religious (kosher, halal); intolerances / medical (lactose-free, gluten-free, celiac, low-FODMAP, other); allergies (dairy, eggs, peanuts, tree nuts, sesame, soy, gluten / wheat, fish, shellfish, other); a details text per selected item; foods she loves, foods she dislikes; preferred meals per day (2–6 or no preference — information for the coach and 13c only; new plans still start with 4 meals). Answers saved before v2 are mapped on read.
-- **Diet tags** added: shellfish, pork, lactose, alcohol, high_fodmap. Rules out: vegetarian → meat, poultry, fish, shellfish; pescatarian → meat, poultry; vegan → also dairy, eggs; kosher → pork, shellfish (+ no meat and dairy in one option); halal → pork, alcohol (halal slaughter is not checkable — the coach reads the details); lactose-free → lactose; gluten-free / celiac → gluten; low-FODMAP → high_fodmap (works once the coach tags items); each allergy → its tag (gluten / wheat → gluten). Keto / low-carb → a warning when the plan has more carb portions per day than the config allows (default 1). Intermittent fasting, meals per day, loves / dislikes and every "other" are text for the coach (and 13c). The seeded dairy items carry `lactose`; the coach removes it where it doesn't apply (hard cheeses, butter).
+- **Nutrition preferences (v2)**: diet type (none / vegetarian / vegan / pescatarian — one of them) + diet styles (keto / low-carb, intermittent fasting, other — combinable); religious (kosher — halal was removed, owner 2026-12-22; old answers drop it when read); intolerances / medical (lactose-free, gluten-free, celiac, low-FODMAP, other); allergies (dairy, eggs, peanuts, tree nuts, sesame, soy, gluten / wheat, fish, shellfish, other); a details text per selected item; foods she loves, foods she dislikes; preferred meals per day (2–6 or no preference — information for the coach and 13c only; new plans still start with 4 meals). Answers saved before v2 are mapped on read.
+- **Diet tags** added: shellfish, pork, lactose, alcohol, high_fodmap. Rules out: vegetarian → meat, poultry, fish, shellfish; pescatarian → meat, poultry; vegan → also dairy, eggs; kosher → pork, shellfish (+ no meat and dairy in one option); lactose-free → lactose; gluten-free / celiac → gluten; low-FODMAP → high_fodmap (works once the coach tags items); each allergy → its tag (gluten / wheat → gluten). Keto / low-carb → a warning when the plan has more carb portions per day than the config allows (default 1). Intermittent fasting, meals per day, loves / dislikes and every "other" are text for the coach (and 13c). The seeded dairy items carry `lactose`; the coach removes it where it doesn't apply (hard cheeses, butter).
 - **Weight goal** (in the "My goal" section): target weight (her unit, stored in kg, 20–400) and a timeframe (weeks 1–104, or a target date ≤ 2 years ahead).
 - **Calorie calculation** (the owner's method; pure server code, never the AI; every number in the coach-tunable config):
   - BMR Mifflin-St Jeor (unchanged) × activity factor by training days: 1–2 → 1.375, 3–5 → 1.55, 6–7 → 1.725 (sedentary 1.2 only by the coach's choice — onboarding has no "0 days"). Replaces the 13a table (5 days was 1.725, 7 days 1.9).
