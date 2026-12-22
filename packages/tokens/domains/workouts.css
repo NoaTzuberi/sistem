@@ -86,6 +86,15 @@
   --up-next-glow: 220px;
   --up-next-grid-step: 40px;
   --cta-height: 54px;            /* The pink start button */
+  /* The workout log page (Dec 23): pink stage, overlapping stat cards. */
+  --text-log-stage-name: 48px;   /* The workout name on the stage (Karantina) */
+  --size-log-ring: 92px;         /* The sets ring */
+  --stroke-log-ring: 8px;
+  --text-log-ring: 26px;         /* The ring's % (Barlow Condensed) */
+  --text-log-stat: 32px;         /* A stat card's number (Barlow Condensed) */
+  --size-log-stat-tile: 32px;    /* A stat card's icon tile */
+  --size-log-stage-overlap: 44px; /* How far the stat cards ride up over the stage */
+  --duration-log-ring: 400ms;    /* The ring draws in */
   --size-log-tile: 40px;         /* A log row's start tile (letter / icon), Dec 23 */
   --size-history-stat-tile: 36px; /* A history stat card's icon tile */
   --text-history-stat-card: 36px; /* A history stat card's number (Barlow Condensed) */

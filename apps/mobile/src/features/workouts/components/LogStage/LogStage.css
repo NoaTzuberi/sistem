@@ -1,0 +1,146 @@
+/* The player's pink stage (gradient + fine grain), full bleed under the safe areas; the stat cards ride up over its
+   bottom edge. */
+.log-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding:
+    calc(var(--safe-top) + var(--space-3))
+    calc(var(--home-gutter) + var(--safe-inline-end))
+    calc(var(--size-log-stage-overlap) + var(--space-5))
+    calc(var(--home-gutter) + var(--safe-inline-start));
+  border-end-start-radius: var(--radius-profile-stage);
+  border-end-end-radius: var(--radius-profile-stage);
+  background: var(--surface-profile-stage);
+  color: var(--color-on-stage);
+}
+
+.log-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--opacity-profile-grain);
+  mix-blend-mode: multiply;
+  background-image: var(--texture-profile-grain);
+  pointer-events: none;
+}
+
+.log-stage-top {
+  display: flex;
+}
+
+.log-stage-main {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+}
+
+.log-stage-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.log-stage-date {
+  font-size: var(--text-sm);
+  color: var(--color-on-stage-soft);
+}
+
+.log-stage-name {
+  margin: 0;
+  font-size: var(--text-log-stage-name);
+  line-height: var(--line-height-display);
+  color: var(--color-on-stage);
+  overflow-wrap: anywhere;
+}
+
+.log-stage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-start: var(--space-1);
+}
+
+/* White 20% with white text (no white on a light fill: this sits on the strong pink). */
+.log-stage-chip {
+  padding: 3px 10px;
+  border-radius: var(--radius-round);
+  background-color: var(--surface-on-stage-strong);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-stage);
+}
+
+/* The ring: white on white 25%; draws in once (reduced motion: drawn). */
+.log-stage-ring {
+  position: relative;
+  flex: none;
+  width: var(--size-log-ring);
+  height: var(--size-log-ring);
+}
+
+.log-stage-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+/* physical: the ring draws clockwise from 12 o'clock in both directions (a clock face, not reading order). */
+.log-stage-ring-track,
+.log-stage-ring-value {
+  fill: none;
+  stroke-width: var(--stroke-log-ring);
+}
+
+.log-stage-ring-track {
+  stroke: var(--color-on-stage-track);
+}
+
+.log-stage-ring-value {
+  stroke: var(--color-on-stage);
+  stroke-linecap: round;
+  stroke-dashoffset: var(--ring-offset);
+  animation: log-ring-draw var(--duration-log-ring) var(--ease-out) both;
+}
+
+@keyframes log-ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-length);
+  }
+}
+
+.log-stage-ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.log-stage-ring-text b {
+  font-family: var(--font-num);
+  font-size: var(--text-log-ring);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.log-stage-ring-text small {
+  margin-block-start: 2px;
+  font-family: var(--font-num);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-stage-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-stage-ring-value {
+    animation: none;
+  }
+}

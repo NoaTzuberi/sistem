@@ -158,6 +158,19 @@ export const he = {
     saveError: 'לא הצלחנו לשמור את הסיכום. נסי שוב.',
     rating: 'דירוג',
   },
+  // The log page (Dec 23, DRAFT where not the owner's).
+  log: {
+    statusDone: 'הושלם',
+    ringLabel: '{done} מתוך {total} סטים בוצעו',
+    setsDone: '{done} מתוך {total} סטים',
+    notDone: 'לא בוצע',
+    skipped: 'דילגת',
+    prChip: 'שיא',
+    statPrs: 'שיאים',
+    addPhoto: 'הוספת תמונה',
+    photoHint: 'תמונה אחת מהיום — רק את והמאמנת שלך רואות אותה',
+    summaryPlaceholder: 'איך היה האימון?',
+  },
   pumpPhoto: {
     title: 'Daily Pump',
     privacy: 'גלוי רק לך ולמאמנת שלך',

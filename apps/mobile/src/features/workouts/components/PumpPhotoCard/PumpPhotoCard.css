@@ -1,0 +1,100 @@
+/* No photo yet: a soft pink card — the camera tile, the line, a pink pill. */
+.pump-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 14px;
+  border-radius: var(--radius-activity-tile);
+  background-color: var(--tint-pink);
+}
+
+.pump-card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-activity-field);
+  background-color: var(--color-card);
+  color: var(--color-primary-deep);
+}
+
+.pump-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pump-card-title {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-deep);
+}
+
+.pump-card-hint {
+  font-size: var(--text-xs);
+  color: var(--color-ink-raised);
+}
+
+.pump-card-error {
+  font-size: var(--text-xs);
+  color: var(--color-error);
+}
+
+/* The solid pink keeps its white text readable. */
+.pump-card-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-target-min);
+  margin-inline-start: auto;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-round);
+  background-color: var(--solid-pink);
+  color: var(--on-pink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition: transform var(--transition-press) var(--ease-press);
+}
+
+.pump-card-add:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+
+.pump-card-add:disabled {
+  cursor: default;
+  opacity: var(--opacity-disabled);
+}
+
+.pump-card-input {
+  display: none;
+}
+
+/* With a photo: the photo (radius 16) and its date under it. */
+.pump-card-photo {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: 0;
+  background: none;
+}
+
+.pump-card-photo img {
+  border-radius: var(--radius-pw-tile);
+}
+
+.pump-card-date {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pump-card-add:active:not(:disabled) {
+    transform: none;
+  }
+}

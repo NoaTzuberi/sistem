@@ -155,6 +155,19 @@ export const en: CopyShape<typeof he> = {
     saveError: "Couldn't save your summary. Try again.",
     rating: 'Rating',
   },
+  // The log page (Dec 23, DRAFT where not the owner's).
+  log: {
+    statusDone: 'Completed',
+    ringLabel: '{done} of {total} sets done',
+    setsDone: '{done} of {total} sets',
+    notDone: 'Not done',
+    skipped: 'Skipped',
+    prChip: 'PR',
+    statPrs: 'Records',
+    addPhoto: 'Add a photo',
+    photoHint: "One photo from today — only you and your coach can see it",
+    summaryPlaceholder: 'How was the workout?',
+  },
   pumpPhoto: {
     title: 'Daily Pump',
     privacy: 'Visible only to you and your coach',

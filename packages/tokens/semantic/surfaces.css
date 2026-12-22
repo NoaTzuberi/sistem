@@ -20,6 +20,9 @@
   --color-stage-rule: color-mix(in srgb, var(--color-on-primary) 30%, transparent);     /* hairlines on the stage */
   --color-stage-grid: color-mix(in srgb, var(--color-on-primary) 16%, transparent);     /* the faint grid lines */
   --surface-on-stage: color-mix(in srgb, var(--color-on-primary) 18%, transparent);     /* the bell, the slider fill */
+  --surface-on-stage-strong: color-mix(in srgb, var(--color-on-primary) 20%, transparent); /* the log stage's back button + chips */
+  --color-on-stage-soft: color-mix(in srgb, var(--color-on-primary) 80%, transparent);     /* the log stage's date line */
+  --color-on-stage-track: color-mix(in srgb, var(--color-on-primary) 25%, transparent);    /* the log stage ring's track */
   --surface-on-stage-hover: color-mix(in srgb, var(--color-on-primary) 28%, transparent);
 
   /* Hover fills, the stage shadow. */

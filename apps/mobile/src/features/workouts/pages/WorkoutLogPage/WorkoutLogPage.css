@@ -1,11 +1,6 @@
-/* Direction B: the soft page surface, white cards on it. */
+/* The pink stage on top (full bleed), white cards on the soft surface under it; the content clears the dock. */
 .wk-log {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
   min-height: 100dvh;
-  padding-block: calc(var(--space-3) + var(--safe-top)) var(--space-5);
-  padding-inline: calc(var(--home-gutter) + var(--safe-inline-start)) calc(var(--home-gutter) + var(--safe-inline-end));
   background-color: var(--color-subscreen-page);
   color: var(--color-ink);
 }
@@ -15,90 +10,14 @@
   background-color: var(--color-subscreen-page);
 }
 
-.wk-log-top {
-  display: flex;
-}
-
-.wk-log-hero {
+.wk-log-body {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding: var(--space-5);
-  border-radius: var(--radius-wk-hero);
-  background-color: var(--color-card);
-  box-shadow: var(--shadow-profile-card);
-}
-
-.wk-log-date {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.wk-log-title {
-  margin: 0;
-  font-size: var(--text-wk-name);
-  line-height: var(--line-height-display);
-  overflow-wrap: anywhere;
-}
-
-.wk-log-rating {
-  align-self: flex-start;
-  margin: 0;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-round);
-  background-color: var(--color-card);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-}
-
-.wk-log-rating bdi {
-  font-family: var(--font-num);
-  font-weight: var(--font-weight-bold);
-}
-
-.wk-log-notes {
-  margin: 0;
-  padding: var(--space-wk-card);
-  border-radius: var(--radius-wk-card);
-  background-color: var(--color-card);
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.wk-log-photo-slot {
-  display: flex;
-  align-items: center;
   gap: var(--space-3);
-  margin: 0;
-  padding: var(--space-wk-card);
-  border-radius: var(--radius-wk-card);
-  background-color: var(--color-card);
-  box-shadow: var(--shadow-profile-card);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  padding-block: 0 calc(var(--dock-height) + max(var(--dock-offset), var(--safe-bottom)) + var(--space-5));
+  padding-inline: calc(var(--home-gutter) + var(--safe-inline-start)) calc(var(--home-gutter) + var(--safe-inline-end));
 }
 
-.wk-log-photo-icon {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--touch-target-min);
-  height: var(--touch-target-min);
-  border-radius: var(--radius-profile-icon-tile);
-  background-color: var(--color-fill-soft);
-  color: var(--color-ink);
-}
-
-/* The soft pill on the soft page would vanish: white, with the card shadow. */
-.wk-log-summary {
-  background-color: var(--color-card);
-  box-shadow: var(--shadow-profile-card);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .wk-log-summary:hover:not(:disabled) {
-    background-color: var(--color-card);
-  }
+.wk-log-body:first-child {
+  padding-block-start: calc(var(--space-3) + var(--safe-top));
 }

@@ -39,6 +39,16 @@
   transition: transform var(--transition-press) var(--ease-press);
 }
 
+/* On the pink stage: white 20%, a white chevron, no shadow. */
+.back-button-stage {
+  color: var(--color-on-stage);
+}
+
+.back-button-stage .back-button-face {
+  background-color: var(--surface-on-stage-strong);
+  box-shadow: none;
+}
+
 .back-button-disc:active .back-button-face {
   transform: scale(var(--press-scale));
 }

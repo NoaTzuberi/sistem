@@ -1,0 +1,71 @@
+.log-summary-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: var(--radius-activity-tile);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-activity-group);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  text-align: start;
+  cursor: pointer;
+  transition: transform var(--transition-press) var(--ease-press);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.log-summary-card:active {
+  transform: scale(var(--press-scale));
+}
+
+.log-summary-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-activity-field);
+  background-color: var(--activity-purple-tint);
+  color: var(--activity-purple-ink);
+}
+
+.log-summary-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.log-summary-title {
+  font-weight: var(--font-weight-bold);
+}
+
+/* The placeholder line, like an empty field. */
+.log-summary-line {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.log-summary-notes {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--color-ink-raised);
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.log-summary-arrow {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-summary-card:active {
+    transform: none;
+  }
+}

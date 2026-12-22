@@ -1,0 +1,79 @@
+/* White cards (radius 20, soft shadow) riding up over the stage's bottom edge. 4 cards = 2 × 2. */
+.log-stats {
+  position: relative;
+  z-index: var(--z-raised);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: calc(-1 * var(--size-log-stage-overlap)) 0 0;
+  padding: 0;
+  list-style: none;
+  animation: log-stats-rise var(--transition-slow) var(--ease-press) both;
+}
+
+.log-stats[data-count='4'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@keyframes log-stats-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.log-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--radius-activity-tile);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-activity-group);
+}
+
+/* The color's tint with its dark tone (orange = #c75a00 on its tint). */
+.log-stat-icon {
+  display: grid;
+  place-items: center;
+  width: var(--size-log-stat-tile);
+  height: var(--size-log-stat-tile);
+  border-radius: var(--radius-activity-field);
+  background-color: var(--act-tint);
+  color: var(--act-ink);
+}
+
+.log-stat-value {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 3px;
+  color: var(--color-ink);
+  line-height: 0.95;
+}
+
+.log-stat-number {
+  font-family: var(--font-num);
+  font-size: var(--text-log-stat);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.log-stat-unit {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.log-stat-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-stats {
+    animation: none;
+  }
+}

@@ -1,7 +1,6 @@
 import { fill, useCopy } from '@sistem/shared';
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import axios from 'axios';
 import type { WorkoutLog } from '@sistem/types';
 import { IconCamera, IconLock, IconPhoto, IconTrash } from '@tabler/icons-react';
 import { Eyebrow } from '../../../../components/common/Eyebrow/Eyebrow';
@@ -10,7 +9,8 @@ import { Button } from '../../../../components/common/Button/Button';
 import { ConfirmSheet } from '../../../../components/common/ConfirmSheet/ConfirmSheet';
 import { PrivatePhoto } from '../../../../components/common/PrivatePhoto/PrivatePhoto';
 import { removePumpPhoto, uploadPumpPhoto } from '../../../../services/workoutLogs/workoutLogsService';
-import { PhotoTooLargeError, compressPhoto } from '../../../privatePhotos/data/photoCompression';
+import { compressPhoto } from '../../../privatePhotos/data/photoCompression';
+import { uploadErrorMessage } from '../../data/pumpPhotoErrors';
 import { workoutCopy } from '../../copy';
 import './PumpPhotoField.css';
 
@@ -21,16 +21,6 @@ interface PumpPhotoFieldProps {
   onLogChange: (log: WorkoutLog) => void;
   /** The signed link expired while the screen was open: fetch the log again. */
   onLinkExpired: () => void;
-}
-
-function uploadErrorMessage(error: unknown, copy: (typeof workoutCopy)['he']): string {
-  if (error instanceof PhotoTooLargeError) return copy.pumpPhoto.tooLarge;
-  if (axios.isAxiosError(error)) {
-    if (!error.response) return copy.pumpPhoto.offline;
-    if (error.response.status === 413) return copy.pumpPhoto.tooLarge;
-    return copy.pumpPhoto.uploadError;
-  }
-  return copy.pumpPhoto.readError;
 }
 
 /**
