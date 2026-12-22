@@ -27,8 +27,8 @@
   `dir="auto"` so Hebrew / English each read correctly. An empty field uses the app's direction.
 - `docs/phase-reports/screens-activities/` was already committed: the `.gitignore` rule doesn't untrack it. The
   commands below include a `git rm -r --cached` for it (files stay on disk).
-- New wording (owner's, from the request): "פרטים" / Details, "הערה" / Note. DRAFT: server `activity_type_retired`
-  "ריצה נרשמת מ"ריצה חופשית" או מהריצות שלך." / "Log runs from "Free run" or your own runs."
+- New wording (owner's): "פרטים" / Details, "הערה" / Note; server `activity_type_retired`
+  "את הריצות מוסיפים דרך ״ריצה חופשית״ או ״הריצות שלי״" / "Add runs from "Free run" or "My runs"".
 
 ## Files changed
 - **Added**: `packages/shared/src/activityLook.ts`, `packages/tokens/domains/activity-colors.css`; mobile
