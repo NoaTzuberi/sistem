@@ -6,6 +6,7 @@ import { CalendarDay } from '../CalendarDay/CalendarDay';
 import { CalendarWorkout } from '../CalendarWorkout/CalendarWorkout';
 import { CalendarActivity } from '../CalendarActivity/CalendarActivity';
 import { useTraineeActivityWeek } from '../../hooks/useTraineeActivityWeek';
+import { useScrollToToday } from '../../hooks/useScrollToToday';
 import './WeekCalendar.css';
 
 interface WeekCalendarProps {
@@ -30,6 +31,7 @@ export function WeekCalendar({ traineeId, plan, today }: WeekCalendarProps) {
   // Her own activities (Dec 22), read-only on their days.
   const activities = useTraineeActivityWeek(traineeId, plan.weekStartDate).data?.occurrences ?? [];
   const scheduled = indexed.some(({ workout }) => workout.dayOfWeek !== undefined) || activities.length > 0;
+  const daysRef = useScrollToToday<HTMLDivElement>(`${plan.weekStartDate}:${activities.length}`);
   const unscheduled = indexed.filter(({ workout }) => workout.dayOfWeek === undefined);
   const block = ({ workout, index }: (typeof indexed)[number]) => (
     <CalendarWorkout key={workout.id} workout={workout} index={index} status={statusOf(workout.id)} to={to} />
@@ -38,7 +40,7 @@ export function WeekCalendar({ traineeId, plan, today }: WeekCalendarProps) {
   return (
     <div className="pw-calendar" aria-label={copy.weeks.calendarLabel}>
       {scheduled && (
-        <div className="pw-calendar-days" role="list">
+        <div className="pw-calendar-days" role="list" ref={daysRef}>
           {Array.from({ length: 7 }, (_, day) => {
             const date = addDaysToDate(plan.weekStartDate, day);
             return (

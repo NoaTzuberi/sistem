@@ -178,4 +178,13 @@
   --color-workout-name-field: var(--color-object-chrome);   /* #f5f3f6 */
   --radius-workout-name-field: var(--radius-button);         /* 14px */
   --text-workout-name: var(--text-2xl);                      /* 28px (Karantina in Hebrew) */
+
+  /* The trainee's week calendar (Plans tab): day columns + tiles. */
+  --width-pw-day-min: 152px;               /* A day column never squeezes below this; the row scrolls instead */
+  --gap-pw-days: 12px;
+  --gap-pw-tiles: 8px;
+  --radius-pw-tile: 16px;
+  --size-pw-tile-icon: 28px;               /* Her workout's type square */
+  --size-pw-tile-badge: 16px;              /* "Added by the trainee" person badge */
+  --text-pw-tile-time: 13px;
 }

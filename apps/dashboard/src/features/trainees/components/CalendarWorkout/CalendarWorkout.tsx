@@ -15,7 +15,10 @@ interface CalendarWorkoutProps {
   to: string;
 }
 
-/** A workout on the week calendar: its color, name, exercise count and status chip — one press to the builder. */
+/**
+ * A workout on the week calendar: its color, the name on one line (full name in its title), the exercise count and the
+ * status chip — one press to the builder.
+ */
 export function CalendarWorkout({ workout, index, status, to }: CalendarWorkoutProps) {
   const language = useLanguage();
   const shared = useCopy(sharedCopy);
@@ -25,7 +28,7 @@ export function CalendarWorkout({ workout, index, status, to }: CalendarWorkoutP
 
   return (
     <Link className={`pw-workout ${workoutColorClass(index)}`} data-status={status} to={to}>
-      <bdi className="pw-workout-name" dir="auto">
+      <bdi className="pw-workout-name" dir="auto" title={workout.title}>
         {workout.title}
       </bdi>
       <span className="pw-workout-count">

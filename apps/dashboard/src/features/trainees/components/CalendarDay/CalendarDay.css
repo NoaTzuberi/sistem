@@ -42,7 +42,8 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--gap-pw-tiles);
+  min-width: 0;
 }
 
 /* A rest day: a quiet dashed box. */

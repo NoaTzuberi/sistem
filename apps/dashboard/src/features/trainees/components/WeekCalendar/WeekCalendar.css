@@ -5,10 +5,20 @@
   min-width: 0;
 }
 
+/* Seven columns that never squeeze below --width-pw-day-min: when the week doesn't fit, the row scrolls (snapping
+   to a day) inside the card, never the page. */
 .pw-calendar-days {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(7, minmax(var(--width-pw-day-min), 1fr));
+  gap: var(--gap-pw-days);
+  padding-block-end: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+
+.pw-calendar-days > * {
+  scroll-snap-align: start;
 }
 
 .pw-calendar-free-title {
@@ -20,15 +30,6 @@
 
 .pw-calendar-free-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 6px;
-}
-
-/* A narrow screen: the days scroll inside the card, never the page. */
-@media (max-width: 1100px) {
-  .pw-calendar-days {
-    grid-template-columns: repeat(7, 120px);
-    overflow-x: auto;
-    padding-bottom: 6px;
-  }
+  grid-template-columns: repeat(auto-fill, minmax(var(--width-pw-day-min), 1fr));
+  gap: var(--gap-pw-tiles);
 }

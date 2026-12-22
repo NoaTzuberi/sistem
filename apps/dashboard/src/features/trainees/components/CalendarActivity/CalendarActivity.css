@@ -1,54 +1,78 @@
-/* Her own workout: its type's tint and a dashed border in its ink (tokens: domains/activity-colors.css). No link —
-   read-only. */
+/* Her own workout: its type's tint and a dashed border in its ink (tokens: domains/activity-colors.css) — the dashed
+   border marks it as hers. No link — read-only. */
 .pw-activity {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 6px;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 12px;
+  overflow: hidden;
   border: var(--activity-tile-border-width) dashed color-mix(in srgb, var(--act-ink) 55%, transparent);
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-pw-tile);
   background-color: var(--act-tint);
   color: var(--act-ink);
 }
 
-/* The badge above the name: a day column is narrow, the name keeps its full width. */
+/* Row 1: the type's square + the name on one line (the full name in its title). */
 .pw-activity-head {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
   min-width: 0;
 }
 
-/* The type's colored square (as on her tiles), its icon in white. */
 .pw-activity-badge {
   display: grid;
   flex: none;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
+  width: var(--size-pw-tile-icon);
+  height: var(--size-pw-tile-icon);
+  border-radius: 9px;
   background-color: var(--act-fill);
   color: var(--color-on-primary); /* contrast-ignore: a decorative icon (the name is beside it) on the type's fill */
 }
 
+/* The name sits a little low, under the corner badge's line, so it can use the whole width. */
 .pw-activity-name {
-  max-width: 100%;
+  flex: 1;
   min-width: 0;
+  padding-block-start: 6px;
+  overflow: hidden;
   font-size: var(--text-sm);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.2;
   color: var(--act-ink);
-  overflow-wrap: break-word;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.pw-activity-time,
+/* "Added by the trainee": a small person in the tile's tone, top end corner (tooltip + accessible name). */
 .pw-activity-by {
-  font-size: var(--text-2xs);
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  width: var(--size-pw-tile-badge);
+  height: var(--size-pw-tile-badge);
   color: var(--act-ink);
+}
+
+.pw-activity-by .icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* Row 2: the time, muted. */
+.pw-activity-time {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-pw-tile-time);
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Done: faded like her tile, a Cherry Rose chip — no green. */
@@ -56,12 +80,16 @@
   opacity: var(--activity-done-opacity);
 }
 
+/* Row 3 (only when done). */
 .pw-activity-chip {
-  margin-top: 2px;
+  max-width: 100%;
   padding: 2px 8px;
+  overflow: hidden;
   border-radius: var(--radius-round);
   background-color: var(--color-primary-soft);
   font-size: var(--text-2xs);
   font-weight: var(--font-weight-bold);
   color: var(--color-primary-deep);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
