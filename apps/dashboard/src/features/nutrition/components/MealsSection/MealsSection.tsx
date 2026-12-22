@@ -17,6 +17,7 @@ import { ModeCards } from '../ModeCards/ModeCards';
 import { StepNumber } from '../StepNumber/StepNumber';
 import { TemplatePicker } from '../TemplatePicker/TemplatePicker';
 import './MealsSection.css';
+import { PortionKcalToggle } from '../PortionKcalToggle/PortionKcalToggle';
 
 interface MealsSectionProps {
   mode: NutritionPlanMode;
@@ -29,6 +30,9 @@ interface MealsSectionProps {
   onVegetablesChange: (value: boolean) => void;
   proteinGramsTarget: number | null;
   onProteinChange: (value: number | null) => void;
+  /** "Show the trainee calories per portion" — both modes (her tracker shows portions in both). */
+  showPortionKcal: boolean;
+  onShowPortionKcalChange: (value: boolean) => void;
   meals: DraftMeal[];
   onMealsChange: (update: (meals: DraftMeal[]) => DraftMeal[]) => void;
   groupKcal: Record<FoodGroup, number>;
@@ -50,6 +54,7 @@ interface MealsSectionProps {
 export function MealsSection(props: MealsSectionProps) {
   const { mode, onModeChange, dailyPortions, recommended, onDailyChange, vegetablesFree, onVegetablesChange, proteinGramsTarget, onProteinChange } = props;
   const { meals, onMealsChange, groupKcal, foods, recentFoodIds, foodsById, issues, templates, onApplyTemplate, isDone } = props;
+  const { showPortionKcal, onShowPortionKcalChange } = props;
   const copy = useCopy(nutritionCopy);
   const app = useCopy(appCopy);
   const { undoMessage, offerUndo, undo } = useUndoToast();
@@ -89,6 +94,7 @@ export function MealsSection(props: MealsSectionProps) {
       </header>
 
       <ModeCards mode={mode} onChange={onModeChange} />
+      <PortionKcalToggle checked={showPortionKcal} onChange={onShowPortionKcalChange} />
 
       {mode === 'portions' ? (
         <DailyPortions

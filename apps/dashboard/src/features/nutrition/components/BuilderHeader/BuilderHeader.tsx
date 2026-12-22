@@ -34,7 +34,8 @@ export function BuilderHeader({ traineeName, backTo, status, meta, saveStatus, o
   return (
     <header className="nb-header">
       <Link className="nb-header-back" to={backTo} aria-label={b.back}>
-        <Icon name="chevron" size="sm" flip />
+        {/* Back points to the reading start: right in Hebrew (the chevron as drawn), mirrored in English. */}
+        <Icon name="chevron" size="sm" className="nb-header-back-icon" />
       </Link>
       <span className="nb-header-avatar" aria-hidden="true">
         {initialsOf(traineeName)}

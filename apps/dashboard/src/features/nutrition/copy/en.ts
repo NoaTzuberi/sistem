@@ -178,6 +178,8 @@ export const en: CopyShape<typeof he> = {
     dailyTitle: 'Portions a day',
     dailyKcal: '≈ {kcal}',
     perPortionCap: 'Up to {kcal} kcal per portion', // DRAFT
+    showPortionKcal: 'Show the trainee calories per portion',
+    showPortionKcalHint: 'She sees "Up to X kcal per portion" above her portions. Off = no calorie numbers.',
     byTarget: 'As targeted',
     recommendedReset: 'Suggested {count} · reset',
     vegAllMeals: 'Vegetables free, at every meal',

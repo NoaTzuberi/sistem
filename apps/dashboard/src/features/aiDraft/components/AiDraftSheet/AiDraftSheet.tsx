@@ -11,6 +11,7 @@ import { useSplitChoice } from '../../hooks/useSplitChoice';
 import { useAiFirstUseNotice } from '../../hooks/useAiFirstUseNotice';
 import { AiRationalePanel } from '../AiRationalePanel/AiRationalePanel';
 import './AiDraftSheet.css';
+import { AiTechnicalDetails } from '../AiTechnicalDetails/AiTechnicalDetails';
 
 interface AiDraftSheetProps {
   isOpen: boolean;
@@ -137,6 +138,7 @@ export function AiDraftSheet({ isOpen, onClose, traineeId, ai, config, linkedRec
         {!ai.isLoading && !latest && !unavailableReason && <p className="ai-sheet-muted">{copy.training.none}</p>}
         {running && <p className="ai-sheet-muted">{copy.training.generating}</p>}
         {ai.problem && <p className="ai-sheet-error">{ai.problem}</p>}
+        {ai.technical && <AiTechnicalDetails text={ai.technical} />}
       </div>
 
       {output && options.length > 0 && (

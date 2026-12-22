@@ -141,7 +141,7 @@ export function PublishModal({ flow, traineeName, summary, onOpenProfile, childr
         <span className="publish-avatar" aria-hidden="true">
           {initialsOf(traineeName)}
           <span className="publish-avatar-badge">
-            <Icon name="send" size="sm" />
+            <Icon name="send" size="sm" flip />
           </span>
         </span>
         <h2 className="publish-title" id={titleId}>
@@ -176,7 +176,7 @@ export function PublishModal({ flow, traineeName, summary, onOpenProfile, childr
         )}
         <div className="publish-actions">
           <button className="publish-primary" type="button" data-primary="" aria-disabled={isPublishing || undefined} data-busy={isPublishing || undefined} onClick={() => void flow.confirm()}>
-            {isPublishing ? <span className="publish-spinner" aria-hidden="true" /> : <Icon name="send" size="sm" />}
+            {isPublishing ? <span className="publish-spinner" aria-hidden="true" /> : <Icon name="send" size="sm" flip />}
             {isPublishing ? copy.publishing : copy.now}
           </button>
           <button className="publish-secondary" type="button" disabled={isPublishing} onClick={flow.close}>

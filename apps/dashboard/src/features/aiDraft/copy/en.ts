@@ -31,6 +31,7 @@ export const en: CopyShape<typeof he> = {
     // DRAFT translations of the owner's Hebrew.
     unavailable: 'AI drafts aren’t available right now. You can start from scratch or duplicate a plan.',
     timedOut: 'This is taking too long, try again.',
+    technicalDetails: 'Technical details',
     replaceConfirm: 'Replace the workouts in this plan with the AI draft?',
     reviewNote: 'AI draft — review and edit everything before publishing. Only you see it; the trainee sees the plan only after you publish.',
     reviewBadge: 'AI draft — review before publishing',

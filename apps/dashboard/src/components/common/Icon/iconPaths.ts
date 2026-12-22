@@ -43,7 +43,8 @@ export const ICON_PATHS = {
   person: ['M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8z', 'M4 21a8 8 0 0 1 16 0'],
   more: ['M5 12h.01M12 12h.01M19 12h.01'],
   spark: ['M12 3l1.8 4.6L18 9.5l-4.2 1.9L12 16l-1.8-4.6L6 9.5l4.2-1.9z'],
-  arrowOut: ['M17 17 7 7', 'M7 16V7h9'],
+  // "Open" ↗ in both languages (an outward arrow, like an external link — not a reading-direction arrow).
+  arrowOut: ['M7 17 17 7', 'M8 7h9v9'],
   check: ['m5 12.5 4.5 4.5L19 7.5'],
   bulb: ['M3 12h1m8-9v1m8 8h1M5.6 5.6l.7.7m12.1-.7-.7.7', 'M9 16a5 5 0 1 1 6 0 3.5 3.5 0 0 0-1 3 2 2 0 0 1-4 0 3.5 3.5 0 0 0-1-3', 'M9.7 17h4.6'],
   bowl: ['M4 8h16a1 1 0 0 1 1 1v.5c0 1.5-2.5 5.6-4 6.5v1a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-1c-1.7-1-4-5-4-6.5V9a1 1 0 0 1 1-1z'],

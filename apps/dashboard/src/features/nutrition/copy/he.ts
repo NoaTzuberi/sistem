@@ -182,6 +182,9 @@ export const he = {
     dailyTitle: 'מנות ביום',
     dailyKcal: '≈ {kcal}',
     perPortionCap: 'עד {kcal} קלוריות למנה', // owner's wording (Dec 22)
+    // Owner's label (Dec 22); the hint is DRAFT.
+    showPortionKcal: 'להציג למתאמנת קלוריות למנה',
+    showPortionKcalHint: 'היא תראה "עד X קלוריות למנה" מעל המנות שלה. כבוי — בלי מספרי קלוריות.',
     byTarget: 'לפי היעד',
     recommendedReset: 'מומלץ {count} · החזרה',
     vegAllMeals: 'ירקות חופשי, בכל ארוחה',

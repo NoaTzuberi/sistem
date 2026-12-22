@@ -296,6 +296,8 @@ export function NutritionEditor({ traineeId, traineeName, initial, templates }: 
             onVegetablesChange={(vegetablesFree) => updateDraft((current) => ({ ...current, vegetablesFree }))}
             proteinGramsTarget={draft.proteinGramsTarget}
             onProteinChange={(proteinGramsTarget) => updateDraft((current) => ({ ...current, proteinGramsTarget }))}
+            showPortionKcal={draft.showPortionKcal}
+            onShowPortionKcalChange={(showPortionKcal) => updateDraft((current) => ({ ...current, showPortionKcal }))}
             isDone={step2Done}
             meals={draft.meals}
             onMealsChange={(update) => updateDraft((current) => ({ ...current, meals: update(current.meals) }))}

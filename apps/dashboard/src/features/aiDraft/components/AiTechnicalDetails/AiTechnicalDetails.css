@@ -1,0 +1,31 @@
+.ai-technical {
+  margin-block-start: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.ai-technical-summary {
+  cursor: pointer;
+  inline-size: fit-content;
+  min-block-size: 32px;
+  display: flex;
+  align-items: center;
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.ai-technical-summary:active {
+  opacity: var(--opacity-muted);
+}
+
+.ai-technical-text {
+  display: block;
+  margin-block-start: var(--space-1);
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border-radius: var(--radius-field);
+  font-family: var(--font-mono, monospace);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+}

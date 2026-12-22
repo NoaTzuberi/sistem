@@ -48,6 +48,8 @@ export function useLatestAiDraft<T extends AiRecommendationType = 'training_plan
   return {
     latest,
     problem,
+    /** Admins only (the server sends it to them alone): the failed run's sanitized provider reason. */
+    technical: !startError && latest?.status === 'failed' ? (latest.error?.technical ?? null) : null,
     /** The newest draft when it is ready to load. */
     ready: latest?.status === 'ready' && latest.output ? latest : null,
     running,

@@ -1,0 +1,40 @@
+/* Her own activity: the tile's soft purple and dashed border (tokens: domains/workouts.css). No link — read-only. */
+.pw-activity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: var(--activity-tile-border-width) dashed var(--activity-tile-border);
+  border-radius: var(--radius-field);
+  background-color: var(--activity-tile-surface);
+  color: var(--color-text);
+}
+
+.pw-activity-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--activity-tile-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pw-activity-time,
+.pw-activity-by {
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+}
+
+/* Done: Cherry Rose, no green. */
+.pw-activity-chip {
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: var(--radius-round);
+  background-color: var(--color-primary-soft);
+  font-size: var(--text-2xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-deep);
+}

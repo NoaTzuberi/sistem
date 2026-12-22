@@ -38,7 +38,7 @@ export function PumpCard({ pump, className }: PumpCardProps) {
           // They are viewed where they live: the trainee's workout logs.
           to={newest ? traineePath(newest.traineeId, 'logs') : ROUTES.TRAINEES}
         >
-          <Icon name="arrowOut" size="sm" flip />
+          <Icon name="arrowOut" size="sm" />
         </RoundButton>
       }
     >

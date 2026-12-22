@@ -197,3 +197,7 @@
     transition: none;
   }
 }
+
+:root[dir='ltr'] .nb-header-back-icon {
+  transform: scaleX(-1); /* physical: back points left in left-to-right */
+}

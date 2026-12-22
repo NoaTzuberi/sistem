@@ -1,0 +1,13 @@
+.nb-portion-kcal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-block: var(--space-3);
+}
+
+.nb-portion-kcal-hint {
+  margin: 0;
+  padding-inline-start: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

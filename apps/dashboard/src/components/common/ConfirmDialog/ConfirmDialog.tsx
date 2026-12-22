@@ -29,6 +29,8 @@ interface BaseProps {
   onCancel: () => void;
   /** The header's icon tile (soft pink). */
   icon?: IconName;
+  /** A direction icon (logout, send, back): mirrored in right-to-left, like Icon's `flip`. */
+  iconFlip?: boolean;
   /** The action is running: every button waits. */
   busy?: boolean;
   /** A failed action's line, shown above the buttons. */
@@ -53,7 +55,7 @@ type ConfirmDialogProps = TwoOptionProps | ChoicesProps;
 
 /** A small centered question (instead of window.confirm): Esc and the scrim cancel, Tab stays inside. */
 export function ConfirmDialog(props: ConfirmDialogProps) {
-  const { isOpen, title, text, cancelLabel, onCancel, icon, busy = false, error = null } = props;
+  const { isOpen, title, text, cancelLabel, onCancel, icon, iconFlip = false, busy = false, error = null } = props;
   const { isMounted, isShown } = useDrawerTransition(isOpen, CLOSE_MS);
   const cardRef = useRef<HTMLDivElement>(null);
   const initialFocusRef = useRef<HTMLButtonElement>(null);
@@ -78,7 +80,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       >
         {icon && (
           <span className="confirm-dialog-icon" aria-hidden="true">
-            <Icon name={icon} />
+            <Icon name={icon} flip={iconFlip} />
           </span>
         )}
         <h2 className="confirm-dialog-title" id={titleId}>

@@ -46,7 +46,7 @@ export function WeekBoard({ stats, trainees, onOpen, className }: WeekBoardProps
       subtitle={copy.board.subtitle}
       action={
         <RoundButton variant="outline" label={copy.board.allTrainees} to={ROUTES.TRAINEES}>
-          <Icon name="arrowOut" size="sm" flip />
+          <Icon name="arrowOut" size="sm" />
         </RoundButton>
       }
     >

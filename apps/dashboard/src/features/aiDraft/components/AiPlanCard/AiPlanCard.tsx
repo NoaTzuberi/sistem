@@ -8,6 +8,7 @@ import { traineesCopy } from '../../../trainees/copy';
 import { aiDraftCopy } from '../../copy';
 import type { useLatestAiDraft } from '../../hooks/useLatestAiDraft';
 import './AiPlanCard.css';
+import { AiTechnicalDetails } from '../AiTechnicalDetails/AiTechnicalDetails';
 
 interface AiPlanCardProps {
   ai: ReturnType<typeof useLatestAiDraft<'training_plan'>>;
@@ -103,6 +104,7 @@ export function AiPlanCard({ ai, disabled, onOpenInBuilder, onOpenOptions }: AiP
             {!ai.isLoading && !latest && !unavailableReason && <p>{copy.training.none}</p>}
             {running && <p>{copy.training.generating}</p>}
             {ai.problem && <p className="ai-plan-error">{ai.problem}</p>}
+        {ai.technical && <AiTechnicalDetails text={ai.technical} />}
           </div>
           {!unavailableReason && !running && !ai.isLoading && (
             <div className="ai-plan-actions">

@@ -74,6 +74,8 @@ export interface NutritionDraft {
   aiRecommendationId: string | null;
   /** The coach's daily protein goal in grams; null = none. */
   proteinGramsTarget: number | null;
+  /** "Show the trainee calories per portion" (owner, 2026-12-22); off by default. */
+  showPortionKcal: boolean;
 }
 
 export const NO_OVERRIDES: CalculationOverrides = {
@@ -115,6 +117,7 @@ export function emptyDraft(goal: NutritionGoal, mealNames: Record<DefaultMealKey
     introTip: '',
     aiRecommendationId: null,
     proteinGramsTarget: null,
+    showPortionKcal: false,
   };
 }
 
@@ -133,6 +136,7 @@ export function draftFromPlan(plan: CoachNutritionPlan): NutritionDraft {
     introTip: plan.introTip ?? '',
     aiRecommendationId: plan.aiRecommendationId,
     proteinGramsTarget: plan.proteinGramsTarget ?? null,
+    showPortionKcal: plan.showPortionKcal ?? false,
     mode: plan.mode,
     dailyPortions: { ...plan.dailyPortions },
     vegetablesFree: plan.vegetablesFree,
@@ -190,6 +194,7 @@ export function toPayload(draft: NutritionDraft): SaveNutritionPlanPayload {
     dailyPortions: draft.dailyPortions,
     vegetablesFree: draft.vegetablesFree,
     proteinGramsTarget: draft.proteinGramsTarget,
+    showPortionKcal: draft.showPortionKcal,
     meals: draft.meals.map((meal) => ({
       id: meal.id,
       name: meal.name,

@@ -76,7 +76,7 @@ export function EndingPlans({ stats, trainees, className }: EndingPlansProps) {
                   to={draft ? planPath(trainee.id, draft.id) : traineePath(trainee.id, 'plans')}
                   state={draft ? undefined : NEW_PLAN_STATE}
                 >
-                  <Icon name="arrowOut" size="sm" flip />
+                  <Icon name="arrowOut" size="sm" />
                 </RoundButton>
               </div>
             </li>

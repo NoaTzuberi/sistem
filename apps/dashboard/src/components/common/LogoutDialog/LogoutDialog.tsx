@@ -17,6 +17,7 @@ export function LogoutDialog({ isOpen, onCancel, onConfirm }: LogoutDialogProps)
     <ConfirmDialog
       isOpen={isOpen}
       icon="logout"
+      iconFlip
       title={shared.logoutConfirm.title}
       text={shared.logoutConfirm.text}
       confirmLabel={shared.common.logout}
