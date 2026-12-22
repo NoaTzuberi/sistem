@@ -1,10 +1,12 @@
 import type { ActivityOccurrence } from '@sistem/types';
-import { IconCheck, IconRepeat } from '@tabler/icons-react';
 import { activityName, activityTimeLine, sharedCopy, useCopy, useLanguage, weekdayName } from '@sistem/shared';
 import { weekdayOf } from '../../data/activityForm';
+import { LINE_ICONS } from '../../data/activityIcons';
+import { activityColor } from '../../data/activityTypes';
 import { nameScript } from '../../../workouts/data/weekPlanDisplay';
 import { activitiesCopy } from '../../copy';
-import { ActivityIcon } from '../ActivityIcon/ActivityIcon';
+import { ActivityBadge } from '../ActivityBadge/ActivityBadge';
+import { LineIcon } from '../ActivityIcon/ActivityIcon';
 import './ActivityTile.css';
 
 interface ActivityTileProps {
@@ -14,25 +16,29 @@ interface ActivityTileProps {
 }
 
 /**
- * One day of her own activity, the size of a workout ticket (Dec 22): soft purple, dashed border, its icon, an
- * "external" chip (+ repeat for a series), the name in Karantina, the day · time · duration. Done = a cherry check.
+ * One day of her own workout, the size of a workout ticket (docs/design/trainee-activities.html, screen 4): the
+ * type's tint and dashed border in its color, its badge, an "external" chip (+ repeat for a series), the name in the
+ * display face, the day · time · place. Done = faded with a Cherry Rose check.
  */
 export function ActivityTile({ occurrence, onOpen }: ActivityTileProps) {
   const copy = useCopy(activitiesCopy);
+  const shared = useCopy(sharedCopy).activities;
   const language = useLanguage();
   const name = activityName(occurrence, language);
   const timeLine = activityTimeLine(occurrence, language);
-  const shared = useCopy(sharedCopy);
   const day = weekdayName(weekdayOf(occurrence.date), language, 'short');
   const content = (
     <>
       <span className="activity-tile-top">
-        <span className="activity-tile-icon">
-          <ActivityIcon type={occurrence.type} size={18} />
-        </span>
+        <ActivityBadge type={occurrence.type} />
         <span className="activity-tile-chip">
+          {occurrence.recurring && (
+            <LineIcon size={12} className="activity-tile-repeat">
+              {LINE_ICONS.repeat}
+            </LineIcon>
+          )}
           {copy.externalChip}
-          {occurrence.recurring && <IconRepeat size={12} stroke={2.4} aria-label={copy.recurringAria} />}
+          {occurrence.recurring && <span className="activity-tile-hidden">{copy.recurringAria}</span>}
         </span>
       </span>
       <span className="activity-tile-name">
@@ -51,21 +57,29 @@ export function ActivityTile({ occurrence, onOpen }: ActivityTileProps) {
           </>
         )}
       </span>
+      {occurrence.place && (
+        <bdi className="activity-tile-place" dir="auto">
+          {occurrence.place}
+        </bdi>
+      )}
       {occurrence.done && (
-        <span className="activity-tile-done">
-          <IconCheck size={14} stroke={3} aria-hidden="true" />
-          {shared.activities.doneLabel}
+        <span className="activity-tile-check" role="img" aria-label={shared.doneLabel}>
+          <LineIcon size={13}>{LINE_ICONS.check}</LineIcon>
         </span>
       )}
     </>
   );
 
-  const className = `activity-tile${occurrence.done ? ' activity-tile-done-state' : ''}`;
+  const props = {
+    className: 'activity-tile',
+    'data-activity-color': activityColor(occurrence.type),
+    'data-done': occurrence.done || undefined,
+  };
   return onOpen ? (
-    <button type="button" className={className} onClick={onOpen}>
+    <button type="button" {...props} onClick={onOpen}>
       {content}
     </button>
   ) : (
-    <div className={className}>{content}</div>
+    <div {...props}>{content}</div>
   );
 }

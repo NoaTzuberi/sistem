@@ -217,6 +217,11 @@ export const en: CopyShape<typeof he> = {
     strength: 'Free strength workout',
     timer: 'Interval timer',
     run: 'Free run',
+    subtitle: 'What do you feel like doing today?',
+    strengthHint: 'Build your own workout',
+    timerHint: 'Work and rest on a loop',
+    runHint: 'Head out for a run',
+    activityHint: 'Pilates, yoga, swimming…',
   },
   free: {
     intro: 'A workout you build yourself. It is saved to your history and your coach will see it.',

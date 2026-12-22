@@ -224,6 +224,12 @@ export const he = {
     strength: 'אימון כוח חופשי',
     timer: 'טיימר אינטרוולים',
     run: 'ריצה חופשית',
+    // docs/design/trainee-activities.html (screen 1).
+    subtitle: 'מה בא לך לעשות היום?',
+    strengthHint: 'בוני אימון משלך',
+    timerHint: 'עבודה ומנוחה בלופ',
+    runHint: 'יוצאות לרוץ',
+    activityHint: 'פילאטיס, יוגה, שחייה…',
   },
   free: {
     intro: 'אימון שאת בונה לבד. הוא יישמר בהיסטוריה והמאמנת שלך תראה אותו.',

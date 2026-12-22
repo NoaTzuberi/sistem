@@ -23,10 +23,13 @@
   min-height: var(--touch-target-min);
   padding: 0 var(--space-3);
   border-radius: var(--radius-round);
-  background-color: var(--activity-tile-surface);
+  border: 0;
+  background-color: var(--tint-pink);
+  font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: var(--font-weight-bold);
-  color: var(--activity-tile-ink);
+  color: var(--color-primary-deep);
+  cursor: pointer;
   transition: transform var(--transition-press) var(--ease-press);
 }
 

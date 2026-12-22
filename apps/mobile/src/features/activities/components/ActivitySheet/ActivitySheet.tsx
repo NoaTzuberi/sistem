@@ -1,15 +1,19 @@
 import type { ActivityTypeId } from '@sistem/types';
-import { useCopy } from '@sistem/shared';
-import { IconRepeat } from '@tabler/icons-react';
+import { activityTypeLabel, fill, useCopy, useLanguage } from '@sistem/shared';
 import { BottomSheet } from '../../../../components/common/BottomSheet/BottomSheet';
 import { ConfirmSheet } from '../../../../components/common/ConfirmSheet/ConfirmSheet';
-import { Input } from '../../../../components/common/Input/Input';
 import { SegmentedControl } from '../../../profile/components/SegmentedControl/SegmentedControl';
 import { activitiesCopy } from '../../copy';
-import { toggleWeekday } from '../../data/activityForm';
+import { toggleDuration, toggleWeekday } from '../../data/activityForm';
 import type { ActivityFrequency, ActivitySheetMode } from '../../data/activityForm';
+import { ACTIVITY_ICONS, LINE_ICONS } from '../../data/activityIcons';
+import { activityColor } from '../../data/activityTypes';
 import { useActivityEditor } from '../../hooks/useActivityEditor';
-import { ActivityTypeChips } from '../ActivityTypeChips/ActivityTypeChips';
+import { ActivityBadge } from '../ActivityBadge/ActivityBadge';
+import { ActivityField } from '../ActivityField/ActivityField';
+import { ActivityTypePicker } from '../ActivityTypePicker/ActivityTypePicker';
+import { DurationChips } from '../DurationChips/DurationChips';
+import { LineIcon } from '../ActivityIcon/ActivityIcon';
 import { WeekdayChips } from '../WeekdayChips/WeekdayChips';
 import './ActivitySheet.css';
 
@@ -23,132 +27,164 @@ interface ActivitySheetProps {
 }
 
 /**
- * Add / edit one of her activities (Dec 22): type chips (her questionnaire's first), optional name, place, time,
- * duration and note, and — when adding or editing a whole series — one-time (a date) or recurring (days + an optional
- * end). Editing a day of a series asks "only this time" / "from now on" on save.
+ * Add / edit one of her own workouts in two steps (docs/design/trainee-activities.html, screens 2–3): "איזה אימון?"
+ * (colored tiles) → the details (the chosen type on a tinted hero with "החלפה", name, place, time + duration chips,
+ * note, and — adding or editing a whole series — one-time / recurring with its days and an optional end). Editing a
+ * day of a series asks "only this time" / "from now on" on save.
  */
 export function ActivitySheet({ mode, today, fromQuestionnaire, onClose, onSaved }: ActivitySheetProps) {
   const copy = useCopy(activitiesCopy);
+  const language = useLanguage();
   const editor = useActivityEditor(mode, today, onSaved);
-  const { form, update, problem } = editor;
-  const showSchedule = mode?.kind === 'create' || mode?.kind === 'series';
-  const canChooseFrequency = mode?.kind === 'create';
+  const { form, update, problem, step } = editor;
+  const isCreate = mode?.kind === 'create';
+  const showSchedule = isCreate || mode?.kind === 'series';
+  const type = form.type ?? 'other';
 
-  const footer = (
-    <div className="activity-sheet-footer">
-      {editor.error && (
-        <p className="activity-sheet-error" role="alert">
-          {editor.error}
-        </p>
-      )}
-      <button type="button" className="activity-sheet-save" onClick={editor.submit} disabled={editor.isSaving} aria-busy={editor.isSaving || undefined}>
-        {copy.save}
-      </button>
-    </div>
-  );
+  const footer =
+    step === 'details' ? (
+      <div className="activity-sheet-footer">
+        {editor.error && (
+          <p className="activity-sheet-error" role="alert">
+            {editor.error}
+          </p>
+        )}
+        <button type="button" className="activity-sheet-save" onClick={editor.submit} disabled={editor.isSaving} aria-busy={editor.isSaving || undefined}>
+          {copy.save}
+        </button>
+      </div>
+    ) : undefined;
 
   return (
     <>
-      <BottomSheet isOpen={mode !== null && !editor.askScope} onClose={onClose} labelledBy="activity-sheet-title" footer={footer}>
-        <h2 className="activity-sheet-title display-title" id="activity-sheet-title">
-          {mode?.kind === 'create' ? copy.addTitle : copy.editTitle}
-        </h2>
-
-        <div className="activity-sheet-fields">
-          <div className="activity-sheet-field">
-            <span className="activity-sheet-label" id="activity-type-label">
-              {copy.typeLabel}
-            </span>
-            <ActivityTypeChips
-              value={form.type}
-              fromQuestionnaire={fromQuestionnaire}
-              onChange={(type) => update({ type })}
-              labelledBy="activity-type-label"
-              invalid={problem === 'type'}
-            />
-            {problem === 'type' && <p className="activity-sheet-problem">{copy.pickType}</p>}
-          </div>
-
-          {form.type === 'other' && (
-            <Input
-              label={copy.otherPlaceholder}
-              value={form.customType}
-              maxLength={40}
-              dir="auto"
-              onChange={(event) => update({ customType: event.target.value })}
-              error={problem === 'customType' ? copy.otherPlaceholder : undefined}
-            />
-          )}
-
-          <Input label={copy.nameLabel} value={form.title} maxLength={40} dir="auto" onChange={(event) => update({ title: event.target.value })} />
-          <Input label={copy.placeLabel} value={form.place} maxLength={60} dir="auto" onChange={(event) => update({ place: event.target.value })} />
-          <div className="activity-sheet-pair">
-            <Input label={copy.timeLabel} type="time" value={form.time} onChange={(event) => update({ time: event.target.value })} />
-            <Input
-              label={copy.durationLabel}
-              inputMode="numeric"
-              value={form.duration}
-              onChange={(event) => update({ duration: event.target.value.replace(/\D/g, '').slice(0, 3) })}
-            />
-          </div>
-          <Input label={copy.noteLabel} value={form.note} maxLength={300} dir="auto" onChange={(event) => update({ note: event.target.value })} />
-
-          {showSchedule && (
-            <div className="activity-sheet-field">
-              <span className="activity-sheet-label">{copy.frequencyLabel}</span>
-              {canChooseFrequency ? (
-                <SegmentedControl<ActivityFrequency>
-                  block
-                  label={copy.frequencyLabel}
-                  options={[
-                    { value: 'once', label: copy.once },
-                    { value: 'weekly', label: copy.recurring },
-                  ]}
-                  value={form.frequency}
-                  onChange={(frequency) => update({ frequency })}
-                />
-              ) : (
-                <p className="activity-sheet-fixed">
-                  {form.frequency === 'weekly' && <IconRepeat size={14} aria-hidden="true" />}
-                  {form.frequency === 'weekly' ? copy.recurring : copy.once}
-                </p>
-              )}
+      <BottomSheet
+        isOpen={mode !== null && !editor.askScope}
+        onClose={onClose}
+        labelledBy={step === 'type' ? 'activity-pick-title' : 'activity-hero-name'}
+        footer={footer}
+        className="activity-sheet"
+      >
+        <div className="activity-sheet-content" data-activity-color={activityColor(type)}>
+          {isCreate && (
+            <div className="activity-steps" role="img" aria-label={fill(copy.stepOf, { step: step === 'type' ? 1 : 2 })}>
+              <span className="activity-step" data-on />
+              <span className="activity-step" data-on={step === 'details' || undefined} />
             </div>
           )}
 
-          {showSchedule && form.frequency === 'once' && (
-            <Input label={copy.dateLabel} type="date" value={form.date} onChange={(event) => event.target.value && update({ date: event.target.value })} />
-          )}
-
-          {showSchedule && form.frequency === 'weekly' && (
-            <>
-              <div className="activity-sheet-field">
-                <span className="activity-sheet-label" id="activity-days-label">
-                  {copy.daysLabel}
-                </span>
-                <WeekdayChips
-                  value={form.weekdays}
-                  onToggle={(day) => update({ weekdays: toggleWeekday(form.weekdays, day) })}
-                  labelledBy="activity-days-label"
-                  invalid={problem === 'days'}
-                />
-                {problem === 'days' && <p className="activity-sheet-problem">{copy.pickDays}</p>}
+          {step === 'type' ? (
+            <div className="activity-sheet-step" key="type">
+              <h2 className="activity-sheet-title display-title" id="activity-pick-title">
+                {copy.pickTitle}
+              </h2>
+              {problem === 'type' && <p className="activity-sheet-problem">{copy.pickType}</p>}
+              <ActivityTypePicker value={form.type} fromQuestionnaire={fromQuestionnaire} onChoose={editor.chooseType} labelledBy="activity-pick-title" />
+            </div>
+          ) : (
+            <div className="activity-sheet-step" key="details">
+              <div className="activity-hero">
+                <ActivityBadge type={type} />
+                <div className="activity-hero-text">
+                  <span className="activity-hero-label">{isCreate ? copy.heroLabel : copy.editTitle}</span>
+                  <h2 className="activity-hero-name display-title" id="activity-hero-name">
+                    {activityTypeLabel(type, language)}
+                  </h2>
+                </div>
+                <button type="button" className="activity-hero-change" onClick={editor.backToTypes}>
+                  {copy.change}
+                </button>
               </div>
-              <Input
-                label={copy.endDateLabel}
-                type="date"
-                min={form.date}
-                value={form.endDate}
-                onChange={(event) => update({ endDate: event.target.value })}
-              />
-            </>
+
+              <div className="activity-sheet-fields">
+                {form.type === 'other' && (
+                  <ActivityField
+                    label={copy.otherLabel}
+                    icon={ACTIVITY_ICONS.other}
+                    value={form.customType}
+                    maxLength={40}
+                    dir="auto"
+                    invalid={problem === 'customType'}
+                    onChange={(event) => update({ customType: event.target.value })}
+                  />
+                )}
+                <ActivityField label={copy.nameLabel} icon={LINE_ICONS.pencil} value={form.title} maxLength={40} dir="auto" onChange={(event) => update({ title: event.target.value })} />
+                <ActivityField label={copy.placeLabel} icon={LINE_ICONS.pin} value={form.place} maxLength={60} dir="auto" onChange={(event) => update({ place: event.target.value })} />
+              </div>
+
+              <p className="activity-sheet-label" id="activity-time-label">
+                {copy.timeSection}
+              </p>
+              <div className="activity-sheet-fields">
+                <ActivityField label={copy.timeLabel} icon={LINE_ICONS.clock} type="time" numeric value={form.time} onChange={(event) => update({ time: event.target.value })} />
+                <DurationChips value={form.duration} labelledBy="activity-time-label" onToggle={(minutes) => update({ duration: toggleDuration(form.duration, minutes) })} />
+              </div>
+
+              {showSchedule && isCreate && (
+                <>
+                  <p className="activity-sheet-label">{copy.frequencyLabel}</p>
+                  <SegmentedControl<ActivityFrequency>
+                    block
+                    label={copy.frequencyLabel}
+                    options={[
+                      { value: 'once', label: copy.once },
+                      { value: 'weekly', label: copy.recurring },
+                    ]}
+                    value={form.frequency}
+                    onChange={(frequency) => update({ frequency })}
+                  />
+                </>
+              )}
+
+              {showSchedule && form.frequency === 'once' && (
+                <>
+                  <p className="activity-sheet-label">{copy.dateLabel}</p>
+                  <ActivityField label={copy.dateLabel} icon={LINE_ICONS.calendar} type="date" value={form.date} onChange={(event) => event.target.value && update({ date: event.target.value })} />
+                </>
+              )}
+
+              {showSchedule && form.frequency === 'weekly' && (
+                <>
+                  <p className="activity-sheet-label" id="activity-days-label">
+                    {copy.daysLabel}
+                  </p>
+                  <WeekdayChips
+                    value={form.weekdays}
+                    onToggle={(day) => update({ weekdays: toggleWeekday(form.weekdays, day) })}
+                    labelledBy="activity-days-label"
+                    invalid={problem === 'days'}
+                  />
+                  {problem === 'days' && <p className="activity-sheet-problem">{copy.pickDays}</p>}
+                  {editor.showEndDate ? (
+                    <div className="activity-sheet-end">
+                      <ActivityField
+                        label={copy.endDateLabel}
+                        icon={LINE_ICONS.calendar}
+                        type="date"
+                        min={form.date}
+                        value={form.endDate}
+                        onChange={(event) => update({ endDate: event.target.value })}
+                      />
+                    </div>
+                  ) : (
+                    <button type="button" className="activity-sheet-more" onClick={editor.openEndDate}>
+                      <LineIcon size={16}>{LINE_ICONS.plus}</LineIcon>
+                      {copy.endDateLabel}
+                    </button>
+                  )}
+                </>
+              )}
+
+              <div className="activity-sheet-fields activity-sheet-note">
+                <ActivityField label={copy.noteLabel} icon={LINE_ICONS.note} value={form.note} maxLength={300} dir="auto" onChange={(event) => update({ note: event.target.value })} />
+              </div>
+            </div>
           )}
         </div>
       </BottomSheet>
 
       <ConfirmSheet
         isOpen={editor.askScope}
-        icon={<IconRepeat size={22} />}
+        icon={<LineIcon size={22}>{LINE_ICONS.repeat}</LineIcon>}
         title={copy.editScopeTitle}
         confirmLabel={copy.editOnlyThis}
         onConfirm={() => editor.saveWithScope('once')}

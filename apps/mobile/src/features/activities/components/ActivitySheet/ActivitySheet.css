@@ -1,44 +1,138 @@
+/* The add / edit sheet (docs/design/trainee-activities.html, screens 2–3). */
+.bottom-sheet.activity-sheet {
+  max-height: var(--activity-sheet-max-height);
+}
+
+/* Two thin steps; the second fills on the details. */
+.activity-steps {
+  display: flex;
+  gap: 6px;
+  margin-block-end: var(--space-1);
+}
+
+.activity-step {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background-color: var(--activity-track);
+  transition: background-color var(--transition-base) var(--ease-press);
+}
+
+.activity-step[data-on] {
+  background-color: var(--color-primary);
+}
+
+/* Each step rises in as it replaces the other. */
+.activity-sheet-step {
+  animation: activity-step-in var(--transition-new-plan-step) var(--ease-out) both;
+}
+
+@keyframes activity-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
 .activity-sheet-title {
-  margin: 0 0 var(--space-3);
+  margin: 2px 0 var(--space-1);
+  font-size: var(--text-display-lg);
+  color: var(--color-ink);
+}
+
+/* The chosen type: its tint fading to white, the badge, the name, "החלפה". */
+.activity-hero {
+  --activity-badge-size: 56px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-2) var(--space-3);
+  padding: 14px;
+  border-radius: var(--radius-activity-card);
+  background: linear-gradient(150deg, var(--act-tint), var(--color-card) 140%);
+  transition: background var(--transition-base) var(--ease-press);
+}
+
+.activity-hero-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.activity-hero-label {
+  font-size: var(--text-xs);
+  color: var(--act-ink);
+}
+
+.activity-hero-name {
+  margin: 0;
+  font-size: var(--text-display-lg);
+  color: var(--act-ink);
+  overflow-wrap: anywhere;
+}
+
+.activity-hero-change {
+  flex: none;
+  min-height: var(--touch-target-min);
+  margin-inline-start: auto;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-activity-field);
+  background-color: var(--color-card);
+  color: var(--act-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: transform var(--transition-press) var(--ease-press);
+}
+
+.activity-hero-change:active {
+  transform: scale(var(--press-scale));
 }
 
 .activity-sheet-fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding-block-end: var(--space-2);
-}
-
-.activity-sheet-field {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
 .activity-sheet-label {
+  margin: var(--space-4) 0 var(--space-2);
   font-size: var(--text-sm);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-ink);
+  color: var(--color-text);
 }
 
-.activity-sheet-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-}
-
-.activity-sheet-fixed {
+.activity-sheet-more {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  margin: 0;
+  gap: 6px;
+  min-height: var(--touch-target-min);
+  margin-block-start: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font-family: var(--font-body);
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: transform var(--transition-press) var(--ease-press);
+}
+
+.activity-sheet-more:active {
+  transform: scale(var(--press-scale));
+}
+
+.activity-sheet-end,
+.activity-sheet-note {
+  margin-block-start: var(--space-3);
 }
 
 .activity-sheet-problem,
 .activity-sheet-error {
-  margin: 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-sm);
   color: var(--color-error);
 }
@@ -51,10 +145,15 @@
 
 .activity-sheet-save {
   min-height: var(--cta-height);
+  border: 0;
   border-radius: var(--radius-round);
   background-color: var(--color-primary);
-  font-weight: var(--font-weight-bold);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-primary) 28%, transparent);
   color: var(--color-on-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
   transition: transform var(--transition-press) var(--ease-press);
 }
 
@@ -63,10 +162,24 @@
 }
 
 .activity-sheet-save:disabled {
-  opacity: var(--opacity-disabled);
+  background-color: var(--disabled-bg);
+  box-shadow: none;
+  color: var(--disabled-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .activity-hero-change:hover {
+    background-color: var(--act-tint);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .activity-sheet-step {
+    animation: none;
+  }
+
+  .activity-hero-change:active,
+  .activity-sheet-more:active,
   .activity-sheet-save:active:not(:disabled) {
     transform: none;
   }

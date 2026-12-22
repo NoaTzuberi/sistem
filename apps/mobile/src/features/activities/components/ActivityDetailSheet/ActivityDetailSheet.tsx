@@ -1,12 +1,14 @@
 import type { ActivityOccurrence } from '@sistem/types';
 import { activityName, activityTimeLine, dateFormat, useCopy, useLanguage } from '@sistem/shared';
-import { IconCheck, IconPencil, IconPlayerStop, IconRepeat, IconTrash } from '@tabler/icons-react';
 import { BottomSheet } from '../../../../components/common/BottomSheet/BottomSheet';
 import { ConfirmSheet } from '../../../../components/common/ConfirmSheet/ConfirmSheet';
 import { nameScript } from '../../../workouts/data/weekPlanDisplay';
 import { activitiesCopy } from '../../copy';
+import { LINE_ICONS } from '../../data/activityIcons';
+import { activityColor } from '../../data/activityTypes';
 import { useActivityActions } from '../../hooks/useActivityActions';
-import { ActivityIcon } from '../ActivityIcon/ActivityIcon';
+import { ActivityBadge } from '../ActivityBadge/ActivityBadge';
+import { LineIcon } from '../ActivityIcon/ActivityIcon';
 import './ActivityDetailSheet.css';
 
 interface ActivityDetailSheetProps {
@@ -20,7 +22,10 @@ interface ActivityDetailSheetProps {
   onChanged: () => void;
 }
 
-/** One day of her activity: its details, "mark as done", edit, delete and (a series) stop — deletes / stop confirm first. */
+/**
+ * One day of her own workout (docs/design/trainee-activities.html, screen 4): a band in its color, the day / time /
+ * place rows, "סימון כבוצע", then edit, delete and (a series) stop — deletes / stop confirm first.
+ */
 export function ActivityDetailSheet({ occurrence, today, onClose, onToggleDone, onEdit, onChanged }: ActivityDetailSheetProps) {
   const copy = useCopy(activitiesCopy);
   const language = useLanguage();
@@ -30,50 +35,73 @@ export function ActivityDetailSheet({ occurrence, today, onClose, onToggleDone, 
   });
 
   const name = occurrence ? activityName(occurrence, language) : '';
-  const when = occurrence
-    ? dateFormat(language, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${occurrence.date}T00:00:00Z`))
+  const day = occurrence
+    ? dateFormat(language, { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${occurrence.date}T00:00:00Z`))
     : '';
   const timeLine = occurrence ? activityTimeLine(occurrence, language) : '';
   const isFuture = occurrence ? occurrence.date > today : false;
 
   return (
     <>
-      <BottomSheet isOpen={occurrence !== null && actions.confirm === null} onClose={onClose} labelledBy="activity-detail-title">
+      <BottomSheet
+        isOpen={occurrence !== null && actions.confirm === null}
+        onClose={onClose}
+        labelledBy="activity-detail-title"
+        className={`activity-detail-sheet activity-color-${occurrence ? activityColor(occurrence.type) : 'ink'}`}
+      >
         {occurrence && (
           <div className="activity-detail">
-            <div className="activity-detail-head">
-              <span className="activity-detail-icon">
-                <ActivityIcon type={occurrence.type} size={22} />
-              </span>
-              <span className="activity-detail-chip">
-                {copy.externalChip}
-                {occurrence.recurring && <IconRepeat size={12} stroke={2.4} aria-label={copy.recurringAria} />}
-              </span>
+            <div className="activity-detail-band">
+              <ActivityBadge type={occurrence.type} />
+              <div className="activity-detail-heading">
+                <span className="activity-detail-chip">
+                  {occurrence.recurring && <LineIcon size={12}>{LINE_ICONS.repeat}</LineIcon>}
+                  {copy.externalChip}
+                  {occurrence.recurring && ` · ${copy.everyWeek}`}
+                </span>
+                <h2 className="activity-detail-title" id="activity-detail-title">
+                  <bdi className="display-name" {...nameScript(name)}>
+                    {name}
+                  </bdi>
+                </h2>
+              </div>
             </div>
-            <h2 className="activity-detail-title" id="activity-detail-title">
-              <bdi className="display-name" {...nameScript(name)}>
-                {name}
-              </bdi>
-            </h2>
-            <p className="activity-detail-when">
-              {when}
+
+            <ul className="activity-detail-rows">
+              <li className="activity-detail-row">
+                <span className="activity-detail-row-icon">
+                  <LineIcon size={16}>{LINE_ICONS.calendar}</LineIcon>
+                </span>
+                {day}
+                {occurrence.recurring && ` · ${copy.everyWeek}`}
+              </li>
               {timeLine && (
-                <>
-                  {' · '}
-                  <bdi dir="ltr">{timeLine}</bdi>
-                </>
+                <li className="activity-detail-row">
+                  <span className="activity-detail-row-icon">
+                    <LineIcon size={16}>{LINE_ICONS.clock}</LineIcon>
+                  </span>
+                  <bdi dir="ltr" className="activity-detail-num">
+                    {timeLine}
+                  </bdi>
+                </li>
               )}
-            </p>
-            {occurrence.place && (
-              <p className="activity-detail-line" dir="auto">
-                {occurrence.place}
-              </p>
-            )}
-            {occurrence.note && (
-              <p className="activity-detail-note" dir="auto">
-                {occurrence.note}
-              </p>
-            )}
+              {occurrence.place && (
+                <li className="activity-detail-row">
+                  <span className="activity-detail-row-icon">
+                    <LineIcon size={16}>{LINE_ICONS.pin}</LineIcon>
+                  </span>
+                  <bdi dir="auto">{occurrence.place}</bdi>
+                </li>
+              )}
+              {occurrence.note && (
+                <li className="activity-detail-row activity-detail-note">
+                  <span className="activity-detail-row-icon">
+                    <LineIcon size={16}>{LINE_ICONS.note}</LineIcon>
+                  </span>
+                  <span dir="auto">{occurrence.note}</span>
+                </li>
+              )}
+            </ul>
 
             <button
               type="button"
@@ -82,23 +110,29 @@ export function ActivityDetailSheet({ occurrence, today, onClose, onToggleDone, 
               disabled={isFuture}
               onClick={() => onToggleDone(occurrence)}
             >
-              <IconCheck size={18} stroke={2.6} aria-hidden="true" />
+              <LineIcon size={18}>{LINE_ICONS.check}</LineIcon>
               {occurrence.done ? copy.markNotDone : copy.markDone}
             </button>
             {isFuture && <p className="activity-detail-hint">{copy.doneFutureHint}</p>}
 
             <div className="activity-detail-actions">
               <button type="button" className="activity-detail-action" onClick={() => onEdit(occurrence)}>
-                <IconPencil size={18} aria-hidden="true" />
+                <span className="activity-detail-action-icon">
+                  <LineIcon size={20}>{LINE_ICONS.pencil}</LineIcon>
+                </span>
                 {copy.edit}
               </button>
               <button type="button" className="activity-detail-action activity-detail-danger" onClick={actions.askDelete}>
-                <IconTrash size={18} aria-hidden="true" />
+                <span className="activity-detail-action-icon">
+                  <LineIcon size={20}>{LINE_ICONS.trash}</LineIcon>
+                </span>
                 {copy.delete}
               </button>
               {occurrence.recurring && (
-                <button type="button" className="activity-detail-action" onClick={actions.askStop}>
-                  <IconPlayerStop size={18} aria-hidden="true" />
+                <button type="button" className="activity-detail-action activity-detail-danger" onClick={actions.askStop}>
+                  <span className="activity-detail-action-icon">
+                    <LineIcon size={20}>{LINE_ICONS.stop}</LineIcon>
+                  </span>
                   {copy.stopSeries}
                 </button>
               )}
@@ -110,7 +144,7 @@ export function ActivityDetailSheet({ occurrence, today, onClose, onToggleDone, 
       <ConfirmSheet
         isOpen={actions.confirm === 'deleteScope'}
         tone="destructive"
-        icon={<IconTrash size={22} />}
+        icon={<LineIcon size={22}>{LINE_ICONS.trash}</LineIcon>}
         title={copy.deleteScopeTitle}
         message={actions.error ?? undefined}
         confirmLabel={copy.deleteOnlyThis}
@@ -123,7 +157,7 @@ export function ActivityDetailSheet({ occurrence, today, onClose, onToggleDone, 
       <ConfirmSheet
         isOpen={actions.confirm === 'deleteOnce'}
         tone="destructive"
-        icon={<IconTrash size={22} />}
+        icon={<LineIcon size={22}>{LINE_ICONS.trash}</LineIcon>}
         title={copy.deleteOnceTitle}
         message={actions.error ?? copy.deleteOnceText}
         confirmLabel={copy.deleteConfirm}
@@ -135,7 +169,7 @@ export function ActivityDetailSheet({ occurrence, today, onClose, onToggleDone, 
       <ConfirmSheet
         isOpen={actions.confirm === 'deleteSeries'}
         tone="destructive"
-        icon={<IconTrash size={22} />}
+        icon={<LineIcon size={22}>{LINE_ICONS.trash}</LineIcon>}
         title={copy.deleteSeriesConfirmTitle}
         message={actions.error ?? copy.deleteSeriesConfirmText}
         confirmLabel={copy.deleteConfirm}
@@ -146,7 +180,7 @@ export function ActivityDetailSheet({ occurrence, today, onClose, onToggleDone, 
       />
       <ConfirmSheet
         isOpen={actions.confirm === 'stop'}
-        icon={<IconPlayerStop size={22} />}
+        icon={<LineIcon size={22}>{LINE_ICONS.stop}</LineIcon>}
         title={copy.stopTitle}
         message={actions.error ?? copy.stopText}
         confirmLabel={copy.stopConfirm}

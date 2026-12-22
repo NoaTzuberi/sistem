@@ -1,7 +1,8 @@
 import type { ActivityOccurrence } from '@sistem/types';
-import { IconPlus } from '@tabler/icons-react';
 import { useCopy } from '@sistem/shared';
 import { activitiesCopy } from '../../copy';
+import { LINE_ICONS } from '../../data/activityIcons';
+import { LineIcon } from '../ActivityIcon/ActivityIcon';
 import { ActivityTile } from '../ActivityTile/ActivityTile';
 import './ActivityStrip.css';
 
@@ -14,7 +15,7 @@ interface ActivityStripProps {
   onAdd?: () => void;
 }
 
-/** Her activities of the week as a snapping row of tiles (like the workout tickets), "+ activity" last. */
+/** Her own workouts of the week as a snapping row of tiles (like the workout tickets), "+ workout" last. */
 export function ActivityStrip({ occurrences, label, onOpen, onAdd }: ActivityStripProps) {
   const copy = useCopy(activitiesCopy);
   return (
@@ -26,9 +27,11 @@ export function ActivityStrip({ occurrences, label, onOpen, onAdd }: ActivityStr
       ))}
       {onAdd && (
         <li className="activity-strip-item">
-          <button type="button" className="activity-strip-add" onClick={onAdd} aria-label={copy.addAria}>
-            <IconPlus size={22} stroke={2.2} aria-hidden="true" />
-            {copy.addButton}
+          <button type="button" className="activity-strip-add" onClick={onAdd}>
+            <span className="activity-strip-plus">
+              <LineIcon size={20}>{LINE_ICONS.plus}</LineIcon>
+            </span>
+            {copy.addAria}
           </button>
         </li>
       )}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { ActivityTypeId } from '@sistem/types';
 import { extractErrorMessage } from '@sistem/api-client';
 import { getActiveLanguage } from '@sistem/shared';
 import { createActivity, updateActivity, updateActivityOccurrence } from '../../../services/activities/activitiesService';
@@ -6,12 +7,17 @@ import { activitiesCopy } from '../copy';
 import { formFor, formProblem, toCreatePayload, toDetails, toSchedule } from '../data/activityForm';
 import type { ActivityForm, ActivitySheetMode } from '../data/activityForm';
 
+/** The add sheet's two steps (docs/design/trainee-activities.html): which workout → its details. */
+export type ActivitySheetStep = 'type' | 'details';
+
 /**
- * The add / edit sheet's state and its save. A day of a weekly series asks "only this time" / "from now on" first
- * (`needsScope`), then saves with the answer.
+ * The add / edit sheet's state and its save. Adding starts on the picker; editing opens on the details ("החלפה" goes
+ * back to the picker). A day of a weekly series asks "only this time" / "from now on" first, then saves.
  */
 export function useActivityEditor(mode: ActivitySheetMode | null, today: string, onSaved: () => void) {
   const [form, setForm] = useState<ActivityForm>(() => formFor(mode ?? { kind: 'create' }, today));
+  const [step, setStep] = useState<ActivitySheetStep>(mode?.kind === 'create' ? 'type' : 'details');
+  const [showEndDate, setShowEndDate] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showProblems, setShowProblems] = useState(false);
@@ -20,7 +26,10 @@ export function useActivityEditor(mode: ActivitySheetMode | null, today: string,
   // A new sheet (or a different activity) starts from its own values.
   useEffect(() => {
     if (!mode) return;
-    setForm(formFor(mode, today));
+    const next = formFor(mode, today);
+    setForm(next);
+    setStep(mode.kind === 'create' ? 'type' : 'details');
+    setShowEndDate(Boolean(next.endDate));
     setError(null);
     setShowProblems(false);
     setAskScope(false);
@@ -30,6 +39,12 @@ export function useActivityEditor(mode: ActivitySheetMode | null, today: string,
 
   function update(patch: Partial<ActivityForm>) {
     setForm((current) => ({ ...current, ...patch }));
+  }
+
+  /** A tile tapped on the picker: that type, then the details. */
+  function chooseType(type: ActivityTypeId) {
+    update({ type });
+    setStep('details');
   }
 
   async function run(save: () => Promise<unknown>) {
@@ -51,6 +66,7 @@ export function useActivityEditor(mode: ActivitySheetMode | null, today: string,
     if (!mode) return;
     if (problem) {
       setShowProblems(true);
+      if (problem === 'type') setStep('type');
       return;
     }
     if (mode.kind === 'create') void run(() => createActivity(toCreatePayload(form)));
@@ -67,6 +83,11 @@ export function useActivityEditor(mode: ActivitySheetMode | null, today: string,
   return {
     form,
     update,
+    step,
+    chooseType,
+    backToTypes: () => setStep('type'),
+    showEndDate: showEndDate || Boolean(form.endDate),
+    openEndDate: () => setShowEndDate(true),
     submit,
     isSaving,
     error,

@@ -1,79 +1,115 @@
+/* One day of her own workout (docs/design/trainee-activities.html, screen 4). */
 .activity-detail {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
 }
 
-.activity-detail-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+/* The band: the type's tint fading to white from the sheet's top (the handle sits on it). */
+.bottom-sheet.activity-detail-sheet {
+  background: linear-gradient(180deg, var(--act-tint) 0, var(--act-tint) 40px, var(--color-card) 170px);
 }
 
-.activity-detail-icon {
+.activity-detail-band {
+  --activity-badge-size: 58px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-round);
-  background-color: var(--activity-tile-surface);
-  color: var(--activity-tile-ink);
+  gap: var(--space-3);
+  padding-block: var(--space-1) var(--space-4);
+}
+
+.activity-detail-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
 }
 
 .activity-detail-chip {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  height: 24px;
-  padding: 0 10px;
-  border: var(--activity-tile-border-width) dashed var(--activity-tile-border);
-  border-radius: var(--radius-round);
+  gap: 4px;
+  margin-block-end: var(--space-1);
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-field);
+  background-color: var(--color-card);
   font-size: var(--text-2xs);
-  font-weight: var(--font-weight-bold);
-  color: var(--activity-tile-ink);
+  font-weight: var(--font-weight-semibold);
+  color: var(--act-ink);
 }
 
 .activity-detail-title {
   margin: 0;
-  font-size: var(--text-preview-title);
+  font-size: var(--text-display-lg);
   line-height: 0.95;
-  color: var(--activity-tile-ink);
+  color: var(--act-ink);
+  overflow-wrap: anywhere;
 }
 
-.activity-detail-when,
-.activity-detail-line {
-  margin: 0;
+.activity-detail-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.activity-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 6px;
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  color: var(--color-text);
 }
 
 .activity-detail-note {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-field);
-  background-color: var(--color-fill-soft);
-  font-size: var(--text-sm);
+  align-items: flex-start;
   white-space: pre-line;
 }
 
-/* Done = Cherry Rose (no green). */
+.activity-detail-row-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-field);
+  background-color: var(--activity-soft);
+}
+
+.activity-detail-num {
+  font-family: var(--font-num);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* "סימון כבוצע" pink; done = soft pink with Cherry Rose (no green). */
 .activity-detail-done {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--cta-height);
-  margin-block-start: var(--space-2);
+  border: 0;
   border-radius: var(--radius-round);
   background-color: var(--color-primary);
-  font-weight: var(--font-weight-bold);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-primary) 28%, transparent);
   color: var(--color-on-primary);
-  transition: transform var(--transition-press) var(--ease-press);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition:
+    transform var(--transition-press) var(--ease-press),
+    background-color var(--transition-fast) var(--ease-press),
+    color var(--transition-fast) var(--ease-press),
+    box-shadow var(--transition-fast) var(--ease-press);
 }
 
 .activity-detail-done[aria-pressed='true'] {
-  background-color: var(--color-primary-soft);
+  background-color: var(--tint-pink);
+  box-shadow: none;
   color: var(--color-primary-deep);
 }
 
@@ -82,11 +118,13 @@
 }
 
 .activity-detail-done:disabled {
-  opacity: var(--opacity-disabled);
+  background-color: var(--disabled-bg);
+  box-shadow: none;
+  color: var(--disabled-ink);
 }
 
 .activity-detail-hint {
-  margin: 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-xs);
   text-align: center;
   color: var(--color-text-muted);
@@ -97,26 +135,43 @@
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
   gap: var(--space-2);
-  margin-block-start: var(--space-2);
+  margin-block-start: var(--space-4);
 }
 
 .activity-detail-action {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 64px;
-  border-radius: var(--radius-field);
-  background-color: var(--color-fill-soft);
+  gap: 6px;
+  min-height: var(--touch-target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font-family: var(--font-body);
   font-size: var(--text-xs);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-ink);
+  white-space: nowrap;
+  cursor: pointer;
   transition: transform var(--transition-press) var(--ease-press);
+}
+
+.activity-detail-action-icon {
+  display: grid;
+  place-items: center;
+  width: var(--size-activity-action);
+  height: var(--size-activity-action);
+  border-radius: var(--radius-round);
+  background-color: var(--activity-soft);
+  transition: background-color var(--transition-fast) var(--ease-press);
 }
 
 .activity-detail-danger {
   color: var(--color-primary-deep);
+}
+
+.activity-detail-danger .activity-detail-action-icon {
+  background-color: var(--tint-pink);
 }
 
 .activity-detail-action:active {
@@ -124,7 +179,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .activity-detail-action:hover {
+  .activity-detail-action:hover .activity-detail-action-icon {
     background-color: var(--color-fill-soft-hover);
   }
 }

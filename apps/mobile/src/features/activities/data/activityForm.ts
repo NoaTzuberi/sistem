@@ -4,6 +4,9 @@ import type { ActivityDetails, ActivityOccurrence, ActivitySchedule, ActivityTyp
 
 export type ActivityFrequency = 'once' | 'weekly';
 
+/** The details step's duration chips (minutes, the prototype's). */
+export const DURATION_CHOICES = [30, 45, 60, 90] as const;
+
 export interface ActivityForm {
   type: ActivityTypeId | null;
   customType: string;
@@ -42,7 +45,8 @@ export function emptyForm(today: string, date: string = today): ActivityForm {
     time: '',
     duration: '',
     note: '',
-    frequency: 'once',
+    // The prototype opens on "recurring" with today's weekday on.
+    frequency: 'weekly',
     date,
     weekdays: [weekdayOf(date)],
     endDate: '',
@@ -110,6 +114,19 @@ export function formProblem(form: ActivityForm, mode: ActivitySheetMode): Activi
   const editsSchedule = mode.kind === 'create' || mode.kind === 'series';
   if (editsSchedule && form.frequency === 'weekly' && form.weekdays.length === 0) return 'days';
   return null;
+}
+
+/** Tapping the chosen duration again clears it. */
+export function toggleDuration(current: string, minutes: number): string {
+  return current === String(minutes) ? '' : String(minutes);
+}
+
+/** The chips to show: the four choices, plus a saved duration that is none of them (so editing keeps it visible). */
+export function durationChips(current: string): number[] {
+  const minutes = Number(current);
+  const chips: number[] = [...DURATION_CHOICES];
+  if (current && Number.isFinite(minutes) && !chips.includes(minutes)) chips.push(minutes);
+  return chips.sort((a, b) => a - b);
 }
 
 export function toggleWeekday(weekdays: readonly Weekday[], day: Weekday): Weekday[] {

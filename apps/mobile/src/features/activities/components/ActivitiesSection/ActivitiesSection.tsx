@@ -13,12 +13,12 @@ import './ActivitiesSection.css';
 
 interface ActivitiesSectionProps {
   activities: ReturnType<typeof useActivityWeek>;
-  /** Bumped by the screen ("פעילות קבועה / חיצונית" in the free-workout menu): opens the add sheet. */
+  /** Bumped by the screen ("אימון קבוע / חד-פעמי" in the free-workout sheet): opens the add sheet. */
   addRequest: number;
 }
 
 /**
- * "My activities" on her week (Dec 22): her own activities of this week as tiles, "+ activity", the add / edit sheet
+ * Her own workouts on her week (Dec 22): this week's as tiles in their colors, "+ workout", the two-step add / edit sheet
  * and the details sheet. Shown with or without a coach plan.
  */
 export function ActivitiesSection({ activities, addRequest }: ActivitiesSectionProps) {

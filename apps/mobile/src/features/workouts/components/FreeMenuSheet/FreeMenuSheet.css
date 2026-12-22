@@ -1,71 +1,117 @@
-/* The "+ free workout" menu: the photo source sheet's soft grouped list. */
+/* "אימון חופשי" (docs/design/trainee-activities.html, screen 1): four colored cards, 2×2. */
 .free-menu-title {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-display-xl);
+  margin: var(--space-1) 0 var(--space-1);
+  font-size: var(--text-display-lg);
   color: var(--color-ink);
 }
 
-.free-menu-options {
-  margin: var(--space-3) 0 var(--space-2);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-profile-group);
-  background-color: var(--color-fill-soft);
+.free-menu-subtitle {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.free-menu-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 var(--space-2);
+  padding: 0;
   list-style: none;
 }
 
-.free-menu-options li + li {
-  border-block-start: var(--border-width-thin) solid var(--color-hairline);
+/* The cards pop in one after another as the sheet opens. */
+.free-menu-item {
+  display: flex;
+  animation: free-menu-pop var(--transition-slow) var(--ease-press) both;
 }
 
-.free-menu-option {
+.free-menu-item:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.free-menu-item:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.free-menu-item:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+@keyframes free-menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+.free-menu-card {
+  --activity-badge-size: 44px;
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: var(--touch-target-min);
-  padding-block: var(--space-3);
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: var(--size-free-menu-card);
+  padding: 14px 14px var(--space-3);
+  overflow: hidden;
   border: 0;
-  background: none;
-  color: var(--color-ink);
+  border-radius: var(--radius-activity-tile);
+  background: linear-gradient(150deg, var(--act-tint) 0%, var(--act-tint) 45%, var(--color-card) 130%);
+  color: var(--act-ink);
   font-family: var(--font-body);
-  font-size: var(--text-base);
-  font-weight: var(--font-weight-medium);
   text-align: start;
   cursor: pointer;
-  transition: transform var(--transition-press) var(--ease-press);
   -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--transition-press) var(--ease-press),
+    box-shadow var(--transition-lift) var(--ease-press);
 }
 
-.free-menu-option:active {
+/* The forward arrow in the far top corner. */
+.free-menu-arrow {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-round);
+  background-color: var(--color-card);
+}
+
+.free-menu-card-name {
+  margin-block-start: auto;
+  font-size: var(--text-display-sm);
+  line-height: 0.95;
+}
+
+.free-menu-card-hint {
+  font-size: var(--text-xs);
+  line-height: 1.3;
+}
+
+.free-menu-card:active {
   transform: scale(var(--press-scale));
 }
 
-.free-menu-option:focus-visible {
-  outline: var(--border-width-medium) solid var(--color-primary);
-  outline-offset: var(--space-1);
-  border-radius: var(--radius-profile-icon-tile);
-}
-
-.free-menu-option-icon {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-profile-icon-tile);
-  height: var(--size-profile-icon-tile);
-  border-radius: var(--radius-profile-icon-tile);
-  background-color: var(--color-card);
-  transition: background-color var(--transition-fast) ease;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .free-menu-option:hover .free-menu-option-icon {
-    background-color: var(--color-fill-soft-hover);
+  .free-menu-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-activity-card);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .free-menu-option {
-    transition: none;
+  .free-menu-item {
+    animation: none;
+  }
+
+  .free-menu-card,
+  .free-menu-card:hover,
+  .free-menu-card:active {
+    transform: none;
   }
 }

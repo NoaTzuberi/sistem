@@ -1,76 +1,40 @@
-import type { ComponentType } from 'react';
+import type { ReactNode } from 'react';
 import type { ActivityTypeId } from '@sistem/types';
-import {
-  IconBallBasketball,
-  IconBallFootball,
-  IconBallTennis,
-  IconBallVolleyball,
-  IconBarbell,
-  IconBike,
-  IconBuildingCommunity,
-  IconHeartbeat,
-  IconKarate,
-  IconMountain,
-  IconMusic,
-  IconPingPong,
-  IconRipple,
-  IconRun,
-  IconSkateboard,
-  IconSkiJumping,
-  IconSnowflake,
-  IconSparkles,
-  IconStretching,
-  IconSwimming,
-  IconTrekking,
-  IconWalk,
-  IconYoga,
-} from '@tabler/icons-react';
+import { ACTIVITY_ICONS } from '../../data/activityIcons';
 import './ActivityIcon.css';
 
-// One icon per activity type (Dec 22); unknown → sparkles.
+interface LineIconProps {
+  children: ReactNode;
+  size?: number;
+  className?: string;
+}
 
-type TablerIcon = ComponentType<{ size?: number; stroke?: number; className?: string; 'aria-hidden'?: boolean | 'true' }>;
+/** A line icon in the prototype's style (24px grid, 2px stroke, round caps). Decorative. */
+export function LineIcon({ children, size = 20, className }: LineIconProps) {
+  return (
+    <svg
+      className={['line-icon', className].filter(Boolean).join(' ')}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  );
+}
 
-const ICONS: Partial<Record<ActivityTypeId, TablerIcon>> = {
-  gym_strength_training: IconBarbell,
-  calisthenics: IconStretching,
-  functional_training: IconBarbell,
-  crossfit: IconBarbell,
-  running: IconRun,
-  cycling: IconBike,
-  spinning: IconBike,
-  swimming: IconSwimming,
-  rowing: IconRipple,
-  hiking: IconTrekking,
-  walking: IconWalk,
-  jump_rope: IconHeartbeat,
-  yoga: IconYoga,
-  pilates: IconStretching,
-  mobility: IconStretching,
-  dance: IconMusic,
-  boxing: IconKarate,
-  martial_arts: IconKarate,
-  brazilian_jiu_jitsu: IconKarate,
-  muay_thai: IconKarate,
-  surfing: IconRipple,
-  skateboarding: IconSkateboard,
-  climbing: IconMountain,
-  skiing: IconSkiJumping,
-  snowboarding: IconSnowflake,
-  football_soccer: IconBallFootball,
-  basketball: IconBallBasketball,
-  tennis: IconBallTennis,
-  tennis_padel: IconBallTennis,
-  volleyball: IconBallVolleyball,
-  table_tennis: IconPingPong,
-  badminton: IconBallTennis,
-  rugby: IconBallFootball,
-  studio: IconBuildingCommunity,
-  other: IconSparkles,
-};
-
-/** The activity's icon (decorative). */
+/** The workout type's icon (data/activityIcons.tsx); unknown → "other". */
 export function ActivityIcon({ type, size = 20, className }: { type: ActivityTypeId; size?: number; className?: string }) {
-  const Icon = ICONS[type] ?? IconSparkles;
-  return <Icon size={size} stroke={2} className={['activity-icon', className].filter(Boolean).join(' ')} aria-hidden="true" />;
+  return (
+    <LineIcon size={size} className={className}>
+      {ACTIVITY_ICONS[type] ?? ACTIVITY_ICONS.other}
+    </LineIcon>
+  );
 }

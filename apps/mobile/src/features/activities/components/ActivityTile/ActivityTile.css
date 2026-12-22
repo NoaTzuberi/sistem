@@ -1,66 +1,72 @@
-/* The size of a workout ticket (WorkoutTicket.css): soft purple, a dashed border, no letter. */
+/* A workout ticket's size (WorkoutTicket.css) in the type's color (docs/design/trainee-activities.html, screen 4):
+   its tint, a dashed border in its ink, the badge. Done fades it and adds a Cherry Rose check (no green). */
 .activity-tile {
+  --activity-badge-size: 44px;
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
   height: var(--ticket-height);
-  padding: 14px;
-  border: var(--activity-tile-border-width) dashed var(--activity-tile-border);
-  border-radius: var(--radius-ticket);
-  background-color: var(--activity-tile-surface);
-  color: var(--color-ink);
+  padding: var(--space-3);
+  border: var(--activity-tile-border-width) dashed color-mix(in srgb, var(--act-ink) 55%, transparent);
+  border-radius: var(--radius-activity-tile);
+  background-color: var(--act-tint);
+  color: var(--act-ink);
   font: inherit;
   text-align: start;
   -webkit-tap-highlight-color: transparent;
+  transition: opacity var(--transition-notice) var(--ease-press);
 }
 
 button.activity-tile {
   cursor: pointer;
-  transition: transform var(--transition-lane) var(--ease-press);
+  transition:
+    transform var(--transition-press) var(--ease-press),
+    opacity var(--transition-notice) var(--ease-press);
 }
 
 button.activity-tile:active {
   transform: scale(var(--press-scale));
 }
 
-.activity-tile-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1);
+.activity-tile[data-done] {
+  opacity: var(--activity-done-opacity);
 }
 
-.activity-tile-icon {
+.activity-tile-top {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-round);
-  background-color: var(--color-card);
-  color: var(--activity-tile-ink);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-1);
 }
 
 .activity-tile-chip {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: var(--radius-round);
+  gap: 4px;
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-field);
   background-color: var(--color-card);
   font-size: var(--text-2xs);
-  font-weight: var(--font-weight-bold);
-  color: var(--activity-tile-ink);
+  font-weight: var(--font-weight-semibold);
+  color: var(--act-ink);
+}
+
+.activity-tile-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .activity-tile-name {
   display: -webkit-box;
   overflow: hidden;
-  margin-block-start: var(--space-2);
-  font-size: var(--text-ticket);
+  margin-block-start: auto;
+  font-size: var(--text-display-md);
   line-height: 0.95;
-  color: var(--activity-tile-ink);
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -69,27 +75,40 @@ button.activity-tile:active {
 .activity-tile-meta {
   margin-block-start: var(--space-1);
   font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.activity-tile-place {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .activity-tile-num {
+  font-family: var(--font-num);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
 }
 
-/* Done: a Cherry Rose check chip (no green). */
-.activity-tile-done {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  align-self: flex-start;
-  height: 26px;
-  margin-block-start: auto;
-  padding: 0 10px;
+.activity-tile-check {
+  position: absolute;
+  inset-block-end: var(--space-3);
+  inset-inline-end: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   border-radius: var(--radius-round);
-  background-color: var(--color-primary-soft);
-  font-size: var(--text-2xs);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-primary-deep);
+  background-color: var(--color-primary-deep);
+  color: var(--color-on-primary);
+}
+
+/* The check sits at the end of the last line. */
+.activity-tile[data-done] .activity-tile-meta,
+.activity-tile[data-done] .activity-tile-place {
+  padding-inline-end: 28px;
 }
 
 @media (prefers-reduced-motion: reduce) {
