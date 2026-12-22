@@ -1,5 +1,7 @@
 import type { AxiosInstance } from 'axios';
 import type {
+  ActivityDoneResponse,
+  ActivityOccurrence,
   ActivitySeriesResponse,
   ActivityWeekResponse,
   CreateActivityPayload,
@@ -14,6 +16,12 @@ export function createActivitiesApi(client: AxiosInstance) {
   async function getActivityWeek(weekStart?: string): Promise<ActivityWeekResponse> {
     const { data } = await client.get<ActivityWeekResponse>('/activities', { params: weekStart ? { weekStart } : undefined });
     return data;
+  }
+
+  /** Every day she marked one of her own workouts done, newest first (History). */
+  async function listDoneActivities(): Promise<ActivityOccurrence[]> {
+    const { data } = await client.get<ActivityDoneResponse>('/activities/done');
+    return data.occurrences;
   }
 
   async function listActivitySeries(): Promise<TraineeActivity[]> {
@@ -65,6 +73,7 @@ export function createActivitiesApi(client: AxiosInstance) {
 
   return {
     getActivityWeek,
+    listDoneActivities,
     listActivitySeries,
     createActivity,
     updateActivity,

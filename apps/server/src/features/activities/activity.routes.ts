@@ -4,6 +4,7 @@ import {
   deleteOccurrence,
   deleteWholeActivity,
   getMyActivities,
+  getMyDoneDays,
   getMySeries,
   patchActivity,
   patchOccurrence,
@@ -22,6 +23,7 @@ activitiesRouter.use(requireAuth, requireRole('trainee'));
 
 activitiesRouter.get('/', getMyActivities);
 activitiesRouter.get('/series', getMySeries);
+activitiesRouter.get('/done', getMyDoneDays);
 activitiesRouter.post('/', postActivity);
 activitiesRouter.patch('/:activityId', patchActivity);
 activitiesRouter.delete('/:activityId', deleteWholeActivity);

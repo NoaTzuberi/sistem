@@ -11,6 +11,7 @@ import {
   deleteActivity,
   getMyActivityWeek,
   getTraineeActivityWeek,
+  listMyDoneDays,
   listMySeries,
   markActivityDone,
   pauseSeries,
@@ -63,6 +64,10 @@ export async function getMyActivities(req: AuthenticatedRequest, res: Response) 
     return;
   }
   res.status(200).json(await getMyActivityWeek(req.userId!, req.query.weekStart as string | undefined));
+}
+
+export async function getMyDoneDays(req: AuthenticatedRequest, res: Response) {
+  res.status(200).json(await listMyDoneDays(req.userId!));
 }
 
 export async function getMySeries(req: AuthenticatedRequest, res: Response) {

@@ -1,6 +1,7 @@
 import type {
   ActivityDetails,
   ActivitySchedule,
+  ActivityDoneResponse,
   ActivitySeriesResponse,
   ActivityWeekResponse,
   TraineeActivity,
@@ -131,6 +132,20 @@ export function getTraineeActivityWeek(traineeId: string, weekStart?: string, no
 }
 
 /** "My regular activities": every weekly series (active, paused, ended), newest first. */
+/**
+ * Every day she marked one of her own workouts done (her History tab: calendar dots, list rows), newest first. A day
+ * still occurs only if the series covered it (a skipped day keeps no mark).
+ */
+export async function listMyDoneDays(traineeId: string): Promise<ActivityDoneResponse> {
+  const docs = await Activity.find({ traineeId, 'done.0': { $exists: true } }).lean<LeanActivity[]>();
+  const occurrences = docs.flatMap((doc) => {
+    const facts = toFacts(doc);
+    return facts.done.flatMap((mark) => expandOccurrences([facts], mark.date, mark.date).filter((occurrence) => occurrence.done));
+  });
+  occurrences.sort((a, b) => b.date.localeCompare(a.date) || (b.time ?? '').localeCompare(a.time ?? ''));
+  return { occurrences };
+}
+
 export async function listMySeries(traineeId: string, now: Date = new Date()): Promise<ActivitySeriesResponse> {
   const today = await todayOf(traineeId, now);
   const docs = await Activity.find({ traineeId, 'schedule.kind': 'weekly' }).sort({ createdAt: -1 }).lean<LeanActivity[]>();

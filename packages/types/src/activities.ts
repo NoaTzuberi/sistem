@@ -109,6 +109,11 @@ export interface ActivityWeekResponse {
   questionnaireTypes?: ActivityTypeId[];
 }
 
+/** GET /activities/done: every done day of her own workouts, newest first (her History tab). */
+export interface ActivityDoneResponse {
+  occurrences: ActivityOccurrence[];
+}
+
 /** GET /activities/series: every activity of hers that repeats, newest first. */
 export interface ActivitySeriesResponse {
   activities: TraineeActivity[];

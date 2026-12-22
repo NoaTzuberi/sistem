@@ -173,6 +173,18 @@ describe('her own activities (API)', () => {
     expect((await week()).activeDays).toBe(0);
   });
 
+  it('her done days (History): only marked days, newest first, only hers', async () => {
+    const id = await everyDay();
+    for (const date of [addDays(today(), -2), today()]) {
+      expect((await api.request('PUT', `/activities/${id}/done/${date}`, { token: trainee.token, body: { done: true } })).status).toBe(204);
+    }
+    const mine = await api.request('GET', '/activities/done', { token: trainee.token });
+    expect(mine.status).toBe(200);
+    expect(mine.body.occurrences.map((o: { date: string }) => o.date)).toEqual([today(), addDays(today(), -2)]);
+    expect(mine.body.occurrences[0]).toMatchObject({ type: 'pilates', done: true, durationMin: 50 });
+    expect((await api.request('GET', '/activities/done', { token: other.token })).body.occurrences).toEqual([]);
+  });
+
   it('the week lists the days she finished a workout (for the week strip)', async () => {
     expect((await week()).workoutDays).toEqual([]);
     await WorkoutLog.create({
