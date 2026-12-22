@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId } from 'react';
 import { dayNames, useCopy, useLanguage, workoutTypeLabel } from '@sistem/shared';
 import type { TrainingConfig, WorkoutTypeConfig } from '@sistem/types';
 import { ActionMenu } from '../../../../components/common/ActionMenu/ActionMenu';
@@ -18,8 +18,10 @@ interface WorkoutHeroProps {
   type: WorkoutTypeConfig | undefined;
   /** Its letter marker (A, B, C …); the name is the title. */
   letter?: string;
-  /** "Workout 2": an emptied name falls back to it. */
+  /** Its letter ("B"): an emptied name falls back to it. */
   defaultTitle: string;
+  /** The name field's hint; default "e.g. Legs & glutes". */
+  titleHint?: string;
   /** A workout just added: the name field takes the focus. */
   autoFocusTitle?: boolean;
   /** The muscle groups the workout already covers (its slots that have exercises). */
@@ -47,12 +49,12 @@ export interface HeroStat {
  * The top of the selected workout: a soft cloud in the workout's own color, with its title, its
  * day / type / note chips, and the workout in three big numbers.
  */
-export function WorkoutHero({ workout, config, type, letter, defaultTitle, autoFocusTitle, coveredGroups, menuItems, onDelete, deleteLabel, onChange, onTypeChange, stats }: WorkoutHeroProps) {
+export function WorkoutHero({ workout, config, type, letter, defaultTitle, titleHint, autoFocusTitle, coveredGroups, menuItems, onDelete, deleteLabel, onChange, onTypeChange, stats }: WorkoutHeroProps) {
   const language = useLanguage();
   const copy = useCopy(planBuilderCopy);
-  // The notes field is tucked behind its chip; the chip says whether there is a note.
-  const [showNotes, setShowNotes] = useState(false);
-  const hasNotes = workout.notes.trim() !== '';
+  // THIS workout's note, always in view inside the workout (Dec 22: a note behind a chip, next to the
+  // plan-wide box below, read as "one note copied to every workout").
+  const notesId = useId();
   const titleField = useWorkoutTitle({ title: workout.title, defaultTitle, autoFocus: autoFocusTitle, onCommit: (title) => onChange({ ...workout, title }) });
 
   return (
@@ -74,7 +76,7 @@ export function WorkoutHero({ workout, config, type, letter, defaultTitle, autoF
           type="text"
           dir="auto"
           aria-label={copy.workoutTitle}
-          placeholder={copy.workoutTitleHint}
+          placeholder={titleHint ?? copy.workoutTitleHint}
           maxLength={WORKOUT_TITLE_MAX}
           enterKeyHint="done"
           value={titleField.value}
@@ -119,23 +121,22 @@ export function WorkoutHero({ workout, config, type, letter, defaultTitle, autoF
             </select>
           </label>
         )}
-        <button className="hero-chip hero-chip-button" type="button" aria-expanded={showNotes} onClick={() => setShowNotes((open) => !open)}>
-          {hasNotes ? copy.workoutNoteSet : copy.addWorkoutNote}
-        </button>
       </div>
 
-      {showNotes && (
+      <div className="workout-hero-note">
+        <label className="workout-hero-note-label" htmlFor={notesId}>
+          {copy.workoutNoteLabel}
+        </label>
         <textarea
+          id={notesId}
           className="workout-hero-notes"
           rows={2}
           dir="auto"
-          aria-label={copy.workoutNotes}
-          // The chip was just pressed to write a note: the cursor belongs here.
-          autoFocus
+          placeholder={copy.workoutNoteHint}
           value={workout.notes}
           onChange={(event) => onChange({ ...workout, notes: event.target.value })}
         />
-      )}
+      </div>
 
       <div className="workout-hero-stats">
         <dl className="hero-stats">

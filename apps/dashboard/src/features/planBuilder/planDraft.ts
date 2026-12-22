@@ -1,5 +1,6 @@
-import { fill, getActiveLanguage, rematchSlots, withoutHiddenSlots } from '@sistem/shared';
+import { fill, rematchSlots, withoutHiddenSlots } from '@sistem/shared';
 import { planBuilderCopy } from './copy';
+import { workoutLetter } from './data/workoutLetters';
 import type { CoachPlan, ExerciseFacts, PlanExerciseInput, SavePlanPayload, SetType, WorkoutTypeConfig } from '@sistem/types';
 import type { DraftExercise, DraftKeys, DraftSetTarget, DraftTargets, DraftWorkout, PlanDraft } from './types';
 import { DEFAULT_REPS, DEFAULT_SETS } from './data/planDefaults';
@@ -26,6 +27,7 @@ export function draftFromPlan(plan: CoachPlan): PlanDraft {
       workoutType: workout.workoutType,
       hiddenSlotIds: workout.hiddenSlotIds,
       ...(workout.kind === 'cardio' && workout.cardio ? { kind: 'cardio' as const, cardio: workout.cardio } : {}),
+      ...(workout.kind === 'external' ? { kind: 'external' as const } : {}),
       exercises: workout.exercises.map((exercise) => ({
         key: newKey(),
         id: exercise.id,
@@ -93,14 +95,15 @@ export function toPayload(draft: PlanDraft): SavePlanPayload {
     splitId: draft.splitId ?? null,
     workouts: draft.workouts.map((workout, index) => ({
       id: workout.id,
-      // A name is required: a cleared field saves as the default name of its place ("Workout 2").
-      title: workout.title.trim() || fill(planBuilderCopy[getActiveLanguage()].workoutPlaceholder, { n: index + 1 }),
+      // A name is required: a cleared field saves as its place's letter ("B") — workouts are never numbered.
+      title: workout.title.trim() || workoutLetter(index),
       dayOfWeek: workout.dayOfWeek,
       notes: workout.notes.trim() || undefined,
       workoutType: workout.workoutType,
       ...(workout.workoutType && workout.hiddenSlotIds?.length ? { hiddenSlotIds: workout.hiddenSlotIds } : {}),
       ...(workout.kind === 'cardio' && workout.cardio ? { kind: 'cardio' as const, cardio: workout.cardio } : {}),
-      exercises: workout.exercises.map(exerciseToInput),
+      ...(workout.kind === 'external' ? { kind: 'external' as const } : {}),
+      exercises: workout.kind === 'external' ? [] : workout.exercises.map(exerciseToInput),
     })),
   };
 }
@@ -144,6 +147,11 @@ export function newWorkout(title: string, workoutType?: string): DraftWorkout {
 /** A cardio workout of the week: the default preset ("אינטרוולים 1:1"); its day and note are the workout's own. */
 export function newCardioWorkout(title: string): DraftWorkout {
   return { key: newKey(), title, notes: '', kind: 'cardio', cardio: { sport: DEFAULT_CARDIO_SPORT, metric: 'rpe', steps: presetSteps(DEFAULT_CARDIO_SPORT) }, exercises: [] };
+}
+
+/** An external workout (Dec 22): a title (e.g. "פילאטיס בסטודיו") + an optional day / note, no exercises. */
+export function newExternalWorkout(title: string): DraftWorkout {
+  return { key: newKey(), title, notes: '', kind: 'external', exercises: [] };
 }
 
 export function newExercise(facts: ExerciseFacts, slotId?: string): DraftExercise {
@@ -285,8 +293,9 @@ export function renumberDefaultTitles(before: DraftWorkout[], after: DraftWorkou
   return after.map((workout, index) => {
     const from = oldIndexes.get(workout.key);
     if (from === undefined || from === index) return workout;
-    const defaultTitle = defaultTitles.find((title) => workout.title.trim() === title(from + 1));
-    return defaultTitle ? { ...workout, title: defaultTitle(index + 1) } : workout;
+    const isDefault = defaultTitles.some((title) => workout.title.trim() === title(from + 1));
+    // The default of the new place is always its letter (the first entry).
+    return isDefault ? { ...workout, title: defaultTitles[0](index + 1) } : workout;
   });
 }
 

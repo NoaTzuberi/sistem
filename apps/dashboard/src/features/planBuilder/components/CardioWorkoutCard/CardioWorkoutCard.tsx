@@ -30,7 +30,7 @@ interface CardioWorkoutCardProps {
 export function CardioWorkoutCard({ workout, index, count, autoFocusTitle, issues, onChange, onMove, onDuplicate, onRemove }: CardioWorkoutCardProps) {
   const copy = useCopy(planBuilderCopy);
   const cardioText = useCopy(cardioCopy);
-  const title = workout.title.trim() || fill(copy.workoutPlaceholder, { n: index + 1 });
+  const title = workout.title.trim() || workoutLetter(index);
   const cardio = workout.cardio;
   if (!cardio) return null;
   const totals = cardioTotals(cardio.steps);
@@ -43,7 +43,7 @@ export function CardioWorkoutCard({ workout, index, count, autoFocusTitle, issue
         type={undefined}
         letter={workoutLetter(index)}
         autoFocusTitle={autoFocusTitle}
-        defaultTitle={fill(copy.workoutPlaceholder, { n: index + 1 })}
+        defaultTitle={workoutLetter(index)}
         coveredGroups={[]}
         menuItems={[
           { id: 'up', label: fill(copy.moveUpNamed, { name: title }), disabled: index === 0, onSelect: () => onMove(-1) },

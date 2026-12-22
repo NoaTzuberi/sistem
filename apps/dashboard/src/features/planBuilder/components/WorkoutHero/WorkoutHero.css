@@ -217,6 +217,18 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+.workout-hero-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.workout-hero-note-label {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
 .workout-hero-notes {
   width: 100%;
   padding: 10px 12px;

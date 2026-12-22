@@ -64,7 +64,7 @@ export function WorkoutCard({
 }: WorkoutCardProps) {
   const language = useLanguage();
   const copy = useCopy(planBuilderCopy);
-  const title = workout.title.trim() || fill(copy.workoutPlaceholder, { n: index + 1 });
+  const title = workout.title.trim() || workoutLetter(index);
   const { exercises } = workout;
   const warnings = supersetWarnings(exercises, copy);
   const workoutIssues = issues.filter((issue) => issue.exerciseIndex === undefined);
@@ -150,7 +150,7 @@ export function WorkoutCard({
         type={type}
         letter={workoutLetter(index)}
         autoFocusTitle={autoFocusTitle}
-        defaultTitle={fill(copy.workoutPlaceholder, { n: index + 1 })}
+        defaultTitle={workoutLetter(index)}
         coveredGroups={coveredGroups}
         menuItems={[
           { id: 'up', label: fill(copy.moveUpNamed, { name: title }), disabled: index === 0, onSelect: () => onMove(-1) },

@@ -49,8 +49,11 @@ export interface DraftWorkout {
   workoutType?: string;
   /** The type's suggested slots the coach removed from this workout (× on an empty slot). */
   hiddenSlotIds?: string[];
-  /** undefined = strength. A cardio workout has no exercises; its blocks are in `cardio`. */
-  kind?: 'cardio';
+  /**
+   * undefined = strength. A cardio workout has no exercises; its blocks are in `cardio`. An external one
+   * (Dec 22) is a title + day + note only — the trainee marks it done.
+   */
+  kind?: 'cardio' | 'external';
   cardio?: PlanCardio;
   exercises: DraftExercise[];
 }

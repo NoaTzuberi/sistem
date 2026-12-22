@@ -40,7 +40,8 @@ export const he = {
   liveNote: 'התוכנית הזו פעילה. שינויים מגיעים למתאמנת רק כשלוחצים על ״שמירת השינויים״.',
   lockedNote: ' המתאמנת כבר התחילה ממנה אימון, ולכן אפשר לערוך אותה אבל לא לבטל את פרסומה או למחוק אותה.',
   notSaved: 'התוכנית לא נשמרה. תקני את הפריטים המסומנים:',
-  planNotes: 'הערות התוכנית',
+  planNotes: 'הערה לכל השבוע', // DRAFT
+  planNotesHint: 'מופיעה למתאמנת בעמוד הבית, לא בתוך אימון. הערה לאימון מסוים נכתבת בתוך האימון.', // DRAFT
   saveStatus: {
     saved: 'נשמר',
     unsaved: 'שינויים שלא נשמרו',
@@ -85,7 +86,6 @@ export const he = {
   supersetNotAdjacent: 'התרגילים בסופרסט {group} חייבים להיות זה אחר זה.',
   supersetIntervalMixed: 'סופרסט {group}: יש לסמן את כל התרגילים כאינטרוולים, או אף אחד.',
   // Phase 12b — workout types, slots, the slot picker, variants
-  workoutPlaceholder: 'אימון {n}',
   workoutType: 'סוג אימון',
   changeTypeConfirm: 'לשנות את סוג האימון? תרגילים שמתאימים למשבצות החדשות יעברו אליהן; השאר יעברו ל"אחר".',
   addToSlot: '+ הוספה',
@@ -144,9 +144,16 @@ export const he = {
   summarySeconds: '{count} שנ׳',
   summaryWeight: '{count} ק״ג',
   // Plan builder v3 (hero band, slot containers, exercise cards). Wording from the reference unless marked PLACEHOLDER.
-  addWorkoutNote: '+ הערה לאימון',
-  workoutNoteSet: 'הערה לאימון ✓',
-  workoutNotes: 'הערות האימון',
+  workoutNoteLabel: 'הערה לאימון הזה', // DRAFT
+  workoutNoteHint: 'המתאמנת רואה אותה רק באימון הזה', // DRAFT
+  // Dec 22: a workout that is only a title (+ day / note), e.g. a studio class. DRAFT wording.
+  external: {
+    menuLabel: 'אימון חיצוני',
+    menuHint: 'רק שם, יום והערה. למשל פילאטיס בסטודיו',
+    titleHint: 'למשל: פילאטיס בסטודיו',
+    explain: 'בלי תרגילים. המתאמנת רואה את השם, היום וההערה, ומסמנת שביצעה.',
+    tabMeta: 'חיצוני',
+  },
   statExercises: 'תרגילים',
   statMinutes: 'דקות',
   // A template slot is a suggestion (owner, 2026-10-28) — DRAFT wording.

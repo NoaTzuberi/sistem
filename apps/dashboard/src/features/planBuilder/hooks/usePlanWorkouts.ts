@@ -1,17 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { fill } from '@sistem/shared';
-import { planBuilderCopy } from '../copy';
 import { WORKOUT_COLLAPSE_MS } from '../data/planDefaults';
 import { workoutTabId } from '../data/workoutTabs';
-import { duplicateWorkout, newCardioWorkout, newWorkout, renumberDefaultTitles } from '../planDraft';
+import { workoutLetter } from '../data/workoutLetters';
+import { duplicateWorkout, newCardioWorkout, newExternalWorkout, newWorkout, renumberDefaultTitles } from '../planDraft';
 import type { DraftWorkout } from '../types';
 
 /** The plan builder keeps its selected workout in the URL (?workout=<id>), so a reload or a link reopens it. */
 const WORKOUT_PARAM = 'workout';
 
-// A workout named by default in either language ("אימון 3" / "Workout 3") is renumbered when others leave.
-const DEFAULT_TITLES = [planBuilderCopy.he, planBuilderCopy.en].map((copy) => (n: number) => fill(copy.workoutPlaceholder, { n }));
+// A workout still named by default — its letter ("C"), or a numbered name from before Dec 22 ("אימון 3" /
+// "Workout 3") — takes its new place's letter when others leave. Workouts are never numbered.
+const DEFAULT_TITLES = [(n: number) => workoutLetter(n - 1), (n: number) => `אימון ${n}`, (n: number) => `Workout ${n}`]; // i18n-ignore: matches old saved names, not UI text
 
 /** After a delete or an undo, the focus goes to this workout's tab — or, with the week empty, to the start card. */
 const FOCUS_EMPTY = Symbol('empty week');
@@ -19,7 +19,7 @@ const FOCUS_EMPTY = Symbol('empty week');
 interface PlanWorkoutsOptions {
   workouts: DraftWorkout[];
   setWorkouts: (update: (current: DraftWorkout[]) => DraftWorkout[]) => void;
-  /** "אימון N": the title a new workout starts with. */
+  /** The title a new workout starts with: its place's letter ("C"). */
   placeholderTitle: (n: number) => string;
   onDuplicated?: (source: DraftWorkout) => void;
   /** A workout was deleted; `restore` puts it back where it was ("Undo"). */
@@ -148,6 +148,8 @@ export function usePlanWorkouts({ workouts, setWorkouts, placeholderTitle, onDup
     addStrength: () => add(newWorkout(placeholderTitle(workouts.length + 1))),
     /** A new cardio workout of this week (the default preset), without a day yet. */
     addCardio: () => add(newCardioWorkout(placeholderTitle(workouts.length + 1))),
+    /** A new external workout (a title only — she types the studio class's name), without a day yet. */
+    addExternal: () => add(newExternalWorkout('')),
     duplicate(index: number) {
       const source = workouts[index];
       if (!source) return;

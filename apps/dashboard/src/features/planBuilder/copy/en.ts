@@ -41,7 +41,8 @@ export const en: CopyShape<typeof he> = {
   liveNote: 'This plan is live. Changes reach the trainee only when you press Save changes.',
   lockedNote: ' The trainee already started a workout from it, so it can be edited but not unpublished or deleted.',
   notSaved: 'The plan was not saved. Fix the marked items:',
-  planNotes: 'Plan notes',
+  planNotes: 'Note for the whole week', // DRAFT
+  planNotesHint: 'Shown on her Home screen, not inside a workout. A note for one workout goes inside that workout.', // DRAFT
   saveStatus: {
     saved: 'Saved',
     unsaved: 'Unsaved changes',
@@ -86,7 +87,6 @@ export const en: CopyShape<typeof he> = {
   supersetNotAdjacent: 'Superset {group} exercises must be next to each other.',
   supersetIntervalMixed: 'Superset {group}: mark every exercise as Interval, or none.',
   // Phase 12b — workout types, slots, the slot picker, variants
-  workoutPlaceholder: 'Workout {n}',
   workoutType: 'Workout type',
   changeTypeConfirm: 'Change the workout type? Exercises that fit the new slots move there; the rest go to "Other".',
   addToSlot: '+ Add',
@@ -145,9 +145,15 @@ export const en: CopyShape<typeof he> = {
   summarySeconds: '{count} sec',
   summaryWeight: '{count} kg',
   // Plan builder v3. PLACEHOLDER English.
-  addWorkoutNote: '+ Workout note',
-  workoutNoteSet: 'Workout note ✓',
-  workoutNotes: 'Workout notes',
+  workoutNoteLabel: 'Note for this workout', // DRAFT
+  workoutNoteHint: 'She sees it only in this workout', // DRAFT
+  external: {
+    menuLabel: 'External workout',
+    menuHint: 'Just a name, day and note, e.g. a studio Pilates class',
+    titleHint: 'e.g. Studio Pilates',
+    explain: 'No exercises. She sees the name, day and note, and marks it done.',
+    tabMeta: 'External',
+  },
   statExercises: 'Exercises',
   statMinutes: 'Minutes',
   slotSuggestion: 'Suggestion: {slot}',

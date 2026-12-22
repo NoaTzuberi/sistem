@@ -19,6 +19,7 @@ interface WorkoutTabsProps {
   onSelect: (workoutKey: string) => void;
   onAddStrength: () => void;
   onAddCardio: () => void;
+  onAddExternal: () => void;
 }
 
 /**
@@ -26,7 +27,7 @@ interface WorkoutTabsProps {
  * cardio workout adds a small pulse icon and its minutes); the selected one is tinted. Switching is
  * instant — it is used all the time. A workout's day is only a label here; it is chosen inside it.
  */
-export function WorkoutTabs({ workouts, selectedKey, issueKeys, panelId, onSelect, onAddStrength, onAddCardio }: WorkoutTabsProps) {
+export function WorkoutTabs({ workouts, selectedKey, issueKeys, panelId, onSelect, onAddStrength, onAddCardio, onAddExternal }: WorkoutTabsProps) {
   const language = useLanguage();
   const copy = useCopy(planBuilderCopy);
   const handleKeyDown = useTabListKeys();
@@ -37,8 +38,10 @@ export function WorkoutTabs({ workouts, selectedKey, issueKeys, panelId, onSelec
         {workouts.map((workout, index) => {
           const isSelected = workout.key === selectedKey;
           const isCardio = workout.kind === 'cardio' && workout.cardio !== undefined;
-          const counts =
-            isCardio && workout.cardio
+          const isExternal = workout.kind === 'external';
+          const counts = isExternal
+            ? copy.external.tabMeta
+            : isCardio && workout.cardio
               ? cardioMinutesLabel(cardioTotals(workout.cardio.steps).totalSec, language)
               : fill(copy.dayCounts, { exercises: workout.exercises.length, sets: workoutSetCount(workout) });
           return (
@@ -58,9 +61,10 @@ export function WorkoutTabs({ workouts, selectedKey, issueKeys, panelId, onSelec
                 {workoutLetter(index)}
               </span>
               <span className="workout-tab-text">
-                <bdi className="workout-tab-name">{workout.title.trim() || fill(copy.workoutPlaceholder, { n: index + 1 })}</bdi>
+                <bdi className="workout-tab-name">{workout.title.trim() || workoutLetter(index)}</bdi>
                 <span className="workout-tab-meta">
                   {isCardio && <Icon name="pulse" size="sm" className="workout-tab-kind" />}
+                  {isExternal && <Icon name="calendar" size="sm" className="workout-tab-kind" />}
                   {workout.dayOfWeek !== undefined ? `${dayName(workout.dayOfWeek, language)} · ${counts}` : counts}
                   {issueKeys.has(workout.key) && <span className="workout-tab-alert"> · {copy.workoutHasIssues}</span>}
                 </span>
@@ -69,7 +73,7 @@ export function WorkoutTabs({ workouts, selectedKey, issueKeys, panelId, onSelec
           );
         })}
       </div>
-      <AddWorkoutMenu onAddStrength={onAddStrength} onAddCardio={onAddCardio} />
+      <AddWorkoutMenu onAddStrength={onAddStrength} onAddCardio={onAddCardio} onAddExternal={onAddExternal} />
     </div>
   );
 }
