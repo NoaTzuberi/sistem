@@ -605,14 +605,19 @@ export const he = {
       studio: 'סטודיו',
       other: 'אחר',
     },
+    // Shorter names the prototype gives some questionnaire activities (docs/design/trainee-activities.html).
+    typeLabels: {
+      functional_training: 'פונקציונלי',
+      cycling: 'אופניים',
+    },
     // The owner's wording: the coach sees her activities labelled so; the tile's chip.
     addedByTrainee: 'נוסף ע״י המתאמנת',
     external: 'חיצוני',
-    extraTitle: 'פעילויות נוספות',
+    extraTitle: 'אימונים נוספים',
     recurring: 'קבוע',
     doneLabel: 'בוצע',
     activeDays: plural({ one: 'יום פעיל אחד', two: 'יומיים פעילים', other: '{count} ימים פעילים' }),
-    minutes: '{count} דק׳',
+    minutes: '{count}′',
   },
   cardio: {
     sports: { run: 'ריצה', intervals: 'אינטרוולים', walk: 'הליכה', bike: 'אופניים' },

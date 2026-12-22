@@ -121,4 +121,46 @@
   --activity-tile-border: color-mix(in srgb, var(--ink-purple) 45%, transparent);
   --activity-tile-ink: var(--ink-purple);
   --activity-tile-border-width: 1.5px;
+
+  /* Her own workouts, one color per type (docs/design/trainee-activities.html; the type → color map is the mobile
+     features/activities/data/activityTypes.ts). Per color: the fill (the icon square), the tint (its card) and the
+     ink (text on the tint). */
+  --activity-purple: var(--solid-purple);
+  --activity-purple-tint: var(--tint-purple);
+  --activity-purple-ink: var(--ink-purple);
+  --activity-orchid: #c23bc0;
+  --activity-orchid-tint: #fbe6f8;
+  --activity-orchid-ink: #8e1f8c;
+  --activity-blue: #0094ff;
+  --activity-blue-tint: var(--tint-blue);
+  --activity-blue-ink: var(--ink-blue);
+  --activity-pink: var(--color-primary);
+  --activity-pink-tint: var(--tint-pink);
+  --activity-pink-ink: #c80058;
+  --activity-orange: #ff7a00;
+  --activity-orange-tint: #ffebd6;
+  --activity-orange-ink: var(--ink-orange);
+  --activity-cherry: var(--color-primary-deep);
+  --activity-cherry-tint: #fbe2ea;
+  --activity-cherry-ink: var(--color-primary-deep);
+  --activity-ink: var(--color-ink);
+  --activity-ink-tint: #efecf1;
+  --activity-ink-ink: var(--color-ink);
+  --activity-soft: var(--color-object-chrome); /* #f5f3f6 — a field / an unchosen chip in the sheets */
+  --activity-soft-muted: #b9b2bf;          /* An off weekday on a series card */
+  --activity-track: #efecf1;               /* The one-time / recurring track; an unreached step */
+  --activity-dashed: #d9d2dd;              /* The "new recurring workout" card's dashed border */
+  /* Sizes (the prototype's). */
+  --size-activity-pick: 96px;              /* A type tile in the picker */
+  --size-free-menu-card: 150px;            /* A card of the free-workout sheet (2×2) */
+  --size-activity-field: 52px;             /* A field row in the details step */
+  --size-activity-chip: 38px;              /* A duration chip */
+  --size-activity-action: 48px;            /* A round action in the details sheet */
+  --radius-activity-card: 24px;
+  --radius-activity-tile: 20px;
+  --radius-activity-field: 14px;
+  --activity-sheet-max-height: 94dvh;      /* The add sheet: the picker needs the room */
+  --activity-done-opacity: 0.62;           /* A done tile fades (the check stays readable) */
+  --activity-paused-opacity: 0.65;         /* A paused series card's band and days */
+  --shadow-activity-card: 0 8px 20px color-mix(in srgb, var(--color-primary-deeper) 7%, transparent);
 }
