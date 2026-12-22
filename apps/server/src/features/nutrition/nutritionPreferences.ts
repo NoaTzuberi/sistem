@@ -27,7 +27,8 @@ export function excludedTags(preferences: NutritionPreferences): Map<DietTag, Fo
 
   for (const tag of DIET_TYPE_EXCLUDED_TAGS[preferences.dietType]) add({ kind: 'diet', tag, source: preferences.dietType });
   for (const { id } of preferences.religious) {
-    for (const tag of RELIGIOUS_EXCLUDED_TAGS[id]) add({ kind: 'religious', tag, source: id });
+    // `?? []`: an id removed from the options (e.g. halal) in data that skipped toPublicNutritionPreferences.
+    for (const tag of RELIGIOUS_EXCLUDED_TAGS[id] ?? []) add({ kind: 'religious', tag, source: id });
   }
   for (const { id } of preferences.intolerances) {
     const tag = INTOLERANCE_TAG[id];

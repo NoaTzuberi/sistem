@@ -629,6 +629,30 @@ describe('nutrition (API)', () => {
     });
   });
 
+  describe('calories per portion for the trainee (owner, 2026-12-22)', () => {
+    it('is off by default (no numbers for her); on → the published caps reach her view; counts as a change', async () => {
+      await savePlan({ calorieTarget: target(1500), meals: [breakfast()] });
+      expect((await publish()).status).toBe(200);
+      const off = await api.request('GET', '/nutrition-plan', { token: trainee.token });
+      expect(off.body.plan).not.toHaveProperty('portionKcal');
+      expect(JSON.stringify(off.body)).not.toMatch(/kcal|calorie/i);
+
+      const meals = (await api.request('GET', planPath(), { token: coach.token })).body.plan.meals;
+      const saved = await savePlan({ calorieTarget: target(1500), meals, showPortionKcal: true });
+      expect(saved.body.plan.showPortionKcal).toBe(true);
+      expect(saved.body.plan.changedSincePublish).toBe(true);
+      // Not live until she publishes.
+      expect((await api.request('GET', '/nutrition-plan', { token: trainee.token })).body.plan).not.toHaveProperty('portionKcal');
+      expect((await publish()).status).toBe(200);
+      const on = await api.request('GET', '/nutrition-plan', { token: trainee.token });
+      expect(on.body.plan.portionKcal).toEqual({ protein: 150, carb: 120, fat: 90, snack: 150 });
+
+      // Omitted keeps; a non-boolean is refused.
+      expect((await savePlan({ calorieTarget: target(1500), meals })).body.plan.showPortionKcal).toBe(true);
+      expect((await savePlan({ calorieTarget: target(1500), meals, showPortionKcal: 'yes' })).status).toBe(400);
+    });
+  });
+
   describe('snack group (13a+)', () => {
     it('snack items are capped at 150; a meal with a snack portion counts it, she sees it as a group with its own swaps', async () => {
       const tooMuch = await api.request('POST', '/coach/nutrition/foods', { token: coach.token, body: { group: 'snack', name: 'Bamba', portion: '28 g', kcal: 160 } });

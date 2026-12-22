@@ -2,6 +2,7 @@ import { config } from '../../config/env';
 import { AI_CONFIG } from './ai.config';
 import { AiProviderError } from './ai.types';
 import type { AiJsonRequest, AiJsonResponse } from './ai.types';
+import { describeProviderFailure, scrubProviderText } from './providerErrorText';
 
 // Google Gemini over its REST API (generateContent + responseJsonSchema) with plain
 // fetch, like the Voyage embeddings — no SDK. Only ai.client.ts imports this file.
@@ -27,6 +28,8 @@ interface GeminiResponse {
 
 interface GeminiErrorDetail {
   '@type'?: string;
+  /** ErrorInfo: e.g. API_KEY_INVALID (Google answers a wrong key with 400, not 401). */
+  reason?: string;
   retryDelay?: string;
   violations?: { quotaId?: string }[];
 }
@@ -54,8 +57,10 @@ function parseDelayMs(value: string | undefined): number | null {
 }
 
 function toCallFailure(status: number, body: GeminiErrorBody, model: string): CallFailure {
-  const message = body.error?.message?.slice(0, 300) || `Gemini request failed (${status}).`;
+  // Sanitized once here: this text is logged and stored (admin-only "technical details").
+  const message = describeProviderFailure(status, body.error?.status, body.error?.message);
   const details = body.error?.details ?? [];
+  const reasons = details.map((detail) => detail.reason ?? '');
 
   if (status === 429) {
     const quotaIds = details.flatMap((detail) => detail.violations ?? []).map((violation) => violation.quotaId ?? '');
@@ -66,15 +71,30 @@ function toCallFailure(status: number, body: GeminiErrorBody, model: string): Ca
     const retryAfterMs = details.map((detail) => parseDelayMs(detail.retryDelay)).find((delay) => delay !== null) ?? null;
     return new CallFailure('rate_limited', message, model, true, retryAfterMs);
   }
-  if (status === 401 || status === 403) return new CallFailure('auth', message, model, false);
+  if (status === 401 || status === 403 || reasons.some((reason) => /API_KEY/.test(reason))) {
+    return new CallFailure('auth', message, model, false);
+  }
   if (status >= 500) return new CallFailure('unavailable', message, model, true);
   return new CallFailure('bad_request', message, model, false);
+}
+
+/**
+ * thinkingLevel exists only on Gemini 3 models; a 2.x model (e.g. AI_MODEL set on the server) answers it with
+ * 400 INVALID_ARGUMENT — 2.x keeps its default thinking.
+ */
+export function thinkingConfigFor(model: string): { thinkingConfig?: { thinkingLevel: string } } {
+  return /^gemini-[3-9]/.test(normalizeModelName(model)) ? { thinkingConfig: { thinkingLevel: AI_CONFIG.thinkingLevel } } : {};
+}
+
+/** "models/gemini-x" (as ListModels prints it) and "gemini-x" are the same model. */
+export function normalizeModelName(model: string): string {
+  return model.replace(/^models\//, '');
 }
 
 async function callOnce(model: string, request: AiJsonRequest): Promise<AiJsonResponse> {
   let response: Response;
   try {
-    response = await fetch(`${GEMINI_BASE_URL}/${encodeURIComponent(model)}:generateContent`, {
+    response = await fetch(`${GEMINI_BASE_URL}/${encodeURIComponent(normalizeModelName(model))}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': config.ai.geminiApiKey },
       body: JSON.stringify({
@@ -84,7 +104,7 @@ async function callOnce(model: string, request: AiJsonRequest): Promise<AiJsonRe
           responseMimeType: 'application/json',
           responseJsonSchema: request.schema,
           maxOutputTokens: AI_CONFIG.maxOutputTokens,
-          thinkingConfig: { thinkingLevel: AI_CONFIG.thinkingLevel },
+          ...thinkingConfigFor(model),
         },
       }),
       signal: AbortSignal.timeout(AI_CONFIG.requestTimeoutMs),
@@ -95,7 +115,7 @@ async function callOnce(model: string, request: AiJsonRequest): Promise<AiJsonRe
       throw new CallFailure('timeout', `Gemini did not answer within ${AI_CONFIG.requestTimeoutMs / 1000}s.`, model, false);
     }
     const reason = error instanceof Error ? error.message : 'unknown error';
-    throw new CallFailure('network', `Could not reach Gemini: ${reason}`, model, true);
+    throw new CallFailure('network', scrubProviderText(`Could not reach Gemini: ${reason}`), model, true);
   }
 
   if (!response.ok) {
@@ -166,8 +186,14 @@ export async function generateGeminiJson(request: AiJsonRequest): Promise<AiJson
     } catch (error) {
       if (!(error instanceof AiProviderError)) throw error;
       failures.push(error);
-      if (error.code === 'auth') break;
-      console.warn(`[ai] ${model} failed (${error.code}); ${models.length > failures.length ? 'trying the fallback model' : 'no model left'}.`);
+      if (error.code === 'auth') {
+        console.warn(`[ai] ${model} failed (auth): ${error.message}; the key is refused — not trying the fallback model.`);
+        break;
+      }
+      // Render logs: search "[ai]". The message is Google's status + text, sanitized (providerErrorText.ts).
+      console.warn(
+        `[ai] ${model} failed (${error.code}): ${error.message}; ${models.length > failures.length ? 'trying the fallback model' : 'no model left'}.`,
+      );
     }
   }
   const last = failures[failures.length - 1];

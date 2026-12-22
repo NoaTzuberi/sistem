@@ -105,7 +105,9 @@ const nutritionPreferencesSchema = new Schema<NutritionPreferences>(
     dietType: { type: String, enum: DIET_TYPE_IDS, required: true },
     dietTypeDetails: { type: String, trim: true },
     dietStyles: { type: [preferenceItemSchema(DIET_STYLE_IDS)], default: [] },
-    religious: { type: [preferenceItemSchema(RELIGIOUS_IDS)], default: [] },
+    // 'halal' was removed from the options (2026-12-22) but stays storable, so an old answer never blocks a save;
+    // it is dropped when read (onboarding.service toPublicItems) and refused on new saves (onboarding.validation).
+    religious: { type: [preferenceItemSchema([...RELIGIOUS_IDS, 'halal'])], default: [] },
     intolerances: { type: [preferenceItemSchema(INTOLERANCE_IDS)], default: [] },
     allergies: { type: [preferenceItemSchema(ALLERGY_IDS)], default: [] },
     foodsLoved: { type: String, trim: true },

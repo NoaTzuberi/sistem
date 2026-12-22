@@ -56,7 +56,7 @@ export const RECOVERY_FLAG_OPTIONS: OnboardingOption<keyof OptionLabels['recover
 // the labels are in the shared copy (nutrition.*), the coach reads the same words.
 export const DIET_TYPE_OPTIONS: Exclude<DietType, 'none'>[] = ['vegetarian', 'vegan', 'pescatarian'];
 export const DIET_STYLE_OPTIONS: DietStyleId[] = ['keto_low_carb', 'intermittent_fasting', 'other'];
-export const RELIGIOUS_OPTIONS: ReligiousId[] = ['kosher', 'halal'];
+export const RELIGIOUS_OPTIONS: ReligiousId[] = ['kosher'];
 export const INTOLERANCE_OPTIONS: IntoleranceId[] = ['lactose_free', 'gluten_free', 'celiac', 'low_fodmap', 'other'];
 export const ALLERGY_OPTIONS: AllergyId[] = ['dairy', 'eggs', 'peanuts', 'tree_nuts', 'sesame', 'soy', 'gluten', 'fish', 'shellfish', 'other'];
 /** Preferred meals per day; null = no preference. */

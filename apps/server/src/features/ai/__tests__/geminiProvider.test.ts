@@ -3,7 +3,7 @@ import { config } from '../../../config/env';
 import { AI_CONFIG } from '../ai.config';
 import { aiClient } from '../ai.client';
 import { AiProviderError } from '../ai.types';
-import { generateGeminiJson, geminiTiming } from '../gemini.provider';
+import { generateGeminiJson, geminiTiming, thinkingConfigFor } from '../gemini.provider';
 
 // Phase 12: the Gemini provider behind ai.client.ts — free-tier 429 backoff, the
 // fallback model, declines and cut-off replies. fetch is faked; nothing leaves the test.
@@ -126,9 +126,60 @@ describe('gemini provider', () => {
 
     await expect(generateGeminiJson(REQUEST)).rejects.toMatchObject({
       code: 'quota_exhausted',
-      message: `${AI_CONFIG.model}: nope | ${AI_CONFIG.fallbackModel}: daily quota used`,
+      message: `${AI_CONFIG.model}: 429: nope | ${AI_CONFIG.fallbackModel}: 429: daily quota used`,
       model: AI_CONFIG.fallbackModel,
     });
+  });
+
+  it('treats a 400 API_KEY_INVALID as a bad key: no retry, no fallback, sanitized message', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: {
+            code: 400,
+            status: 'INVALID_ARGUMENT',
+            message: 'API key not valid. Please pass a valid API key. AIzaSyDUMMYDUMMYDUMMYDUMMYDUMMY12345',
+            details: [{ '@type': 'type.googleapis.com/google.rpc.ErrorInfo', reason: 'API_KEY_INVALID' }],
+          },
+        }),
+        { status: 400, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+
+    const failure = (await generateGeminiJson(REQUEST).catch((caught: AiProviderError) => caught)) as AiProviderError;
+    expect(failure).toMatchObject({ code: 'auth' });
+    expect(failure.message).toBe('400 INVALID_ARGUMENT: API key not valid. Please pass a valid API key. [key]');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const logged = warn.mock.calls.map((call) => call.join(' ')).join('\n');
+    expect(logged).toContain('400 INVALID_ARGUMENT');
+    expect(logged).not.toContain('AIza');
+  });
+
+  it('logs Google\'s status + message (sanitized, ≤ 200 chars) on every failed model', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const long = `Invalid JSON payload. ${'x'.repeat(400)} contact admin@example.com`;
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ error: { code: 400, status: 'INVALID_ARGUMENT', message: long } }), {
+        status: 400,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
+
+    const failure = (await generateGeminiJson(REQUEST).catch((caught: AiProviderError) => caught)) as AiProviderError;
+    expect(failure.code).toBe('bad_request');
+    const lines = warn.mock.calls.map((call) => String(call[0]));
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain(`[ai] ${AI_CONFIG.model} failed (bad_request): 400 INVALID_ARGUMENT: Invalid JSON payload.`);
+    expect(lines.join('')).not.toContain('admin@example.com');
+    // The request (prompt / schema) never reaches the log.
+    expect(lines.join('')).not.toContain('sys');
+  });
+
+  it('sends thinkingLevel only to Gemini 3+ models and accepts "models/…" names', () => {
+    expect(thinkingConfigFor('gemini-3.8-flash')).toEqual({ thinkingConfig: { thinkingLevel: AI_CONFIG.thinkingLevel } });
+    expect(thinkingConfigFor('models/gemini-3.5-flash-lite')).toHaveProperty('thinkingConfig');
+    expect(thinkingConfigFor('gemini-2.5-flash')).toEqual({});
   });
 
   it('never retries or falls back on a bad key', async () => {

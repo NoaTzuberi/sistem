@@ -13,6 +13,7 @@ import { Notification } from '../../notifications/notification.model';
 import { Plan } from '../../plans/plan.model';
 import { currentWeekStart } from '../../plans/planWeek';
 import { AiRecommendation } from '../aiRecommendation.model';
+import { User } from '../../users/user.model';
 import { failInterruptedRecommendations, startRecommendation } from '../aiRecommendation.service';
 import { regroupLibrary } from '../../exerciseFamilies/exerciseFamilyGrouping.service';
 
@@ -431,6 +432,22 @@ describe('AI plan recommendations', () => {
     expect(doc).toMatchObject({ status: 'failed', active: false, error: { code: 'quota_exhausted', message: 'Daily free quota used.' } });
     expect(generate).toHaveBeenCalledTimes(1);
     expect((await latest()).body.recommendation.error.code).toBe('quota_exhausted');
+  });
+
+  it('shows the provider reason ("technical details") to an admin only, never to a coach', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    generate.mockRejectedValue(new AiProviderError('bad_request', '400 INVALID_ARGUMENT: Unknown name "foo".', 'gemini-x'));
+    await completeOnboarding();
+    await waitForStatus(trainee.id, ['ready', 'failed']);
+
+    const asCoach = (await latest()).body.recommendation.error;
+    expect(asCoach.code).toBe('bad_request');
+    expect(asCoach).not.toHaveProperty('technical');
+
+    await User.updateOne({ _id: coach.user._id }, { $set: { roles: ['admin', 'coach'] } });
+    const asAdmin = (await latest()).body.recommendation.error;
+    expect(asAdmin.technical).toContain('bad_request: 400 INVALID_ARGUMENT: Unknown name "foo".');
+    expect(asAdmin.technical).toContain('model gemini-x');
   });
 
   it('ends a draft that hangs past staleAfterMs as a timeout, and lets the coach start a new one', async () => {

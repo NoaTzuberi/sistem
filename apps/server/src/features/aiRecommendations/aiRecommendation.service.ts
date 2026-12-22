@@ -7,6 +7,7 @@ import type {
 import { aiClient } from '../ai/ai.client';
 import { AI_CONFIG } from '../ai/ai.config';
 import { AiProviderError } from '../ai/ai.types';
+import { scrubProviderText } from '../ai/providerErrorText';
 import type { AiMessage } from '../ai/ai.types';
 import { findForeignTextIssues } from './aiOutputText';
 import { RECOMMENDATION_ERROR } from './aiRecommendation.constants';
@@ -122,6 +123,11 @@ async function recordAttempt(id: string, attempt: RecommendationAttempt): Promis
   await AiRecommendation.updateOne({ _id: id }, { $push: { attempts: attempt } });
 }
 
+function describeInternalError(error: unknown): string {
+  if (error instanceof Error) return scrubProviderText(`${error.name}: ${error.message}`);
+  return 'unknown error';
+}
+
 /** Runs one pending recommendation to ready / failed. Never throws. */
 export async function runRecommendation(id: string): Promise<void> {
   const claimed = await AiRecommendation.findOneAndUpdate(
@@ -158,6 +164,8 @@ export async function runRecommendation(id: string): Promise<void> {
         reply = await aiClient.generateJson({ system: prepared.system, messages: [...messages], schema: prepared.schema });
       } catch (error) {
         if (!(error instanceof AiProviderError)) throw error;
+        // error.message is already sanitized by the provider (ai/providerErrorText.ts).
+        console.warn(`[aiRecommendations] ${id} (${claimed.type}) provider failed: ${error.code}: ${error.message}`);
         await recordAttempt(id, {
           startedAt,
           finishedAt: new Date(),
@@ -228,9 +236,10 @@ export async function runRecommendation(id: string): Promise<void> {
       error: failure(RECOMMENDATION_ERROR.invalidOutput, msg('ai_rules_broken', { max: AI_CONFIG.maxAttempts, problems: lastIssues.slice(0, 3).join(' ') })),
     });
   } catch (error) {
-    console.error(`[aiRecommendations] ${id} failed:`, error);
+    // Never the whole error object: it can carry the request (prompt, trainee data) of a failed call.
+    console.error(`[aiRecommendations] ${id} failed: ${describeInternalError(error)}`);
     await finish(id, { status: 'failed', error: failure(RECOMMENDATION_ERROR.internal, msg('ai_internal')) }).catch(
-      (finishError: unknown) => console.error(`[aiRecommendations] ${id} could not be marked failed:`, finishError),
+      (finishError: unknown) => console.error(`[aiRecommendations] ${id} could not be marked failed: ${describeInternalError(finishError)}`),
     );
   }
 }
@@ -256,7 +265,27 @@ export async function failInterruptedRecommendations(): Promise<number> {
 
 // --- Reading (coach) ----------------------------------------------------------
 
-async function toPublicRecommendation(doc: LeanRecommendation, language: Language): Promise<PublicAiRecommendation> {
+/** Read options. `technical`: the caller is an admin — failed drafts carry the provider's sanitized reason. */
+export interface RecommendationReadOptions {
+  technical?: boolean;
+}
+
+function technicalDetails(doc: LeanRecommendation): string | null {
+  if (!doc.error) return null;
+  const fallbacks = doc.attempts.map((attempt) => attempt.fallbackReason).filter((reason): reason is string => Boolean(reason));
+  const parts = [`${doc.error.code}: ${doc.error.message}`, doc.model ? `model ${doc.model}` : null, ...fallbacks.map((reason) => `fallback: ${reason}`)];
+  // Scrubbed again on read: drafts that failed before the provider sanitized its messages are stored raw.
+  return parts
+    .filter((part): part is string => Boolean(part))
+    .map((part) => scrubProviderText(part))
+    .join(' · ');
+}
+
+async function toPublicRecommendation(
+  doc: LeanRecommendation,
+  language: Language,
+  options: RecommendationReadOptions = {},
+): Promise<PublicAiRecommendation> {
   const kind = KINDS[doc.type];
   const target = { traineeId: String(doc.traineeId), coachId: String(doc.coachId) };
   // The input / output shapes belong to the type (the kinds build them).
@@ -270,7 +299,13 @@ async function toPublicRecommendation(doc: LeanRecommendation, language: Languag
     completedAt: doc.completedAt ? doc.completedAt.toISOString() : null,
     model: doc.model,
     attemptCount: doc.attempts.length,
-    error: doc.error ? { code: doc.error.code, message: doc.error.text ? translate(language, doc.error.text) : doc.error.message } : null,
+    error: doc.error
+      ? {
+          code: doc.error.code,
+          message: doc.error.text ? translate(language, doc.error.text) : doc.error.message,
+          ...(options.technical ? { technical: technicalDetails(doc) } : {}),
+        }
+      : null,
     input: doc.input ? kind.presentInput(doc.input) : null,
     output: doc.status === 'ready' && doc.output ? await kind.present(doc.output, target) : null,
   } as PublicAiRecommendation;
@@ -281,16 +316,22 @@ export async function getLatestRecommendation(
   coachingId: string,
   type: AiRecommendationType,
   language: Language,
+  options: RecommendationReadOptions = {},
 ): Promise<PublicAiRecommendation | null> {
   // The coach's screen polls this while a draft runs: a hung one ends here as 'timeout'.
   await expireStaleRecommendations({ coachingId, type });
   const doc = await AiRecommendation.findOne({ coachingId, type }).sort({ createdAt: -1, _id: -1 }).lean<LeanRecommendation>();
-  return doc ? toPublicRecommendation(doc, language) : null;
+  return doc ? toPublicRecommendation(doc, language, options) : null;
 }
 
-export async function getRecommendation(coachingId: string, id: string, language: Language): Promise<PublicAiRecommendation | null> {
+export async function getRecommendation(
+  coachingId: string,
+  id: string,
+  language: Language,
+  options: RecommendationReadOptions = {},
+): Promise<PublicAiRecommendation | null> {
   const doc = await AiRecommendation.findOne({ _id: id, coachingId }).lean<LeanRecommendation>();
-  return doc ? toPublicRecommendation(doc, language) : null;
+  return doc ? toPublicRecommendation(doc, language, options) : null;
 }
 
 export async function presentRecommendation(doc: LeanRecommendation, language: Language): Promise<PublicAiRecommendation> {

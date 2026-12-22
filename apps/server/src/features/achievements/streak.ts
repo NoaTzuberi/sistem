@@ -7,7 +7,9 @@ import { addDays, weekStartOf } from '../plans/planWeek';
  *
  * - A week COUNTS when done / planned reaches the completion ratio (config, default 1).
  * - A week BREAKS the streak when it has ended without counting.
- * - Weeks without a published plan (or with no workouts) are neutral: skipped.
+ * - Weeks without a published plan (or with no workouts) are neutral: skipped — unless she did one of her own
+ *   activities that week (owner, 2026-12-22): then the week counts (activityStreakWeeks). A plan week is never
+ *   filled in by activities: only the coach's workouts complete it.
  * - The week in progress never breaks it — she can still finish it.
  */
 
@@ -15,10 +17,10 @@ const LAST_DAY_OFFSET = 6;
 // ratio × planned can land a hair above a whole number (0.7 × 10).
 const RATIO_EPSILON = 1e-9;
 
-/** When a workout of the week was first done. */
+/** When a workout of the week was first done (or, in a week without a plan, her first done activity: no log). */
 export interface DoneWorkout {
   at: Date;
-  logId: string;
+  logId: string | null;
 }
 
 export interface PlanWeek {
@@ -85,4 +87,22 @@ export function perfectWeeks(weeks: PlanWeek[]): (DoneWorkout & { weekStartDate:
     const reached = weekReachedAt(week, 1);
     return reached ? [{ ...reached, weekStartDate: week.weekStartDate }] : [];
   });
+}
+
+/**
+ * Her own activities in the streak (owner, 2026-12-22): every week WITHOUT a plan (planned 0 / none) in which she
+ * marked at least one activity done becomes a counting week (planned 1, done = her first done activity). Weeks with a
+ * plan are left as they are. Returns the plan weeks plus these weeks.
+ */
+export function withActivityWeeks(planWeeks: PlanWeek[], activityDays: readonly { date: string; at: Date }[]): PlanWeek[] {
+  const planned = new Set(planWeeks.filter((week) => week.planned > 0).map((week) => week.weekStartDate));
+  const firstByWeek = new Map<string, Date>();
+  for (const day of activityDays) {
+    const week = weekStartOf(day.date);
+    if (planned.has(week)) continue;
+    const current = firstByWeek.get(week);
+    if (!current || day.at < current) firstByWeek.set(week, day.at);
+  }
+  const activityWeeks: PlanWeek[] = [...firstByWeek].map(([weekStartDate, at]) => ({ weekStartDate, planned: 1, done: [{ at, logId: null }] }));
+  return [...planWeeks.filter((week) => week.planned > 0), ...activityWeeks];
 }

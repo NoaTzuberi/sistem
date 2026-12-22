@@ -46,6 +46,8 @@ export interface AchievementHistory {
   bodyDays: BodyDayFact[];
   /** Her published plans. */
   planWeeks: PlanWeek[];
+  /** The streak's weeks: her plan weeks + weeks without a plan in which she did one of her own activities (streak.ts). */
+  streakWeeks: PlanWeek[];
 }
 
 /** The tunable numbers of the rules (ACHIEVEMENT_CONFIG). */
@@ -104,13 +106,13 @@ export const METRICS = {
 
   /** The streak length each time a week counted. */
   streakWeeks: (history: AchievementHistory, config: AchievementRuleConfig) =>
-    computeStreak(history.planWeeks, history.today, config.streakWeekCompletionRatio).points.map(
-      (point): MetricPoint => ({ at: point.at, value: point.value, sourceLogId: point.logId }),
+    computeStreak(history.streakWeeks, history.today, config.streakWeekCompletionRatio).points.map(
+      (point): MetricPoint => ({ at: point.at, value: point.value, ...(point.logId ? { sourceLogId: point.logId } : {}) }),
     ),
 
   perfectWeeks: (history: AchievementHistory) =>
     perfectWeeks(history.planWeeks).map(
-      (week, index): MetricPoint => ({ at: week.at, value: index + 1, sourceLogId: week.logId, qualifier: week.weekStartDate }),
+      (week, index): MetricPoint => ({ at: week.at, value: index + 1, ...(week.logId ? { sourceLogId: week.logId } : {}), qualifier: week.weekStartDate }),
     ),
 
   /** A workout done at least `comebackGapDays` after the one before it (a first ever workout is no comeback). */

@@ -61,7 +61,7 @@ export const DIET_TAG_IDS = [
 // Onboarding "Nutrition & goal" (Phase 13a, v2 in 13a+). Mirrored in the mobile onboarding options.
 export const DIET_TYPE_IDS = ['none', 'vegetarian', 'vegan', 'pescatarian'] as const satisfies readonly DietType[];
 export const DIET_STYLE_IDS = ['keto_low_carb', 'intermittent_fasting', 'other'] as const satisfies readonly DietStyleId[];
-export const RELIGIOUS_IDS = ['kosher', 'halal'] as const satisfies readonly ReligiousId[];
+export const RELIGIOUS_IDS = ['kosher'] as const satisfies readonly ReligiousId[];
 export const INTOLERANCE_IDS = ['lactose_free', 'gluten_free', 'celiac', 'low_fodmap', 'other'] as const satisfies readonly IntoleranceId[];
 export const ALLERGY_IDS = [
   'dairy',
@@ -96,8 +96,6 @@ export const DIET_TYPE_EXCLUDED_TAGS: Record<DietType, readonly DietTag[]> = {
 
 export const RELIGIOUS_EXCLUDED_TAGS: Record<ReligiousId, readonly DietTag[]> = {
   kosher: ['pork', 'shellfish'],
-  // Halal slaughter can't be told from a food item — the coach reads her details.
-  halal: ['pork', 'alcohol'],
 };
 
 export const INTOLERANCE_TAG: Record<IntoleranceId, DietTag | null> = {

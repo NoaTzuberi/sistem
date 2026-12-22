@@ -15,6 +15,7 @@ import type {
   NutritionPlanView,
   NutritionPreferences,
   NutritionTemplate,
+  PortionGroup,
   SaveNutritionPlanPayload,
   TraineeNutritionPlanResponse,
 } from '@sistem/types';
@@ -150,7 +151,7 @@ export function storedOverrides(target: Pick<NutritionPlanDocument['calorieTarge
 
 /** What a version / working copy holds that the trainee can see — compared to detect changes. */
 function publishableContent(
-  plan: Pick<NutritionPlanDocument, 'meals' | 'tips' | 'waterGoalMl' | 'proteinGramsTarget' | 'introMessage' | 'introTip' | 'mode' | 'dailyPortions' | 'vegetablesFree'>,
+  plan: Pick<NutritionPlanDocument, 'meals' | 'tips' | 'waterGoalMl' | 'proteinGramsTarget' | 'showPortionKcal' | 'introMessage' | 'introTip' | 'mode' | 'dailyPortions' | 'vegetablesFree'>,
 ): string {
   return JSON.stringify({
     mode: resolvePlanMode(plan),
@@ -162,6 +163,7 @@ function publishableContent(
     tip: plan.introTip ?? null,
     waterGoalMl: plan.waterGoalMl ?? null,
     proteinGramsTarget: plan.proteinGramsTarget ?? null,
+    showPortionKcal: plan.showPortionKcal ?? false,
   });
 }
 
@@ -216,6 +218,7 @@ function toCoachPlan(plan: LeanPlan, config: NutritionConfig, latest: LeanVersio
     introTip: plan.introTip ?? null,
     waterGoalMl: plan.waterGoalMl ?? null,
     proteinGramsTarget: plan.proteinGramsTarget ?? null,
+    showPortionKcal: plan.showPortionKcal ?? false,
     templateId: plan.templateId ? String(plan.templateId) : null,
     publishedVersion: plan.publishedVersion,
     publishedAt: plan.publishedAt ? plan.publishedAt.toISOString() : null,
@@ -280,7 +283,14 @@ export function buildPlanView(
     swaps: groupSwaps(swapFoods),
     ...(includeWater ? { waterGoalMl: version.waterGoalMl ?? null } : {}),
     proteinGramsTarget: version.proteinGramsTarget ?? null,
+    // The only calorie numbers a trainee ever gets — when the coach turned them on (the caps published with it).
+    // Left out entirely when off: then her view carries no calorie data at all.
+    ...(version.showPortionKcal ? { portionKcal: portionKcalOf(version.groupKcal) } : {}),
   };
+}
+
+function portionKcalOf(groupKcal: Record<FoodGroup, number>): Record<PortionGroup, number> {
+  return { protein: groupKcal.protein, carb: groupKcal.carb, fat: groupKcal.fat, snack: groupKcal.snack ?? 0 };
 }
 
 async function findActiveRecipeIds(coachId: string, meals: readonly NutritionMeal[]): Promise<Set<string>> {
@@ -441,6 +451,7 @@ export async function saveCoachNutritionPlan(
   if (input.vegetablesFree !== undefined) plan.set('vegetablesFree', input.vegetablesFree);
   if (input.waterGoalMl !== undefined) plan.set('waterGoalMl', input.waterGoalMl);
   if (input.proteinGramsTarget !== undefined) plan.set('proteinGramsTarget', input.proteinGramsTarget);
+  if (input.showPortionKcal !== undefined) plan.set('showPortionKcal', input.showPortionKcal);
   if (input.aiRecommendationId !== undefined) plan.set('aiRecommendationId', input.aiRecommendationId);
   plan.markModified('calorieTarget.suggestion');
   await plan.save();
@@ -506,6 +517,7 @@ export async function publishCoachNutritionPlan(traineeId: string, coachId: stri
       introTip: plan.introTip ?? null,
       waterGoalMl: plan.waterGoalMl ?? null,
       proteinGramsTarget: plan.proteinGramsTarget ?? null,
+      showPortionKcal: plan.showPortionKcal ?? false,
       groupKcal: config.groupKcal,
       mealKcal: kcal.meals.map((meal) => ({ mealId: meal.mealId, kcal: meal.kcal })),
       dayKcal,

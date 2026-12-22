@@ -11,6 +11,13 @@ import {
 import { parseRecommendationType, validateRecommendationIdParam } from './aiRecommendation.validation';
 import { findSplit, getEffectiveTrainingConfig } from '../trainingSplits/trainingSplit.service';
 import { requestLanguage, sendError, translate } from '../../i18n';
+import { User, hasRole } from '../users/user.model';
+
+/** Admins (also when coaching) see a failed draft's sanitized provider reason ("פרטים טכניים"); coaches never do. */
+async function readOptionsFor(req: AuthenticatedRequest) {
+  const user = await User.findById(req.userId).select('roles').lean();
+  return { technical: Boolean(user && hasRole(user, 'admin')) };
+}
 
 // Coach-only (mounted on /api/coach behind requireRole('coach') + loadCoachTrainee).
 // No trainee route reads recommendations: an AI draft reaches her only as a plan the
@@ -24,7 +31,7 @@ export async function getLatestTraineeRecommendation(req: AuthenticatedRequest, 
   }
   const unavailable = aiUnavailableReason();
   const body: AiRecommendationLatest = {
-    recommendation: await getLatestRecommendation(req.coachingId!, type, requestLanguage(req)),
+    recommendation: await getLatestRecommendation(req.coachingId!, type, requestLanguage(req), await readOptionsFor(req)),
     unavailableReason: unavailable ? translate(requestLanguage(req), unavailable) : null,
   };
   res.status(200).json(body);
@@ -36,7 +43,12 @@ export async function getTraineeRecommendation(req: AuthenticatedRequest, res: R
     sendError(res, 400, validationError);
     return;
   }
-  const recommendation = await getRecommendation(req.coachingId!, String(req.params.recommendationId), requestLanguage(req));
+  const recommendation = await getRecommendation(
+    req.coachingId!,
+    String(req.params.recommendationId),
+    requestLanguage(req),
+    await readOptionsFor(req),
+  );
   if (!recommendation) {
     sendError(res, 404, 'ai_recommendation_not_found');
     return;

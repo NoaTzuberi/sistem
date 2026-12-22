@@ -70,6 +70,8 @@ const nutritionPlanSchema = new Schema<NutritionPlanDocument>(
     waterGoalMl: { type: Number, min: 0, default: null },
     // The coach's daily protein goal in grams (owner, 2026-10-28); null = none.
     proteinGramsTarget: { type: Number, min: 1, default: null },
+    // "Show the trainee calories per portion" (owner, 2026-12-22): off by default, copied into each version.
+    showPortionKcal: { type: Boolean, default: false },
     templateId: { type: Schema.Types.ObjectId, ref: 'Template', default: null },
     // The AI nutrition draft the meals were loaded from (13c). Coach-only: never copied
     // into a version, never sent to the trainee.
@@ -107,6 +109,7 @@ const nutritionPlanVersionSchema = new Schema<NutritionPlanVersionDocument>(
     waterGoalMl: { type: Number, min: 0, default: null },
     // The coach's daily protein goal in grams (owner, 2026-10-28); null = none.
     proteinGramsTarget: { type: Number, min: 1, default: null },
+    showPortionKcal: { type: Boolean, default: false },
     groupKcal: { type: Schema.Types.Mixed, required: true },
     mealKcal: {
       type: [new Schema({ mealId: Schema.Types.ObjectId, kcal: Number }, { _id: false })],

@@ -13,7 +13,8 @@ import type { AchievementDocument } from './achievement.types';
 import { ACHIEVEMENT_CONFIG, ACHIEVEMENT_DEFINITIONS } from './achievement.definitions';
 import { resolveProgress, resolveUnlocks } from './achievementEvaluation';
 import type { AchievementHistory } from './achievementMetrics';
-import { computeStreak } from './streak';
+import { computeStreak, withActivityWeeks } from './streak';
+import { listDoneActivityDays } from '../activities/activityDoneDays';
 import type { DoneWorkout, PlanWeek } from './streak';
 
 // Achievements (PRD §7): evaluated on the server after each workout finish, Daily Pump
@@ -38,7 +39,7 @@ export function toPublicAchievement(achievement: LeanAchievement): PublicAchieve
 
 /** Everything the rules read, in one pass. Only her own data. */
 async function loadHistory(traineeId: string, now: Date): Promise<AchievementHistory> {
-  const [user, logs, records, bodyDays, plans] = await Promise.all([
+  const [user, logs, records, bodyDays, plans, activityDays] = await Promise.all([
     User.findById(traineeId).select('timezone').lean(),
     WorkoutLog.find({ traineeId, status: 'completed', finishedAt: { $ne: null } })
       .sort({ finishedAt: 1 })
@@ -47,6 +48,7 @@ async function loadHistory(traineeId: string, now: Date): Promise<AchievementHis
     PersonalRecord.find({ userId: traineeId }).select('logId type date').lean(),
     BodyMetric.find({ traineeId }).select('weight measurements photos.uploadedAt createdAt').lean(),
     Plan.find({ traineeId, status: 'published' }).select('weekStartDate workouts._id').lean(),
+    listDoneActivityDays(traineeId),
   ]);
   const timezone = user?.timezone ?? DEFAULT_TIMEZONE;
 
@@ -94,6 +96,7 @@ async function loadHistory(traineeId: string, now: Date): Promise<AchievementHis
       };
     }),
     planWeeks,
+    streakWeeks: withActivityWeeks(planWeeks, activityDays),
   };
 }
 
@@ -157,7 +160,7 @@ export async function getAchievementOverview(traineeId: string, now: Date = new 
     Achievement.find({ traineeId }).sort({ unlockedAt: -1, _id: -1 }).lean<LeanAchievement[]>(),
   ]);
   const ratio = ACHIEVEMENT_CONFIG.streakWeekCompletionRatio;
-  const streak = computeStreak(history.planWeeks, history.today, ratio);
+  const streak = computeStreak(history.streakWeeks, history.today, ratio);
   const thisWeek = history.planWeeks.find((week) => week.weekStartDate === weekStartOf(history.today) && week.planned > 0);
 
   return {

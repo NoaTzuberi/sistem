@@ -425,7 +425,7 @@ export const he = {
     noCategory: 'ללא קטגוריה',
     dietTypes: { none: 'בלי הגבלות', vegetarian: 'צמחונית', vegan: 'טבעונית', pescatarian: 'פסקטריאנית' },
     dietStyles: { keto_low_carb: 'קטו / דל פחמימות', intermittent_fasting: 'צום לסירוגין', other: 'אחר' },
-    religious: { kosher: 'כשר', halal: 'חלאל' },
+    religious: { kosher: 'כשר' },
     // low_fodmap: the owner's wording (Dec 22) + its helper line, DRAFT.
     intolerances: { lactose_free: 'ללא לקטוז', gluten_free: 'ללא גלוטן', celiac: 'צליאק', low_fodmap: 'רגישות למזונות שגורמים לנפיחות (FODMAP)', other: 'אחר' },
     intoleranceHints: { low_fodmap: 'למשל: בצל, שום, קטניות, חיטה' },
@@ -595,6 +595,25 @@ export const he = {
     daysPerWeek: plural({ one: 'יום אחד בשבוע', two: 'יומיים בשבוע', other: '{count} ימים בשבוע' }),
   },
   // Cardio sessions (docs/design/coach-cardio-builder.html, trainee-cardio.html — the designs' wording).
+  // Her own activities (Dec 22). The questionnaire's activities keep their labels (onboardingOptions.activities);
+  // these are the general list's extra ones — DRAFT, except where the owner's list named them.
+  activities: {
+    extraTypes: {
+      walking: 'הליכה',
+      spinning: 'ספינינג',
+      tennis_padel: 'טניס / פאדל',
+      studio: 'סטודיו',
+      other: 'אחר',
+    },
+    // The owner's wording: the coach sees her activities labelled so; the tile's chip.
+    addedByTrainee: 'נוסף ע״י המתאמנת',
+    external: 'חיצוני',
+    extraTitle: 'פעילויות נוספות',
+    recurring: 'קבוע',
+    doneLabel: 'בוצע',
+    activeDays: plural({ one: 'יום פעיל אחד', two: 'יומיים פעילים', other: '{count} ימים פעילים' }),
+    minutes: '{count} דק׳',
+  },
   cardio: {
     sports: { run: 'ריצה', intervals: 'אינטרוולים', walk: 'הליכה', bike: 'אופניים' },
     metrics: { rpe: 'מאמץ 1–10', pace: 'קצב', speed: 'מהירות', hrZone: 'אזור דופק' },

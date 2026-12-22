@@ -28,7 +28,8 @@ function logs(count: number, firstDay = '2026-01-01', fields: Partial<CompletedL
 }
 
 function history(fields: Partial<AchievementHistory> = {}): AchievementHistory {
-  return { timezone: 'Asia/Jerusalem', today: TODAY, logs: [], personalRecords: [], bodyDays: [], planWeeks: [], ...fields };
+  // The streak reads streakWeeks: without activities they are the plan weeks.
+  return { timezone: 'Asia/Jerusalem', today: TODAY, logs: [], personalRecords: [], bodyDays: [], planWeeks: [], streakWeeks: fields.planWeeks ?? [], ...fields };
 }
 
 function unlocks(h: AchievementHistory, config: AchievementRuleConfig = ACHIEVEMENT_CONFIG) {

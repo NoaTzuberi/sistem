@@ -50,6 +50,7 @@ import {
 } from '../nutrition/nutrition.controller';
 import { getTraineeMealLogs } from '../mealLogs/mealLog.controller';
 import { getTraineeCardioLogs } from '../cardio/cardio.controller';
+import { getTraineeActivities } from '../activities/activity.controller';
 import {
   getMyInvites,
   postPersonalInvite,
@@ -188,3 +189,5 @@ coachRouter.post('/trainees/:traineeId/nutrition-plan/template', loadCoachTraine
 coachRouter.get('/trainees/:traineeId/meal-logs', loadCoachTrainee, getTraineeMealLogs);
 // Her cardio logs (cardio workouts themselves are plan workouts, built in the plan builder).
 coachRouter.get('/trainees/:traineeId/cardio-logs', loadCoachTrainee, getTraineeCardioLogs);
+// Her own activities (pilates, yoga … added by HER, Dec 22): read-only for the coach.
+coachRouter.get('/trainees/:traineeId/activities', loadCoachTrainee, getTraineeActivities);

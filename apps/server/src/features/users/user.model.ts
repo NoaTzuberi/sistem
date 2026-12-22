@@ -8,6 +8,7 @@ import {
   DEFAULT_ONBOARDING_STATUS,
   DEFAULT_TIMEZONE,
   PUSH_PLATFORM_IDS,
+  REST_LIMITS,
 } from './users.constants';
 import { isValidTimezone } from './timezone';
 import { LANGUAGE_IDS } from './units';
@@ -24,6 +25,8 @@ interface UserPreferences {
   language?: 'he' | 'en';
   /** Which side of the app a coach who is also a trainee uses (users/appMode.ts). Unset = coach. */
   appMode?: AppMode;
+  /** Her rest between sets when the coach set none (Settings, 2026-12-22). Unset = REST_DEFAULT_SEC. */
+  restDefaultSec?: number | null;
 }
 
 export interface PushToken {
@@ -71,6 +74,7 @@ const preferencesSchema = new Schema<UserPreferences>(
     },
     language: { type: String, enum: LANGUAGE_IDS },
     appMode: { type: String, enum: APP_MODE_IDS },
+    restDefaultSec: { type: Number, min: REST_LIMITS.minSec, max: REST_LIMITS.maxSec, default: null },
   },
   { _id: false },
 );

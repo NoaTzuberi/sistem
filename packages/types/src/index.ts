@@ -51,6 +51,11 @@ export interface AuthUser {
   appMode: AppMode | null;
   /** She holds both the coach and the trainee role: the Profile shows the mode switch. */
   canSwitchAppMode: boolean;
+  /**
+   * Her rest between sets when the coach set none (seconds, 15–300 in 15 s steps; Settings). The server fills the
+   * default (45 s, owner 2026-12-22).
+   */
+  restDefaultSec: number;
   createdAt: string;
 }
 
@@ -154,6 +159,8 @@ export interface UpdatePreferencesPayload {
   language?: Language;
   /** Only for someone with both roles; the server refuses a side her roles don't allow. */
   appMode?: AppMode;
+  /** Her default rest between sets (15–300 s, 15 s steps); null = back to the default (45 s). */
+  restDefaultSec?: number | null;
 }
 
 /** The questionnaire answers — the same shape ATLAS stored in User.profile. */
@@ -188,7 +195,8 @@ export type TrainingExperience = 'new' | 'some' | 'experienced';
 export type DietType = 'none' | 'vegetarian' | 'vegan' | 'pescatarian';
 /** Combinable with the diet type. */
 export type DietStyleId = 'keto_low_carb' | 'intermittent_fasting' | 'other';
-export type ReligiousId = 'kosher' | 'halal';
+/** Halal was removed (owner, 2026-12-22): old answers drop it when read. */
+export type ReligiousId = 'kosher';
 export type IntoleranceId = 'lactose_free' | 'gluten_free' | 'celiac' | 'low_fodmap' | 'other';
 /** Each one (except other) matches a food diet tag; "gluten" = gluten / wheat. */
 export type AllergyId = 'dairy' | 'eggs' | 'peanuts' | 'tree_nuts' | 'sesame' | 'soy' | 'gluten' | 'fish' | 'shellfish' | 'other';
@@ -1580,7 +1588,8 @@ interface AiRecommendationBase {
   /** The model that produced the draft (or the last one tried). */
   model: string | null;
   attemptCount: number;
-  error: { code: string; message: string } | null;
+  /** `technical`: admins only — the provider's sanitized status + message (never the key, prompt or trainee data). */
+  error: { code: string; message: string; technical?: string | null } | null;
 }
 
 export interface AiTrainingRecommendation extends AiRecommendationBase {
@@ -2245,6 +2254,8 @@ export interface SaveNutritionPlanPayload {
   waterGoalMl?: number | null;
   /** The coach's daily protein goal in grams (whole, 1–400); null clears; omitted keeps. */
   proteinGramsTarget?: number | null;
+  /** Show the trainee "up to X kcal per portion" above her portion cells (owner, 2026-12-22; off by default). Omitted keeps. */
+  showPortionKcal?: boolean;
   /** Links the plan to the AI nutrition draft it was loaded from (13c); null clears; omitted keeps. */
   aiRecommendationId?: string | null;
 }
@@ -2287,6 +2298,8 @@ export interface CoachNutritionPlan {
   waterGoalMl: number | null;
   /** The coach's daily protein goal in grams; null = none (no per-portion protein value exists to compute one). */
   proteinGramsTarget: number | null;
+  /** The trainee sees "up to X kcal per portion" (the group caps of the published version). Off by default. */
+  showPortionKcal: boolean;
   templateId: string | null;
   /** 0 = never published. */
   publishedVersion: number;
@@ -2332,7 +2345,7 @@ export interface NutritionViewMeal {
   options: { id: string; label: string; lines: NutritionViewLine[] }[];
 }
 
-/** A published version as the trainee (and coach mode) shows it. No calorie numbers. */
+/** A published version as the trainee (and coach mode) shows it. No calorie numbers — except `portionKcal` when the coach opts in. */
 export interface NutritionPlanView {
   version: number;
   publishedAt: string;
@@ -2354,6 +2367,11 @@ export interface NutritionPlanView {
   waterGoalMl?: number | null;
   /** The coach's daily protein goal in grams; null = none (show nothing). */
   proteinGramsTarget: number | null;
+  /**
+   * The cap per portion of each group ("up to X kcal per portion"), only when the coach turned it on for this
+   * version (owner, 2026-12-22); missing = off (no calorie data is sent). The values published with the version.
+   */
+  portionKcal?: Record<PortionGroup, number>;
 }
 
 /** GET /nutrition-plan (trainee). */
@@ -2514,3 +2532,5 @@ export * from './accounts';
 // Coach mode Phase B: reactions + messages.
 export * from './coachConnect';
 import type { ReactionId, ReactionTargetType } from './coachConnect';
+// Her own activities (Dec 22).
+export * from './activities';

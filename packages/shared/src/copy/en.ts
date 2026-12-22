@@ -413,7 +413,7 @@ export const en: CopyShape<typeof he> = {
     noCategory: 'No category',
     dietTypes: { none: 'No restrictions', vegetarian: 'Vegetarian', vegan: 'Vegan', pescatarian: 'Pescatarian' },
     dietStyles: { keto_low_carb: 'Keto / low-carb', intermittent_fasting: 'Intermittent fasting', other: 'Other' },
-    religious: { kosher: 'Kosher', halal: 'Halal' },
+    religious: { kosher: 'Kosher' },
     intolerances: { lactose_free: 'Lactose-free', gluten_free: 'Gluten-free', celiac: 'Celiac', low_fodmap: 'Sensitive to foods that cause bloating (FODMAP)', other: 'Other' },
     intoleranceHints: { low_fodmap: 'e.g. onion, garlic, legumes, wheat' },
     allergies: {
@@ -580,6 +580,22 @@ export const en: CopyShape<typeof he> = {
     free: 'Free (no slots)',
     coachToConfirm: 'Coach to confirm',
     daysPerWeek: plural({ one: '{count} day a week', other: '{count} days a week' }),
+  },
+  activities: {
+    extraTypes: {
+      walking: 'Walking',
+      spinning: 'Spinning',
+      tennis_padel: 'Tennis / padel',
+      studio: 'Studio',
+      other: 'Other',
+    },
+    addedByTrainee: 'Added by the trainee',
+    external: 'External',
+    extraTitle: 'Extra activities',
+    recurring: 'Recurring',
+    doneLabel: 'Done',
+    activeDays: plural({ one: '1 active day', other: '{count} active days' }),
+    minutes: '{count} min',
   },
   cardio: {
     sports: { run: 'Run', intervals: 'Intervals', walk: 'Walk', bike: 'Bike' },

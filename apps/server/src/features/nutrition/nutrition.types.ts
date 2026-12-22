@@ -107,6 +107,8 @@ export interface NutritionPlanDocument {
   waterGoalMl?: number | null;
   /** The coach's daily protein goal (g); null = none. */
   proteinGramsTarget?: number | null;
+  /** The trainee sees "up to X kcal per portion" (owner, 2026-12-22); null / missing = off. */
+  showPortionKcal?: boolean | null;
   templateId?: Types.ObjectId | null;
   /** 13c: coach-only link to the AI draft the meals came from. */
   aiRecommendationId?: Types.ObjectId | null;
@@ -135,6 +137,8 @@ export interface NutritionPlanVersionDocument {
   waterGoalMl?: number | null;
   /** The coach's daily protein goal (g); null = none. */
   proteinGramsTarget?: number | null;
+  /** The trainee sees "up to X kcal per portion" (from groupKcal); null / missing = off. */
+  showPortionKcal?: boolean | null;
   /** The group values and kcal at publish time, so a later config change never rewrites history. */
   groupKcal: Record<FoodGroup, number>;
   mealKcal: { mealId: Types.ObjectId; kcal: number }[];

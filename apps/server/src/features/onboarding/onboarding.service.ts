@@ -21,6 +21,7 @@ import { parsePhoneValue } from '../users/phone';
 import { localDateString } from '../plans/planWeek';
 import { recordOnboardingWeight } from '../bodyMetrics/bodyMetric.service';
 import { PLAN_WAIT_MS } from './onboarding.constants';
+import { ALLERGY_IDS, DIET_STYLE_IDS, INTOLERANCE_IDS, RELIGIOUS_IDS } from '../nutrition/nutrition.constants';
 import { OnboardingResponse } from './onboardingResponse.model';
 import type { OnboardingAnswersFields, OnboardingResponseDocument, WeightGoalFields } from './onboardingResponse.model';
 import { LocalizedError } from '../../i18n';
@@ -48,8 +49,14 @@ function toPublicAnswers(answers: OnboardingAnswersFields): OnboardingAnswers {
   };
 }
 
-function toPublicItems<T extends string>(items: readonly PreferenceItem<T>[] | undefined): PreferenceItem<T>[] {
-  return (items ?? []).map((item) => ({ id: item.id, ...(item.details ? { details: item.details } : {}) }));
+/**
+ * Only ids that still exist: an option removed later (halal, owner 2026-12-22) is dropped when read — no migration,
+ * the next save of the step stores the answers without it.
+ */
+function toPublicItems<T extends string>(items: readonly PreferenceItem<T>[] | undefined, known: readonly T[]): PreferenceItem<T>[] {
+  return (items ?? [])
+    .filter((item) => known.includes(item.id))
+    .map((item) => ({ id: item.id, ...(item.details ? { details: item.details } : {}) }));
 }
 
 /** Her nutrition preferences as the API sends them (also read by the nutrition builder). */
@@ -57,10 +64,10 @@ export function toPublicNutritionPreferences(preferences: NutritionPreferences):
   return {
     dietType: preferences.dietType,
     ...(preferences.dietTypeDetails ? { dietTypeDetails: preferences.dietTypeDetails } : {}),
-    dietStyles: toPublicItems(preferences.dietStyles),
-    religious: toPublicItems(preferences.religious),
-    intolerances: toPublicItems(preferences.intolerances),
-    allergies: toPublicItems(preferences.allergies),
+    dietStyles: toPublicItems(preferences.dietStyles, DIET_STYLE_IDS),
+    religious: toPublicItems(preferences.religious, RELIGIOUS_IDS),
+    intolerances: toPublicItems(preferences.intolerances, INTOLERANCE_IDS),
+    allergies: toPublicItems(preferences.allergies, ALLERGY_IDS),
     ...(preferences.foodsLoved ? { foodsLoved: preferences.foodsLoved } : {}),
     ...(preferences.foodsDisliked ? { foodsDisliked: preferences.foodsDisliked } : {}),
     mealsPerDay: preferences.mealsPerDay ?? null,

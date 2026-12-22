@@ -491,6 +491,13 @@ export function parseSaveNutritionPlanPayload(body: unknown, features: Nutrition
     else issues.push(invalid(msg('nutrition_protein_target_invalid', { max: MAX_PROTEIN_GRAMS_TARGET })));
   }
 
+  // Calories per portion for the trainee (owner, 2026-12-22): a boolean; omitted keeps.
+  let showPortionKcal: boolean | undefined;
+  if (body.showPortionKcal !== undefined) {
+    if (typeof body.showPortionKcal === 'boolean') showPortionKcal = body.showPortionKcal;
+    else issues.push(invalid(msg('invalid_body')));
+  }
+
   // The coach's intro: plain text, line breaks kept (only the ends are trimmed).
   let introMessage: string | null | undefined;
   if (body.introMessage !== undefined) {
@@ -551,6 +558,7 @@ export function parseSaveNutritionPlanPayload(body: unknown, features: Nutrition
       ...(vegetablesFree !== undefined ? { vegetablesFree } : {}),
       ...(waterGoalMl !== undefined ? { waterGoalMl } : {}),
       ...(proteinGramsTarget !== undefined ? { proteinGramsTarget } : {}),
+      ...(showPortionKcal !== undefined ? { showPortionKcal } : {}),
       ...(introMessage !== undefined ? { introMessage } : {}),
       ...(introTip !== undefined ? { introTip } : {}),
       ...(aiRecommendationId !== undefined ? { aiRecommendationId } : {}),

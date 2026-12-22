@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { DietTag, FoodItem, NutritionFeatures, NutritionMeal, NutritionPreferences } from '@sistem/types';
 import { DEFAULT_NUTRITION_CONFIG } from '../nutrition.config';
 import { findFoodConflicts, hasKetoConflict, hasKosherConflict } from '../nutritionPreferences';
+import { toPublicNutritionPreferences } from '../../onboarding/onboarding.service';
 import {
   computeNutritionKcal,
   findNutritionPublishIssues,
@@ -54,14 +55,19 @@ describe('preference conflicts', () => {
     expect(findFoodConflicts(tags('shellfish'), prefs({ allergies: [{ id: 'shellfish' }] }))).toHaveLength(1);
   });
 
-  it('religious: kosher rules out pork and shellfish, halal pork and alcohol', () => {
+  it('religious: kosher rules out pork and shellfish; an old halal answer rules out nothing (option removed)', () => {
     const kosher = prefs({ religious: [{ id: 'kosher' }] });
     expect(findFoodConflicts(tags('pork', 'shellfish', 'fish'), kosher).map((reason) => reason.tag)).toEqual(['pork', 'shellfish']);
-    const halal = prefs({ religious: [{ id: 'halal', details: 'halal meat only' }] });
-    expect(findFoodConflicts(tags('pork', 'alcohol', 'meat'), halal)).toEqual([
-      { kind: 'religious', tag: 'pork', source: 'halal' },
-      { kind: 'religious', tag: 'alcohol', source: 'halal' },
-    ]);
+    const legacyHalal = prefs({ religious: [{ id: 'halal' as 'kosher', details: 'halal meat only' }] });
+    expect(findFoodConflicts(tags('pork', 'alcohol', 'meat'), legacyHalal)).toEqual([]);
+  });
+
+  it('drops an old halal answer when her preferences are read', () => {
+    const read = toPublicNutritionPreferences(
+      prefs({ religious: [{ id: 'halal' as 'kosher', details: 'x' }, { id: 'kosher' }], allergies: [{ id: 'eggs' }] }),
+    );
+    expect(read.religious).toEqual([{ id: 'kosher' }]);
+    expect(read.allergies).toEqual([{ id: 'eggs' }]);
   });
 
   it('intolerances: lactose-free → lactose (dairy itself is fine), gluten-free / celiac → gluten, low-FODMAP → high_fodmap', () => {

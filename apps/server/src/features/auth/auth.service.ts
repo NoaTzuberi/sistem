@@ -18,7 +18,7 @@ import { sendDashboardResetEmail, sendPasswordResetEmail } from './email.service
 import { getAppState } from '../users/appState.service';
 import { hasAppModeChoice, resolveAppMode } from '../users/appMode';
 import { isValidTimezone } from '../users/timezone';
-import { DEFAULT_TIMEZONE } from '../users/users.constants';
+import { DEFAULT_TIMEZONE, REST_DEFAULT_SEC } from '../users/users.constants';
 import { toPublicAvatar } from '../users/avatar';
 import { resolveLanguage, resolveUnits } from '../users/units';
 import { LocalizedError } from '../../i18n';
@@ -74,6 +74,7 @@ export async function toPublicUser(user: UserDocument & { _id: unknown }): Promi
     phone: user.phone ?? null,
     appMode: resolveAppMode(user.roles, user.preferences?.appMode),
     canSwitchAppMode: hasAppModeChoice(user.roles),
+    restDefaultSec: user.preferences?.restDefaultSec ?? REST_DEFAULT_SEC,
     createdAt: user.createdAt.toISOString(),
   };
 }

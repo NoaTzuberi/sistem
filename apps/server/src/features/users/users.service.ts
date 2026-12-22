@@ -39,11 +39,12 @@ export async function updateUserPreferences(userId: string, payload: UpdatePrefe
     if (!current) throw new UserNotFoundError('user_not_found');
     if (!canUseAppMode(current.roles, payload.appMode)) throw new AppModeNotAllowedError('app_mode_not_allowed');
   }
-  const $set: Record<string, string> = {};
+  const $set: Record<string, string | number | null> = {};
   if (payload.units?.weight) $set['preferences.units.weight'] = payload.units.weight;
   if (payload.units?.length) $set['preferences.units.length'] = payload.units.length;
   if (payload.language) $set['preferences.language'] = payload.language;
   if (payload.appMode) $set['preferences.appMode'] = payload.appMode;
+  if (payload.restDefaultSec !== undefined) $set['preferences.restDefaultSec'] = payload.restDefaultSec;
   const user = await User.findByIdAndUpdate(userId, { $set }, { returnDocument: 'after', runValidators: true });
   if (!user) {
     throw new UserNotFoundError('user_not_found');

@@ -396,6 +396,8 @@ describe('onboarding (OnboardingResponse)', () => {
         api.request('PATCH', '/onboarding', { token: trainee.token, body: { step: stepId, answers: { nutritionPreferences } } });
       expect((await save({ ...PREFERENCES, dietType: 'keto' })).status).toBe(400);
       expect((await save({ ...PREFERENCES, religious: [{ id: 'jain' }] })).status).toBe(400);
+      // Removed option (2026-12-22): a new save may not pick it.
+      expect((await save({ ...PREFERENCES, religious: [{ id: 'halal' }] })).status).toBe(400);
       expect((await save({ ...PREFERENCES, allergies: ['tree_nuts'] })).status).toBe(400);
       expect((await save({ ...PREFERENCES, allergies: [{ id: 'other' }] })).status).toBe(400);
       expect((await save({ ...PREFERENCES, intolerances: [{ id: 'celiac', details: 'x'.repeat(301) }] })).status).toBe(400);

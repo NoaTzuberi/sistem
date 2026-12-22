@@ -98,3 +98,8 @@ export const DEFAULT_ONBOARDING_STATUS = 'not_started';
 export const DEFAULT_TIMEZONE = 'Asia/Jerusalem';
 
 export const PUSH_PLATFORM_IDS = ['ios', 'android'] as const;
+
+/** Rest between sets when neither the coach nor she chose one (owner, 2026-12-22). Mirrored in the mobile sessionConfig. */
+export const REST_DEFAULT_SEC = 45;
+/** Her rest choices (Settings default and the rest sheet): 15 s – 5 min, in 15 s steps. */
+export const REST_LIMITS = { minSec: 15, maxSec: 300, stepSec: 15 } as const;
