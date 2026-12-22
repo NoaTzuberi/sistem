@@ -40,3 +40,6 @@ CLAUDE.md
 
 # Static design previews (local only)
 docs/design-preview/
+
+# Phase-report screenshots (before / after) — kept locally, not in the repo
+docs/phase-reports/screens-*/
