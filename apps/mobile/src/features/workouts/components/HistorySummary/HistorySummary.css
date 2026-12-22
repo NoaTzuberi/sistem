@@ -1,33 +1,48 @@
+/* Three white cards on the soft surface (radius 20, soft shadow): the icon tile, the number, the label. */
 .history-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
   margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* The number on top, its label under it (dt follows dd visually). */
 .history-summary-item {
   display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
   min-width: 0;
+  padding: 14px 12px;
+  border-radius: var(--radius-activity-tile);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-activity-group);
 }
 
-.history-summary-item + .history-summary-item {
-  padding-inline-start: 14px;
-  border-inline-start: var(--border-width-thin) solid var(--color-hairline);
+/* The type's tint with its dark tone (orange = #c75a00 on its tint — no white on a light fill). */
+.history-summary-icon {
+  display: grid;
+  place-items: center;
+  width: var(--size-history-stat-tile);
+  height: var(--size-history-stat-tile);
+  border-radius: var(--radius-activity-field);
+  background-color: var(--act-tint);
+  color: var(--act-ink);
 }
 
 .history-summary-value {
   margin: 0;
   font-family: var(--font-num);
-  font-size: var(--text-history-stat);
+  font-size: var(--text-history-stat-card);
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
-  line-height: 0.95;
+  line-height: 0.9;
+  color: var(--color-ink);
 }
 
 .history-summary-label {
-  margin-block-start: var(--space-1);
   font-size: var(--text-xs);
+  line-height: 1.25;
   color: var(--color-text-muted);
 }

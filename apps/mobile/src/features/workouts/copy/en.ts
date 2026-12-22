@@ -193,6 +193,7 @@ export const en: CopyShape<typeof he> = {
     allWorkouts: "This week's workouts",
     cardioBlocks: plural({ one: '{count} block', other: '{count} blocks' }),
     cardioStripLabel: plural({ one: '{count} block, intensity up to {max}', other: '{count} blocks, intensity up to {max}' }),
+    nextWeekLocked: 'Your coach is preparing it. It opens when she publishes it',
     moreToMove: 'Want to move more?',
     freeEntryText: 'From scratch, repeat a past workout or by muscle. Saved to your history',
   },
@@ -289,8 +290,13 @@ export const en: CopyShape<typeof he> = {
     minutesUnit: 'min',
     rating: 'Rated {value} of 5',
     emptyMonth: 'No workouts this month.',
-    emptyDay: 'No workouts on this day.',
-    clearDay: 'Show the whole month',
+    // Dec 23 (DRAFT): the month line, the streak chip, a tapped rest day.
+    monthLine: '{count} · {days} · {minutes}',
+    activeDayCount: plural({ one: '1 active day', two: '2 active days', other: '{count} active days' }),
+    minutesCount: '{count} min',
+    streak: plural({ one: '1-week streak', two: '2-week streak', other: '{count}-week streak' }),
+    restDay: 'Rest day',
+    weekBar: 'Workout time vs the week before',
   },
   // The workout player + summary redesign (docs/design/trainee-workout-player.html, direction B).
   player: {

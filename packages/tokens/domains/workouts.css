@@ -86,8 +86,12 @@
   --up-next-glow: 220px;
   --up-next-grid-step: 40px;
   --cta-height: 54px;            /* The pink start button */
-  --log-bar-width: 6px;          /* A log row's color bar */
-  --log-bar-height: 40px;
+  --size-log-tile: 40px;         /* A log row's start tile (letter / icon), Dec 23 */
+  --size-history-stat-tile: 36px; /* A history stat card's icon tile */
+  --text-history-stat-card: 36px; /* A history stat card's number (Barlow Condensed) */
+  --size-calendar-dot: 5px;      /* A history calendar day's dot (free / her own workouts) */
+  --size-calendar-pr: 14px;      /* The star badge on a day with a record */
+  --size-week-bar: 4px;          /* A log week's minutes bar */
   --rating-dot: 5px;
 
   /* Workout detail, workout log, interval timer (direction B, design group 1). */

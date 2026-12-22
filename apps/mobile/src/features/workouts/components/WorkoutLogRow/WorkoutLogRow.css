@@ -1,11 +1,14 @@
+/* A white card on the soft surface (no divider lines, no side bar). */
 .workout-log-row {
   display: grid;
-  grid-template-columns: var(--log-bar-width) minmax(0, 1fr) auto;
+  grid-template-columns: var(--size-log-tile) minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
   min-height: var(--touch-target-min);
-  padding-block: var(--space-3);
-  border-block-end: var(--border-width-thin) solid var(--color-hairline);
+  padding: 12px 14px;
+  border-radius: var(--radius-activity-tile);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-activity-group);
   color: var(--color-ink);
   text-decoration: none;
   transition: transform var(--transition-press) var(--ease-press);
@@ -16,21 +19,25 @@
   transform: scale(var(--press-scale));
 }
 
-.workout-log-row-bar {
-  width: var(--log-bar-width);
-  height: var(--log-bar-height);
-  border-radius: var(--radius-round);
-  background-color: var(--workout-color);
+/* The start tile: the plan workout's letter in its color on its soft tint. */
+.workout-log-row-tile {
+  display: grid;
+  place-items: center;
+  width: var(--size-log-tile);
+  height: var(--size-log-tile);
+  border-radius: var(--radius-activity-field);
+  background-color: var(--workout-color-soft);
+  color: var(--workout-color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1;
 }
 
-/* Free (not from the plan): an ink outline. A workout gone from her plans: plain ink. */
-.workout-log-row-free .workout-log-row-bar {
-  background-color: var(--color-card);
-  box-shadow: inset 0 0 0 1.5px var(--color-ink);
-}
-
-.workout-log-row-unplanned .workout-log-row-bar {
-  background-color: var(--color-ink);
+/* Free (not from the plan) or a workout gone from her plans: a dumbbell in ink on the soft fill. */
+.workout-log-row-free .workout-log-row-tile,
+.workout-log-row-unplanned .workout-log-row-tile {
+  background-color: var(--activity-soft);
+  color: var(--color-ink);
 }
 
 .workout-log-row-main {

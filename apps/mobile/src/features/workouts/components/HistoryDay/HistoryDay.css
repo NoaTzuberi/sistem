@@ -1,0 +1,40 @@
+.history-day {
+  margin-block-start: var(--space-3);
+  animation: history-day-in var(--transition-base) var(--ease-press) both;
+}
+
+@keyframes history-day-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.history-day-title {
+  margin: 0 var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+
+.history-day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A day without workouts: one calm line. */
+.history-day-rest {
+  margin: 0 var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-day {
+    animation: none;
+  }
+}

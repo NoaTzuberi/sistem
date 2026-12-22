@@ -198,6 +198,7 @@ export const he = {
     allWorkouts: 'כל האימונים השבוע',
     cardioBlocks: plural({ one: 'בלוק אחד', two: '2 בלוקים', other: '{count} בלוקים' }),
     cardioStripLabel: plural({ one: 'בלוק אחד, עצימות עד {max}', two: '2 בלוקים, עצימות עד {max}', other: '{count} בלוקים, עצימות עד {max}' }),
+    nextWeekLocked: 'המאמנת שלך מכינה אותו. הוא ייפתח כשתפרסם',
     moreToMove: 'רוצה לזוז עוד?',
     freeEntryText: 'מאפס, חזרה על אימון קודם או לפי שריר. נשמר בהיסטוריה שלך',
   },
@@ -298,8 +299,13 @@ export const he = {
     minutesUnit: 'דק׳',
     rating: 'דירוג {value} מתוך 5',
     emptyMonth: 'אין אימונים בחודש הזה.',
-    emptyDay: 'אין אימונים ביום הזה.',
-    clearDay: 'הצגת כל החודש',
+    // Dec 23 (DRAFT): the month line, the streak chip, a tapped rest day.
+    monthLine: '{count} · {days} · {minutes}',
+    activeDayCount: plural({ one: 'יום פעיל אחד', two: '2 ימים פעילים', other: '{count} ימים פעילים' }),
+    minutesCount: '{count} דק׳',
+    streak: plural({ one: 'רצף של שבוע', two: 'רצף של שבועיים', other: 'רצף {count} שבועות' }),
+    restDay: 'יום מנוחה',
+    weekBar: 'זמן האימונים מול השבוע הקודם',
   },
   // The workout player + summary redesign (docs/design/trainee-workout-player.html, direction B).
   // Wording from the design; DRAFT for the owner.

@@ -8,8 +8,6 @@ import { useAuth } from '../../../../services/auth/AuthContext';
 import { OwnCardioList } from '../../../cardio/components/OwnCardioList/OwnCardioList';
 import { useOwnCardioWorkouts } from '../../../cardio/hooks/useOwnCardioWorkouts';
 import { StateMessage } from '../../../../components/common/StateMessage/StateMessage';
-import { Eyebrow } from '../../../../components/common/Eyebrow/Eyebrow';
-import { appCopy } from '../../../../copy';
 import { useStartWorkout } from '../../hooks/useStartWorkout';
 import { useWeekPlan } from '../../hooks/useWeekPlan';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
@@ -37,6 +35,7 @@ import { HistorySummary } from '../HistorySummary/HistorySummary';
 import { MonthCalendar } from '../MonthCalendar/MonthCalendar';
 import { HistoryFilters } from '../HistoryFilters/HistoryFilters';
 import { WorkoutLogGroup } from '../WorkoutLogGroup/WorkoutLogGroup';
+import { HistoryDay } from '../HistoryDay/HistoryDay';
 import { workoutCopy } from '../../copy';
 import { ActivitySheets } from '../../../activities/components/ActivitySheets/ActivitySheets';
 import { useActivityWeek } from '../../../activities/hooks/useActivityWeek';
@@ -59,13 +58,12 @@ const FILTERS: HistoryFilter[] = HISTORY_FILTERS;
  * without data is not drawn.
  */
 interface WorkoutsScreenProps {
-  /** The page puts the shell on the soft surface while the week is empty (AppShell names the screen's edges). */
-  onEmptyWeekChange?: (isEmpty: boolean) => void;
+  /** The page puts the shell on the soft surface (an empty week, History) — AppShell names the screen's edges. */
+  onSoftGroundChange?: (isSoft: boolean) => void;
 }
 
-export function WorkoutsScreen({ onEmptyWeekChange }: WorkoutsScreenProps = {}) {
+export function WorkoutsScreen({ onSoftGroundChange }: WorkoutsScreenProps = {}) {
   const copy = useCopy(workoutCopy);
-  const eyebrow = useCopy(appCopy).eyebrow;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tab: WorkoutsTab = params.get(TAB_PARAM) === 'history' ? 'history' : 'plan';
@@ -85,10 +83,12 @@ export function WorkoutsScreen({ onEmptyWeekChange }: WorkoutsScreenProps = {}) 
   const coachingStatus = useAuth().user?.coachingStatus;
   const selfGuided = coachingStatus == null;
   const ownCardio = useOwnCardioWorkouts();
-  // No plan this week (Dec 23): the designed empty state on the soft surface.
-  const isEmptyWeek = tab === 'plan' && Boolean(weekPlan) && !weekPlan?.plan;
+  // No plan this week, or a plan without workouts (Dec 23): the designed empty state on the soft surface.
+  const isEmptyWeek = tab === 'plan' && Boolean(weekPlan) && (!weekPlan?.plan || weekPlan.workouts.length === 0);
   const emptyWeek = useEmptyWeek(weekPlan?.weekStartDate ?? '', coachingStatus, coachName, activities.week);
-  useEffect(() => onEmptyWeekChange?.(isEmptyWeek), [isEmptyWeek, onEmptyWeekChange]);
+  // History (Dec 23) sits on the soft surface too: its stats, calendar and rows are white cards.
+  const isSoftGround = isEmptyWeek || tab === 'history';
+  useEffect(() => onSoftGroundChange?.(isSoftGround), [isSoftGround, onSoftGroundChange]);
 
   // History: loaded the first time the tab opens, then kept.
   const [historySeen, setHistorySeen] = useState(tab === 'history');
@@ -205,20 +205,14 @@ export function WorkoutsScreen({ onEmptyWeekChange }: WorkoutsScreenProps = {}) 
             </>
           ) : (
             <>
-              {weekPlan.workouts.length === 0 ? (
-                <div className="workouts-empty">
-                  <StateMessage>{copy.list.noWorkoutsInPlan}</StateMessage>
-                </div>
-              ) : (
-                <UpNextCard
+              <UpNextCard
                   next={weekPlan.next}
                   onStart={() => weekPlan.next && start(weekPlan.next)}
                   onPreview={() => weekPlan.next && setPreview({ planned: weekPlan.next, isNextWeek: false })}
                   isStarting={starter.isStarting}
                   error={preview ? null : starter.error}
-                  onFreeWorkout={openFree}
-                />
-              )}
+                onFreeWorkout={openFree}
+              />
 
               {/* The week: the plan's workouts and her own (Dec 22), each on its day; "+ הוספת אימון" is its last tile. */}
               {weekPlan.workouts.length + occurrences.length > 0 && (
@@ -302,8 +296,8 @@ export function WorkoutsScreen({ onEmptyWeekChange }: WorkoutsScreenProps = {}) 
             </>
           )}
 
-          {/* With a plan: a free workout as an extra (without one, the empty state above offers it). */}
-          {weekPlan.plan && (
+          {/* With a plan: a free workout as an extra (an empty week offers it in its action cards). */}
+          {weekPlan.plan && !isEmptyWeek && (
             <>
               <div className="workouts-section-head">
                 <h2 className="workouts-section-title">
@@ -339,10 +333,7 @@ export function WorkoutsScreen({ onEmptyWeekChange }: WorkoutsScreenProps = {}) 
           ) : (
             <>
               <div className="workouts-section-head">
-                <h2 className="workouts-section-title">
-                  <Eyebrow>{eyebrow.month}</Eyebrow>
-                  {copy.history.monthTitle}
-                </h2>
+                <h2 className="workouts-section-title">{copy.history.monthTitle}</h2>
               </div>
               <MonthCalendar
                 month={shownMonth}
@@ -353,23 +344,17 @@ export function WorkoutsScreen({ onEmptyWeekChange }: WorkoutsScreenProps = {}) 
                 onNext={() => changeMonth(addMonths(shownMonth, 1))}
                 selectedDay={day}
                 onSelectDay={(date) => setDay((current) => (current === date ? null : date))}
+                summary={history.shownSummary}
+                streak={history.streak}
               />
+              {day && <HistoryDay date={day} items={history.dayItems} timeZone={history.timeZone} />}
 
               <div className="workouts-section-head">
-                <h2 className="workouts-section-title">
-                  <Eyebrow>{eyebrow.log}</Eyebrow>
-                  {copy.history.logTitle}
-                </h2>
-                {day && (
-                  <button type="button" className="workouts-section-link" onClick={() => setDay(null)}>
-                    {copy.history.clearDay}
-                  </button>
-                )}
+                <h2 className="workouts-section-title">{copy.history.logTitle}</h2>
               </div>
               <HistoryFilters filters={FILTERS} selected={filter} onSelect={setFilter} />
 
-              {!history.monthHasLogs && !day && <p className="workouts-note">{copy.history.emptyMonth}</p>}
-              {day && history.groups.length === 0 && <p className="workouts-note">{copy.history.emptyDay}</p>}
+              {!history.monthHasLogs && <p className="workouts-note">{copy.history.emptyMonth}</p>}
               {history.groups.map((group) => (
                 <WorkoutLogGroup
                   key={group.weekStartDate}
@@ -387,7 +372,7 @@ export function WorkoutsScreen({ onEmptyWeekChange }: WorkoutsScreenProps = {}) 
   );
 
   return (
-    <div className="workouts-screen" data-ground={isEmptyWeek ? 'soft' : undefined}>
+    <div className="workouts-screen" data-ground={isSoftGround ? 'soft' : undefined}>
       <LargeTitleHeader
         title={copy.list.title}
         action={

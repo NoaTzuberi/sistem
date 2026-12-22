@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react';
+import { IconBarbell, IconCalendar, IconTrophy } from '@tabler/icons-react';
+import type { ActivityColor } from '@sistem/shared';
 import { fill, formatNumber, useCopy, useLanguage } from '@sistem/shared';
 import { formatMonthName, type MonthKey } from '../../data/historyDisplay';
 import { workoutCopy } from '../../copy';
@@ -11,23 +14,28 @@ interface HistorySummaryProps {
   month: MonthKey;
 }
 
-/** Three big numbers with hairlines: workouts in total, this month, personal records. */
+/** Three white cards: workouts in total (pink), this month (purple), personal records (orange) — icon, number, label. */
 export function HistorySummary({ total, inMonth, prs, month }: HistorySummaryProps) {
   const copy = useCopy(workoutCopy);
   const language = useLanguage();
-  const stats = [
-    { value: total, label: copy.history.total },
-    { value: inMonth, label: fill(copy.history.inMonth, { month: formatMonthName(month, language) }) },
-    { value: prs, label: copy.history.prs },
+  const stats: { id: string; value: number; label: string; color: ActivityColor; icon: ReactNode }[] = [
+    { id: 'total', value: total, label: copy.history.total, color: 'pink', icon: <IconBarbell size={18} stroke={2} /> },
+    { id: 'month', value: inMonth, label: fill(copy.history.inMonth, { month: formatMonthName(month, language) }), color: 'purple', icon: <IconCalendar size={18} stroke={2} /> },
+    { id: 'prs', value: prs, label: copy.history.prs, color: 'orange', icon: <IconTrophy size={18} stroke={2} /> },
   ];
   return (
-    <dl className="history-summary">
+    <ul className="history-summary">
       {stats.map((stat) => (
-        <div key={stat.label} className="history-summary-item">
-          <dt className="history-summary-label">{stat.label}</dt>
-          <dd className="history-summary-value">{formatNumber(stat.value, language)}</dd>
-        </div>
+        <li key={stat.id} className="history-summary-item" data-activity-color={stat.color}>
+          <span className="history-summary-icon" aria-hidden="true">
+            {stat.icon}
+          </span>
+          <bdi className="history-summary-value" dir="ltr">
+            {formatNumber(stat.value, language)}
+          </bdi>
+          <span className="history-summary-label">{stat.label}</span>
+        </li>
       ))}
-    </dl>
+    </ul>
   );
 }

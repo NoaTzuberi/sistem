@@ -12,7 +12,10 @@ interface NextWeekLockProps {
   onOpen: (planned: PlannedWorkout) => void;
 }
 
-/** Next week: a calm "opens on Sunday" line until the coach publishes it, then its first workout. */
+/**
+ * Next week, one calm line (no empty box): not published yet → "your coach is preparing it"; published → "opens on
+ * Sunday" and its first workout.
+ */
 export function NextWeekLock({ weekStartDate, firstWorkout, onOpen }: NextWeekLockProps) {
   const copy = useCopy(workoutCopy);
   const language = useLanguage();
@@ -21,7 +24,11 @@ export function NextWeekLock({ weekStartDate, firstWorkout, onOpen }: NextWeekLo
   if (firstWorkout) {
     return (
       <div className="next-week">
-        <p className="next-week-range">{range}</p>
+        <p className="next-week-lock next-week-lock-open">
+          <IconLock size={14} stroke={2} className="next-week-lock-icon" aria-hidden="true" />
+          <bdi className="next-week-lock-range">{range}</bdi>
+          <span className="next-week-lock-note">{copy.emptyWeek.nextWeekOpens}</span>
+        </p>
         <div className="next-week-ticket">
           <WorkoutTicket planned={firstWorkout} onOpen={() => onOpen(firstWorkout)} />
         </div>
@@ -29,12 +36,11 @@ export function NextWeekLock({ weekStartDate, firstWorkout, onOpen }: NextWeekLo
     );
   }
 
-  // Not published yet: one calm line, no empty box.
   return (
     <p className="next-week-lock">
       <IconLock size={14} stroke={2} className="next-week-lock-icon" aria-hidden="true" />
       <bdi className="next-week-lock-range">{range}</bdi>
-      <span className="next-week-lock-note">{copy.emptyWeek.nextWeekOpens}</span>
+      <span className="next-week-lock-note">{copy.plan.nextWeekLocked}</span>
     </p>
   );
 }

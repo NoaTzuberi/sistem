@@ -4,6 +4,7 @@ import { apiClient } from '../api/apiClient';
 // Her own activities (Dec 22) and the coach mode's read-only view of a trainee's.
 export const {
   getActivityWeek,
+  listDoneActivities,
   listActivitySeries,
   createActivity,
   updateActivity,

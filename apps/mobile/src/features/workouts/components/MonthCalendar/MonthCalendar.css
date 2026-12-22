@@ -1,8 +1,51 @@
+.month-calendar {
+  padding: 16px 14px 14px;
+  border-radius: var(--radius-activity-card);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-activity-group);
+}
+
 .month-calendar-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-block-end: 10px;
+  gap: var(--space-2);
+}
+
+.month-calendar-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--space-2);
+  min-width: 0;
+}
+
+/* "רצף 3 שבועות": a small chip beside the month (pink tint, deep ink — no white on a light fill). */
+.month-calendar-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-round);
+  background-color: var(--tint-pink);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-deep);
+}
+
+/* "3 אימונים · 2 ימים פעילים · 45 דק׳" */
+.month-calendar-summary {
+  margin: 2px 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-ink-raised);
+}
+
+.month-calendar-num-text {
+  font-family: var(--font-num);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
 }
 
 .month-calendar-title {
@@ -65,28 +108,24 @@
 
 .month-calendar-cell {
   display: flex;
+  justify-content: center;
 }
 
+/* A day: its number in a circle, the dots under it, a star in the corner on a record day. */
 .month-calendar-day {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 3px;
   width: 100%;
-  aspect-ratio: 1;
-  min-height: 40px;
-  padding: 0;
+  min-height: var(--touch-target-min);
+  padding: 2px 0 4px;
   border: 0;
-  border-radius: var(--radius-calendar-day);
   background: none;
   color: var(--color-ink);
-  font-family: var(--font-num);
-  font-size: var(--text-base);
-  font-weight: var(--font-weight-bold);
-  font-variant-numeric: tabular-nums;
-  transition:
-    transform var(--transition-press) var(--ease-press),
-    box-shadow var(--transition-fast) ease;
+  font: inherit;
+  transition: transform var(--transition-press) var(--ease-press);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -94,52 +133,90 @@ button.month-calendar-day {
   cursor: pointer;
 }
 
-.month-calendar-day-out {
+.month-calendar-number {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-round);
+  font-family: var(--font-num);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--transition-fast) ease,
+    box-shadow var(--transition-fast) ease;
+}
+
+/* Nothing that day: plain but lighter. Days of the next / previous month: fainter still. */
+.month-calendar-day[data-empty] .month-calendar-number {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.month-calendar-day[data-out] {
   opacity: var(--opacity-faint);
 }
 
-/* A workout day: filled with its workout's exact color. */
-.month-calendar-day-has {
-  background-color: var(--workout-color);
-  color: var(--on-pink); /* contrast-ignore: owner — the fill is the exact workout color (2026-10-21) */
+/* A finished plan workout: a filled pink circle, a white number (the solid pink keeps white text readable). */
+.month-calendar-day[data-plan] .month-calendar-number {
+  background-color: var(--solid-pink);
+  color: var(--on-pink);
 }
 
-/* A workout no longer in her plans: plain ink. */
-.month-calendar-day-unplanned {
-  --workout-color: var(--color-ink);
-}
-
-.month-calendar-day-free {
-  background-color: var(--color-card);
-  box-shadow: inset 0 0 0 var(--border-width-medium) var(--color-ink);
-}
-
-.month-calendar-day-today {
+/* Today: ringed. */
+.month-calendar-day[data-today] .month-calendar-number {
   box-shadow: inset 0 0 0 var(--border-width-medium) var(--color-primary);
 }
 
-.month-calendar-day-has.month-calendar-day-today {
+.month-calendar-day[data-today][data-plan] .month-calendar-number {
   box-shadow:
     inset 0 0 0 var(--border-width-medium) var(--color-primary),
     inset 0 0 0 4px var(--color-card);
 }
 
-/* More than one workout that day: a small dot. */
-.month-calendar-day-multi::after {
-  content: '';
-  position: absolute;
-  inset-block-start: 4px;
-  inset-inline-end: 4px;
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-round);
-  background-color: var(--color-card);
-  box-shadow: 0 0 0 1.5px var(--workout-color, var(--color-ink));
+.month-calendar-dots {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  height: var(--size-calendar-dot);
 }
 
-.month-calendar-day[aria-pressed='true'] {
-  transform: scale(1.08);
-  box-shadow: var(--shadow-day-selected);
+.month-calendar-dot {
+  width: var(--size-calendar-dot);
+  height: var(--size-calendar-dot);
+  border-radius: var(--radius-round);
+  background-color: var(--act-fill);
+}
+
+/* A free workout: ink. */
+.month-calendar-dot[data-free] {
+  background-color: var(--color-ink);
+}
+
+/* A record that day: a small star badge on the circle's top end corner. */
+.month-calendar-pr {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(50% - 21px);
+  display: grid;
+  place-items: center;
+  width: var(--size-calendar-pr);
+  height: var(--size-calendar-pr);
+  border-radius: var(--radius-round);
+  background-color: var(--tint-orange);
+  box-shadow: 0 0 0 1.5px var(--color-card);
+  color: var(--ink-orange);
+}
+
+.month-calendar-pr-legend {
+  position: static;
+  box-shadow: none;
+}
+
+/* The open day. */
+.month-calendar-day[aria-pressed='true'] .month-calendar-number {
+  box-shadow: 0 0 0 var(--border-width-medium) var(--color-card), 0 0 0 calc(var(--border-width-medium) * 2) var(--color-ink);
 }
 
 button.month-calendar-day:active {
@@ -164,15 +241,10 @@ button.month-calendar-day:active {
 }
 
 .month-calendar-swatch {
-  width: 8px;
-  height: 8px;
-  border-radius: 3px;
-  background-color: var(--workout-color);
-}
-
-.month-calendar-swatch-free {
-  background-color: var(--color-card);
-  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-round);
+  background-color: var(--solid-pink);
 }
 
 .month-calendar :focus-visible {
@@ -187,7 +259,7 @@ button.month-calendar-day:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .month-calendar-day[aria-pressed='true'] {
+  button.month-calendar-day:active {
     transform: none;
   }
 }

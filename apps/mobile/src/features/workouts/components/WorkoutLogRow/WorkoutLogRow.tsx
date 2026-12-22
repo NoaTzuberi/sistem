@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { IconBarbell } from '@tabler/icons-react';
 import { fill, useCopy, useLanguage } from '@sistem/shared';
 import { workoutLogPath } from '../../../../app/config/routes';
 import { formatLogDay, formatLogTime, minutesOf, type HistoryLog } from '../../data/historyDisplay';
@@ -13,7 +14,10 @@ interface WorkoutLogRowProps {
   timeZone: string;
 }
 
-/** One completed workout: color bar, name, day · time, tags, minutes and rating. Opens the existing log screen. */
+/**
+ * One completed workout as a white card: a 40px tile (the plan workout's letter in its color, or a dumbbell for a
+ * free one), name, day · time, tags, minutes and rating. Opens the existing log screen.
+ */
 export function WorkoutLogRow({ item, timeZone }: WorkoutLogRowProps) {
   const copy = useCopy(workoutCopy);
   const language = useLanguage();
@@ -25,7 +29,9 @@ export function WorkoutLogRow({ item, timeZone }: WorkoutLogRowProps) {
       to={workoutLogPath(log.id)}
       className={'workout-log-row ' + (item.isFree ? 'workout-log-row-free' : (item.colorClass ?? 'workout-log-row-unplanned'))}
     >
-      <span className="workout-log-row-bar" aria-hidden="true" />
+      <span className="workout-log-row-tile" aria-hidden="true">
+        {item.isFree || !item.letter ? <IconBarbell size={20} stroke={2} /> : item.letter}
+      </span>
       <span className="workout-log-row-main">
         <span className="workout-log-row-name">
           <bdi className="display-name" {...nameScript(log.workoutTitle)}>

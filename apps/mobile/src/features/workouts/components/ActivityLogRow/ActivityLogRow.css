@@ -1,0 +1,10 @@
+/* Her own workout: the tile in its type's tint, the icon in its dark tone (tokens: domains/activity-colors.css). */
+.activity-log-row-tile {
+  background-color: var(--act-tint);
+  color: var(--act-ink);
+}
+
+.activity-log-row-tag {
+  background-color: var(--act-tint);
+  color: var(--act-ink);
+}

@@ -1,7 +1,9 @@
+import type { CSSProperties } from 'react';
 import { fill, formatPlural, formatWeekSpan, useCopy, useLanguage } from '@sistem/shared';
-import { formatTotalTime, type LogWeekGroup } from '../../data/historyDisplay';
+import { formatTotalTime, weekBarRatio, type LogWeekGroup } from '../../data/historyDisplay';
 import { DisplayText } from '../../../../components/common/DisplayText/DisplayText';
 import { WorkoutLogRow } from '../WorkoutLogRow/WorkoutLogRow';
+import { ActivityLogRow } from '../ActivityLogRow/ActivityLogRow';
 import { workoutCopy } from '../../copy';
 import './WorkoutLogGroup.css';
 
@@ -12,7 +14,10 @@ interface WorkoutLogGroupProps {
   timeZone: string;
 }
 
-/** One plan week of the log: "This week" / "Oct 4 – 10", how many workouts and the total time. */
+/**
+ * One plan week of the log: "This week" / "Oct 4 – 10", how many workouts and the total time, a thin bar of its
+ * minutes against the week before, then its items as white cards (plan / free logs and her own workouts).
+ */
 export function WorkoutLogGroup({ group, currentWeekStart, timeZone }: WorkoutLogGroupProps) {
   const copy = useCopy(workoutCopy);
   const language = useLanguage();
@@ -31,10 +36,13 @@ export function WorkoutLogGroup({ group, currentWeekStart, timeZone }: WorkoutLo
           })}
         </span>
       </h3>
+      <span className="workout-log-group-bar" role="img" aria-label={copy.history.weekBar}>
+        <span className="workout-log-group-bar-fill" style={{ '--week-bar-ratio': weekBarRatio(group) } as CSSProperties} />
+      </span>
       <ul className="workout-log-group-list">
         {group.items.map((item) => (
-          <li key={item.log.id}>
-            <WorkoutLogRow item={item} timeZone={timeZone} />
+          <li key={item.kind === 'log' ? item.log.id : `${item.occurrence.activityId}:${item.date}`}>
+            {item.kind === 'log' ? <WorkoutLogRow item={item} timeZone={timeZone} /> : <ActivityLogRow item={item} />}
           </li>
         ))}
       </ul>

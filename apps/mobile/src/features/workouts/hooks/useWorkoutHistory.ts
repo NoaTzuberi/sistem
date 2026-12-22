@@ -3,12 +3,17 @@ import { useCopy, useLoad } from '@sistem/shared';
 import { useAuth } from '../../../services/auth/AuthContext';
 import { listPlans } from '../../../services/plans/plansService';
 import { listWorkoutLogs } from '../../../services/workoutLogs/workoutLogsService';
+import { listDoneActivities } from '../../../services/activities/activitiesService';
+import { getAchievements } from '../../../services/achievements/achievementsService';
 import {
   addMonths,
   buildMonthGrid,
   groupByWeek,
   matchesFilter,
+  mergeHistory,
   monthOf,
+  monthSummary,
+  toHistoryActivities,
   toHistoryLogs,
   type HistoryFilter,
   type MonthKey,
@@ -24,14 +29,20 @@ function monthsBetween(from: MonthKey, to: MonthKey): number {
 }
 
 async function loadHistory(coachingId?: string) {
-  const [logs, plans] = await Promise.all([listWorkoutLogs(coachingId), listPlans(coachingId)]);
-  return { logs, plans: plans.items, today: plans.today };
+  // Her own done workouts and her streak only decorate the tab: their failure never hides her history.
+  const [logs, plans, done, achievements] = await Promise.all([
+    listWorkoutLogs(coachingId),
+    listPlans(coachingId),
+    listDoneActivities().catch(() => []),
+    getAchievements().catch(() => null),
+  ]);
+  return { logs, plans: plans.items, today: plans.today, done, streak: achievements?.streak.current ?? null };
 }
 
 /**
- * Her completed workouts for the History tab. The server sends every log at once; the list is paged
- * here by month: it starts at the calendar's month and `loadMore` adds the month before it.
- * `day` (a calendar tap) narrows the list to that day.
+ * Her completed workouts and her own done workouts (Dec 23) for the History tab. The server sends every log at once;
+ * the list is paged here by month: it starts at the calendar's month and `loadMore` adds the month before it.
+ * `day` (a calendar tap) opens that day's items under the calendar.
  */
 /** Coaching-aware: a coachingId narrows the history to one coach (later multi-coach UI). */
 export function useWorkoutHistory(month: MonthKey | null, filter: HistoryFilter, day: string | null, enabled: boolean, coachingId?: string) {
@@ -49,41 +60,46 @@ export function useWorkoutHistory(month: MonthKey | null, filter: HistoryFilter,
 
   useEffect(() => setMonthsShown(1), [shownMonth, filter]);
 
-  const items = useMemo(() => (data ? toHistoryLogs(data.logs, data.plans, timeZone) : []), [data, timeZone]);
+  const logs = useMemo(() => (data ? toHistoryLogs(data.logs, data.plans, timeZone) : []), [data, timeZone]);
+  const own = useMemo(() => (data ? toHistoryActivities(data.done) : []), [data]);
+  const items = useMemo(() => mergeHistory(logs, own), [logs, own]);
 
   const summary = useMemo(
     () => ({
       total: items.length,
       inMonth: currentMonth ? items.filter((item) => monthOf(item.date) === currentMonth).length : 0,
-      prs: items.reduce((sum, item) => sum + item.prCount, 0),
+      prs: logs.reduce((sum, item) => sum + item.prCount, 0),
     }),
-    [items, currentMonth],
+    [items, logs, currentMonth],
   );
+  const shownSummary = useMemo(() => (shownMonth ? monthSummary(shownMonth, items) : null), [shownMonth, items]);
 
   const calendar = useMemo(
-    () => (shownMonth && today ? buildMonthGrid(shownMonth, items, today) : []),
-    [shownMonth, items, today],
+    () => (shownMonth && today ? buildMonthGrid(shownMonth, logs, today, own) : []),
+    [shownMonth, logs, own, today],
   );
+  // The tapped day's items (every kind, newest first).
+  const dayItems = useMemo(() => (day ? items.filter((item) => item.date === day) : []), [items, day]);
 
   const firstMonth = shownMonth ? addMonths(shownMonth, -(monthsShown - 1)) : null;
   const filtered = useMemo(() => {
     if (!shownMonth || !firstMonth) return [];
     return items.filter((item) => {
       if (!matchesFilter(item, filter)) return false;
-      if (day) return item.date === day;
       const itemMonth = monthOf(item.date);
       return itemMonth <= shownMonth && itemMonth >= firstMonth;
     });
-  }, [items, filter, day, shownMonth, firstMonth]);
+  }, [items, filter, shownMonth, firstMonth]);
 
-  const groups = useMemo(() => groupByWeek(filtered), [filtered]);
+  const matching = useMemo(() => items.filter((item) => matchesFilter(item, filter)), [items, filter]);
+  const groups = useMemo(() => groupByWeek(filtered, matching), [filtered, matching]);
   const monthHasLogs = filtered.some((item) => item.date.startsWith(shownMonth ?? '-'));
   // The next older month that has a matching workout: empty months are skipped, so a page always adds rows.
   const olderMonth = useMemo(() => {
-    if (day || !firstMonth) return null;
+    if (!firstMonth) return null;
     const older = items.find((item) => monthOf(item.date) < firstMonth && matchesFilter(item, filter));
     return older ? monthOf(older.date) : null;
-  }, [items, filter, day, firstMonth]);
+  }, [items, filter, firstMonth]);
   const hasMore = olderMonth !== null;
   const loadMore = useCallback(() => {
     if (!olderMonth || !shownMonth) return;
@@ -101,7 +117,10 @@ export function useWorkoutHistory(month: MonthKey | null, filter: HistoryFilter,
     currentMonth,
     shownMonth,
     summary,
+    shownSummary,
+    streak: data?.streak ?? null,
     calendar,
+    dayItems,
     groups,
     monthHasLogs,
     hasMore,
