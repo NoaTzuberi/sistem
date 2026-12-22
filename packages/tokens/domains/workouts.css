@@ -116,15 +116,10 @@
   --surface-it-on-stage: color-mix(in srgb, var(--color-on-primary) 20%, transparent);   /* Round buttons + ring track on pink / ink */
   --color-it-rest: var(--color-ink);   /* The rest phase's background (and its theme-color) */
 
-  /* Her own activities (Dec 22): a soft purple tile with a dashed border, the ticket's size. */
-  --activity-tile-surface: var(--tint-purple);
-  --activity-tile-border: color-mix(in srgb, var(--ink-purple) 45%, transparent);
-  --activity-tile-ink: var(--ink-purple);
-  --activity-tile-border-width: 1.5px;
-
-  /* Her own workouts, one color per type (docs/design/trainee-activities.html; the type → color map is the mobile
-     features/activities/data/activityTypes.ts). Per color: the fill (the icon square), the tint (its card) and the
-     ink (text on the tint). */
+  /* Her own workouts, one color per type (docs/design/trainee-activities.html; the type → color map is
+     @sistem/shared activityLook.ts, the scopes domains/activity-colors.css). Per color: the fill (the icon square),
+     the tint (its card) and the ink (text on the tint). */
+  --activity-tile-border-width: 1.5px;     /* A tile's dashed border (her week, the dashboard calendar) */
   --activity-purple: var(--solid-purple);
   --activity-purple-tint: var(--tint-purple);
   --activity-purple-ink: var(--ink-purple);
@@ -153,7 +148,12 @@
   /* Sizes (the prototype's). */
   --size-activity-pick: 96px;              /* A type tile in the picker */
   --size-free-menu-card: 150px;            /* A card of the free-workout sheet (2×2) */
-  --size-activity-field: 52px;             /* A field row in the details step */
+  --size-activity-field: 56px;             /* A row of a details card */
+  --size-activity-row-icon: 32px;          /* A row's icon tile (the type's tint) */
+  --activity-sheet-surface: var(--color-subscreen-page); /* #f6f4f7 — the details step under its white cards */
+  --activity-group-divider: #f1eef3;       /* Between the rows of a card */
+  --shadow-activity-group: 0 6px 16px rgb(60 0 30 / 6%);
+  --text-activity-section: 13px;           /* A card's label above it */
   --size-activity-chip: 38px;              /* A duration chip */
   --size-activity-action: 48px;            /* A round action in the details sheet */
   --radius-activity-card: 24px;

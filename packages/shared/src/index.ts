@@ -20,6 +20,7 @@ export * from './textSearch';
 export * from './planIssues';
 export * from './trainingDisplay';
 export * from './activityDisplay';
+export * from './activityLook';
 export * from './trainingSlots';
 export * from './cardioDisplay';
 export * from './planPayload';

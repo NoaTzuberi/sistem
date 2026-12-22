@@ -14,7 +14,8 @@ base/                 raw values
 semantic/             what a value means: surfaces.css, text.css, states.css
 components/           tokens owned by one shared component: controls, sheets, slide
 domains/              one screen family each: auth, onboarding, first-run, home, workouts, exercises,
-                      cardio, nutrition, body, achievements, profile, coach, dashboard
+                      cardio, nutrition, body, achievements, profile, coach, dashboard;
+                      activity-colors = the per-color scopes of her own workouts (both apps)
 brand/                logo files
 ```
 

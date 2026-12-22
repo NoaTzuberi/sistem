@@ -1,0 +1,70 @@
+/* Her own workouts: one palette color per type (@sistem/shared activityLook.ts ACTIVITY_COLORS → data-activity-color),
+   used by the mobile app and the dashboard. Every activity surface reads these: --act-fill (the icon square), --act-tint (the card), --act-ink (text on the tint),
+   --act-chip-bg / --act-chip-ink / --act-chip-ring (optional) (a chosen day / duration chip — white text only on a fill dark enough for it).
+   A component that can't set the attribute (a bottom sheet) takes the class .activity-color-<color>. */
+[data-activity-color='purple'],
+.activity-color-purple {
+  --act-fill: var(--activity-purple);
+  --act-tint: var(--activity-purple-tint);
+  --act-ink: var(--activity-purple-ink);
+  --act-chip-bg: var(--activity-purple);
+  --act-chip-ink: var(--color-on-primary);
+}
+
+[data-activity-color='orchid'],
+.activity-color-orchid {
+  --act-fill: var(--activity-orchid);
+  --act-tint: var(--activity-orchid-tint);
+  --act-ink: var(--activity-orchid-ink);
+  --act-chip-bg: var(--activity-orchid-ink);
+  --act-chip-ink: var(--color-on-primary);
+}
+
+[data-activity-color='blue'],
+.activity-color-blue {
+  --act-fill: var(--activity-blue);
+  --act-tint: var(--activity-blue-tint);
+  --act-ink: var(--activity-blue-ink);
+  --act-chip-bg: var(--solid-blue);
+  --act-chip-ink: var(--color-on-primary);
+}
+
+[data-activity-color='pink'],
+.activity-color-pink {
+  --act-fill: var(--activity-pink);
+  --act-tint: var(--activity-pink-tint);
+  --act-ink: var(--activity-pink-ink);
+  --act-chip-bg: var(--solid-pink);
+  --act-chip-ring: var(--solid-pink);
+  --act-chip-ink: var(--color-on-primary);
+}
+
+/* Orange has no fill for white text (owner, 2026-10-22): a chosen chip is its tint + ink with a ring. */
+[data-activity-color='orange'],
+.activity-color-orange {
+  --act-fill: var(--activity-orange);
+  --act-tint: var(--activity-orange-tint);
+  --act-ink: var(--activity-orange-ink);
+  --act-chip-bg: var(--activity-orange-tint);
+  --act-chip-ink: var(--activity-orange-ink);
+}
+
+[data-activity-color='cherry'],
+.activity-color-cherry {
+  --act-fill: var(--activity-cherry);
+  --act-tint: var(--activity-cherry-tint);
+  --act-ink: var(--activity-cherry-ink);
+  --act-chip-bg: var(--activity-cherry);
+  --act-chip-ink: var(--color-on-primary);
+}
+
+/* "Other" (ink): a chosen chip is our pink, not black (owner, Dec 22). */
+[data-activity-color='ink'],
+.activity-color-ink {
+  --act-fill: var(--activity-ink);
+  --act-tint: var(--activity-ink-tint);
+  --act-ink: var(--activity-ink-ink);
+  --act-chip-bg: var(--solid-pink);
+  --act-chip-ring: var(--solid-pink);
+  --act-chip-ink: var(--color-on-primary);
+}

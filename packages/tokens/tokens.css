@@ -31,6 +31,7 @@
 @import './domains/first-run.css';
 @import './domains/home.css';
 @import './domains/workouts.css';
+@import './domains/activity-colors.css';
 @import './domains/exercises.css';
 @import './domains/cardio.css';
 @import './domains/nutrition.css';
