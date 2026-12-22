@@ -13,6 +13,8 @@ interface PreferenceItemsFieldProps<T extends string> {
   options: readonly T[];
   /** The option labels by id (shared copy), in the language on screen. */
   labels: Readonly<Record<T, string>>;
+  /** Helper lines by id, shown inside their chips (shared copy). */
+  hints?: Readonly<Partial<Record<T, string>>>;
   items: FormPreferenceItem<T>[];
   onChange: (items: FormPreferenceItem<T>[]) => void;
 }
@@ -21,7 +23,7 @@ interface PreferenceItemsFieldProps<T extends string> {
  * A multi-select chip group. A details field appears only under a chosen item;
  * "Other" needs its text.
  */
-export function PreferenceItemsField<T extends string>({ label, hideLabel = false, options, labels, items, onChange }: PreferenceItemsFieldProps<T>) {
+export function PreferenceItemsField<T extends string>({ label, hideLabel = false, options, labels, hints, items, onChange }: PreferenceItemsFieldProps<T>) {
   const copy = useCopy(onboardingCopy);
   const chosen = options.filter((option) => items.some((item) => item.id === option));
 
@@ -33,6 +35,7 @@ export function PreferenceItemsField<T extends string>({ label, hideLabel = fals
           <SelectableChip
             key={option}
             label={labels[option]}
+            hint={hints?.[option]}
             selected={items.some((item) => item.id === option)}
             onClick={() => onChange(toggleItem(items, option))}
           />

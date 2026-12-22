@@ -7,6 +7,8 @@ import { useSaveLanguage } from '../../../hooks/useSaveLanguage';
 import { useAuth } from '../../../services/auth/AuthContext';
 import { Avatar } from '../../common/Avatar/Avatar';
 import { Icon } from '../../common/Icon/Icon';
+import { LogoutDialog } from '../../common/LogoutDialog/LogoutDialog';
+import { useLogout } from '../../../hooks/useLogout';
 import { LanguageToggle } from '../../common/LanguageToggle/LanguageToggle';
 import { Logo } from '../../common/Logo/Logo';
 import { RoundButton } from '../../common/RoundButton/RoundButton';
@@ -28,7 +30,8 @@ const MAX_BADGE = 99;
 export function Sidebar({ groups, isRail, onToggleRail, isSheet, isSheetOpen }: SidebarProps) {
   const copy = useCopy(appCopy);
   const shared = useCopy(sharedCopy);
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const logout = useLogout();
   const { saveLanguage, hasError } = useSaveLanguage();
   const classNames = ['sidebar', isRail && 'sidebar-rail', isSheet && 'sidebar-sheet', isSheetOpen && 'sidebar-sheet-open']
     .filter(Boolean)
@@ -98,11 +101,12 @@ export function Sidebar({ groups, isRail, onToggleRail, isSheet, isSheetOpen }: 
               <span className="sidebar-user-role">{copy.shell.coach}</span>
             </span>
           )}
-          <button className="sidebar-logout" type="button" aria-label={shared.common.logout} title={shared.common.logout} onClick={logout}>
+          <button className="sidebar-logout" type="button" aria-label={shared.common.logout} title={shared.common.logout} onClick={logout.ask}>
             <Icon name="logout" size="sm" flip />
           </button>
         </div>
       </div>
+      <LogoutDialog isOpen={logout.isAsking} onCancel={logout.cancel} onConfirm={logout.confirm} />
     </aside>
   );
 }

@@ -21,10 +21,8 @@ export const en: CopyShape<typeof he> = {
   passwordsMatch: 'Passwords match ✓',
   passwordsMismatch: 'Passwords do not match',
   forgotLink: 'Forgot password?',
-  forgotShort: 'Forgot?',
   loginButton: 'Log In',
-  rememberMe: 'Remember me', // DRAFT
-  rememberMeHint: 'Stay signed in for 90 days from your last visit', // DRAFT
+  rememberMe: 'Keep me signed in', // DRAFT
   registerButton: 'Create Account',
   noAccount: "Don't have an account?",
   registerLink: 'Register',

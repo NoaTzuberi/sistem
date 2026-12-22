@@ -7,6 +7,8 @@ import { LanguageToggle } from '../../../../components/common/LanguageToggle/Lan
 import { Logo } from '../../../../components/common/Logo/Logo';
 import { PageHeader } from '../../../../components/common/PageHeader/PageHeader';
 import { PillButton } from '../../../../components/common/PillButton/PillButton';
+import { LogoutDialog } from '../../../../components/common/LogoutDialog/LogoutDialog';
+import { useLogout } from '../../../../hooks/useLogout';
 import { SideSheet } from '../../../../components/common/SideSheet/SideSheet';
 import { StateLine } from '../../../../components/common/StateLine/StateLine';
 import { Tag } from '../../../../components/common/Tag/Tag';
@@ -30,7 +32,8 @@ import './CoachesPage.css';
 export function CoachesPage() {
   const copy = useCopy(adminCopy);
   const shared = useCopy(sharedCopy);
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const logout = useLogout();
   const { saveLanguage } = useSaveLanguage();
   const admin = useAdminCoaches();
   const ownCoachMode = useOwnCoachMode();
@@ -50,11 +53,12 @@ export function CoachesPage() {
             </Link>
           )}
           <LanguageToggle onChange={saveLanguage} />
-          <PillButton size="sm" onClick={logout}>
+          <PillButton size="sm" onClick={logout.ask}>
             {shared.common.logout}
           </PillButton>
         </div>
       </header>
+      <LogoutDialog isOpen={logout.isAsking} onCancel={logout.cancel} onConfirm={logout.confirm} />
 
       <main className="coaches-main">
         <PageHeader title={copy.title} subtitle={copy.subtitle} isDisplayTitle>

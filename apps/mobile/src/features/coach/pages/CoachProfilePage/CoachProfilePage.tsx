@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router-dom';
 import { IconDeviceDesktop, IconExternalLink, IconLanguage, IconLogout, IconSwitchHorizontal } from '@tabler/icons-react';
 import type { Language } from '@sistem/types';
 import { sharedCopy, useCopy, useI18n } from '@sistem/shared';
@@ -8,7 +7,7 @@ import { Eyebrow } from '../../../../components/common/Eyebrow/Eyebrow';
 import { LanguageSwitch } from '../../../../components/common/LanguageSwitch/LanguageSwitch';
 import { DeleteAccountButton } from '../../../account/components/DeleteAccountButton/DeleteAccountButton';
 import { COACH_DASHBOARD_URL } from '../../../../app/config/env';
-import { ROUTES } from '../../../../app/config/routes';
+import { useLogout } from '../../../../hooks/useLogout';
 import { useAuth } from '../../../../services/auth/AuthContext';
 import { openExternal } from '../../../../services/external/openExternal';
 import { updatePreferences } from '../../../../services/users/usersService';
@@ -33,19 +32,14 @@ export function CoachProfilePage() {
   const app = useCopy(appCopy);
   const shared = useCopy(sharedCopy);
   const { setLanguage } = useI18n();
-  const { user, updateUser, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user, updateUser } = useAuth();
+  const logout = useLogout();
   const name = user?.name ?? '';
 
   function saveLanguage(next: Language, previous: Language) {
     updatePreferences({ language: next })
       .then((updated) => updateUser({ language: updated.language }))
       .catch(() => setLanguage(previous));
-  }
-
-  function handleLogout() {
-    logout();
-    navigate(ROUTES.LOGIN, { replace: true });
   }
 
   return (
@@ -117,7 +111,7 @@ export function CoachProfilePage() {
 
         <section className="cp-group">
           <ul className="cp-list">
-            <ProfileRow icon={<IconLogout className="flip-rtl" size={20} />} label={shared.common.logout} onClick={handleLogout} />
+            <ProfileRow icon={<IconLogout className="flip-rtl" size={20} />} label={shared.common.logout} onClick={logout.ask} />
           </ul>
         </section>
 

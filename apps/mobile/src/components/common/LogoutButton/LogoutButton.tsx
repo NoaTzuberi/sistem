@@ -1,9 +1,8 @@
-import { useNavigate } from 'react-router-dom';
 import { sharedCopy, useCopy } from '@sistem/shared';
-import { useAuth } from '../../../services/auth/AuthContext';
-import { ROUTES } from '../../../app/config/routes';
+import { useLogout } from '../../../hooks/useLogout';
 import { Button } from '../Button/Button';
 import type { ButtonVariant } from '../Button/Button';
+import { LogoutSheet } from '../LogoutSheet/LogoutSheet';
 import './LogoutButton.css';
 
 interface LogoutButtonProps {
@@ -12,24 +11,18 @@ interface LogoutButtonProps {
   className?: string;
 }
 
-// Log out lives on Profile (PRD §5.5) now that the Sidebar is gone.
+// Log out lives on Profile (PRD §5.5) now that the Sidebar is gone; this button is for screens without
+// one (waiting, admin-only). Like every log out, it asks first.
 export function LogoutButton({ variant = 'secondary', className }: LogoutButtonProps) {
-  const { logout } = useAuth();
-  const navigate = useNavigate();
+  const logout = useLogout();
   const copy = useCopy(sharedCopy);
 
-  function handleLogout() {
-    logout();
-    navigate(ROUTES.LOGIN, { replace: true });
-  }
-
   return (
-    <Button
-      variant={variant}
-      className={['logout-button', className].filter(Boolean).join(' ')}
-      onClick={handleLogout}
-    >
-      {copy.common.logout}
-    </Button>
+    <>
+      <Button variant={variant} className={['logout-button', className].filter(Boolean).join(' ')} onClick={logout.ask}>
+        {copy.common.logout}
+      </Button>
+      <LogoutSheet isOpen={logout.isAsking} onClose={logout.cancel} onConfirm={logout.confirm} />
+    </>
   );
 }

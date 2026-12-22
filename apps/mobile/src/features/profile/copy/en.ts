@@ -81,7 +81,6 @@ export const en: CopyShape<typeof he> = {
   languageShort: { he: 'עב', en: 'EN' },
   questionnaireTitle: 'My questionnaire',
   questionnaireHint: 'The answers your coach sees',
-  logoutConfirm: 'Log out of your account?',
   cancel: 'Cancel',
   // Settings → "my coach": her coach's card + ending the coaching herself. DRAFT — the owner finalizes.
   myCoach: {

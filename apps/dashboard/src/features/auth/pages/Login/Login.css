@@ -183,12 +183,6 @@
   }
 }
 
-/* The switch at the form's text size. */
-.switch.login-remember {
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-regular);
-}
-
 .login-error {
   margin: 0;
   font-size: var(--text-sm);

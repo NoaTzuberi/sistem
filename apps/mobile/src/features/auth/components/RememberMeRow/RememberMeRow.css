@@ -1,0 +1,117 @@
+/* "להישאר מחוברת" + "שכחתי סיסמה" in one compact row under the password. The button follows 20px below:
+   the form's 12px gap + its own 4px + this 4px. */
+.remember-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-1);
+}
+
+.remember-row-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: var(--touch-target-min);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The real checkbox: invisible but in place, so space, focus and screen readers all work. */
+.remember-row-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.remember-row-box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-remember-box);
+  height: var(--size-remember-box);
+  border: 1.5px solid var(--color-remember-border);
+  border-radius: var(--radius-remember-box);
+  background-color: var(--color-remember-box);
+  transition:
+    background-color var(--transition-remember-check) var(--ease-out),
+    border-color var(--transition-remember-check) var(--ease-out),
+    transform var(--transition-press) var(--ease-press);
+}
+
+.remember-row-check:active .remember-row-box {
+  transform: scale(var(--press-scale));
+}
+
+.remember-row-input:checked + .remember-row-box {
+  border-color: var(--color-remember-checked);
+  background-color: var(--color-remember-checked);
+}
+
+.remember-row-input:focus-visible + .remember-row-box {
+  outline: var(--border-width-medium) solid var(--color-remember-checked);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* The check draws itself in (pathLength 1: the dash runs from 1 to 0). */
+.remember-row-tick {
+  width: 16px;
+  height: 16px;
+  stroke: var(--color-on-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--transition-remember-check) var(--ease-out);
+}
+
+.remember-row-input:checked + .remember-row-box .remember-row-tick {
+  stroke-dashoffset: 0;
+}
+
+.remember-row-label {
+  font-size: var(--text-remember);
+  color: var(--color-remember-text);
+}
+
+.remember-row-forgot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-remember-link);
+  text-decoration: none;
+  transition: transform var(--transition-press) var(--ease-press);
+}
+
+.remember-row-forgot:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .remember-row-forgot:hover {
+    text-decoration: underline;
+  }
+}
+
+.remember-row-forgot:focus-visible {
+  outline: var(--border-width-medium) solid var(--color-remember-checked);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-check);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remember-row-box,
+  .remember-row-tick,
+  .remember-row-forgot {
+    transition: none;
+  }
+}

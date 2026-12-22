@@ -1,7 +1,6 @@
 import { IconLogout } from '@tabler/icons-react';
 import { sharedCopy, useCopy } from '@sistem/shared';
-import { ConfirmSheet } from '../../../../components/common/ConfirmSheet/ConfirmSheet';
-import { profileCopy } from '../../copy';
+import { ConfirmSheet } from '../ConfirmSheet/ConfirmSheet';
 
 interface LogoutSheetProps {
   isOpen: boolean;
@@ -9,18 +8,20 @@ interface LogoutSheetProps {
   onConfirm: () => void;
 }
 
-/** "להתנתק מהחשבון?" — log out (Cherry) or cancel, in the app's confirm sheet. */
+/**
+ * THE log-out question of the app (trainee Settings / Profile, coach Profile, waiting, admin-only):
+ * "להתנתק מהחשבון?" — the pink "התנתקות" over a soft "ביטול". Esc, the scrim and × cancel (ConfirmSheet).
+ */
 export function LogoutSheet({ isOpen, onClose, onConfirm }: LogoutSheetProps) {
-  const copy = useCopy(profileCopy);
   const shared = useCopy(sharedCopy);
   return (
     <ConfirmSheet
       isOpen={isOpen}
-      tone="destructive"
       icon={<IconLogout className="flip-rtl" size={22} />}
-      title={copy.logoutConfirm}
+      title={shared.logoutConfirm.title}
+      message={shared.logoutConfirm.text}
       confirmLabel={shared.common.logout}
-      cancelLabel={copy.cancel}
+      cancelLabel={shared.common.cancel}
       onConfirm={onConfirm}
       onCancel={onClose}
     />

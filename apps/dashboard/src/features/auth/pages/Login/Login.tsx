@@ -7,13 +7,13 @@ import { ROUTES } from '../../../../app/config/routes';
 import { FlowBackground } from '../../../../components/common/FlowBackground/FlowBackground';
 import { Logo } from '../../../../components/common/Logo/Logo';
 import { LanguageToggle } from '../../../../components/common/LanguageToggle/LanguageToggle';
-import { Switch } from '../../../../components/common/Switch/Switch';
 import { authErrorCode, isAuthNoConnection } from '@sistem/api-client';
 import { sharedCopy, useCopy } from '@sistem/shared';
 import { appCopy } from '../../../../copy';
 import { LoginField } from '../../components/LoginField/LoginField';
 import { ArrowIcon, MailIcon } from '../../components/LoginIcons/LoginIcons';
 import { PasswordField } from '../../components/PasswordField/PasswordField';
+import { RememberMeRow } from '../../components/RememberMeRow/RememberMeRow';
 import { REMEMBER_ME_ENABLED } from '../../data/authConfig';
 import { usePasswordVisibility } from '../../hooks/usePasswordVisibility';
 import { useLoginEntrance } from '../../hooks/useLoginEntrance';
@@ -138,12 +138,19 @@ export function Login() {
             />
 
             {/* The email typed so far goes along, so the next screen starts with it. */}
-            <Link className="login-forgot" to={ROUTES.FORGOT_PASSWORD} state={{ email: email.trim() }}>
-              {copy.login.forgot}
-            </Link>
-
-            {REMEMBER_ME_ENABLED && (
-              <Switch className="login-remember" label={copy.login.rememberMe} checked={rememberMe} onChange={setRememberMe} />
+            {REMEMBER_ME_ENABLED ? (
+              <RememberMeRow
+                checked={rememberMe}
+                onChange={setRememberMe}
+                label={copy.login.rememberMe}
+                forgotLabel={copy.login.forgot}
+                forgotTo={ROUTES.FORGOT_PASSWORD}
+                forgotState={{ email: email.trim() }}
+              />
+            ) : (
+              <Link className="login-forgot" to={ROUTES.FORGOT_PASSWORD} state={{ email: email.trim() }}>
+                {copy.login.forgot}
+              </Link>
             )}
 
             {error && (

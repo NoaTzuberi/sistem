@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { IconAt, IconKey } from '@tabler/icons-react';
 import { AuthScreen } from '../../components/AuthScreen/AuthScreen';
 import { AuthField } from '../../components/AuthField/AuthField';
@@ -13,11 +13,10 @@ import { authErrorText, validateEmail, validateLoginPassword, type AuthErrorKey 
 import { useCopy } from '@sistem/shared';
 import { readAuthFailure, type AuthFailure } from '../../data/authFailure';
 import { AuthFormError } from '../../components/AuthFormError/AuthFormError';
-import { RememberMeField } from '../../components/RememberMeField/RememberMeField';
+import { RememberMeRow } from '../../components/RememberMeRow/RememberMeRow';
 import { authCopy } from '../../copy';
 import { ROUTES, joinPath } from '../../../../app/config/routes';
 import { clearPendingInvite, getPendingInvite } from '../../../../services/invites/pendingInvite';
-import './Login.css';
 
 export function Login() {
   const navigate = useNavigate();
@@ -94,21 +93,23 @@ export function Login() {
           autoComplete="current-password"
           enterKeyHint="go"
           trailing={
-            <>
-              <PasswordVisibilityToggle
-                visible={passwordVisible}
-                showLabel={copy.passwordHidden}
-                hideLabel={copy.passwordVisible}
-                onToggle={() => setPasswordVisible((visible) => !visible)}
-              />
-              {/* The email she typed goes along, so the reset form starts filled in. */}
-              <Link to={ROUTES.FORGOT_PASSWORD} state={{ email }} className="login-forgot-pill" aria-label={copy.forgotLink}>
-                {copy.forgotShort}
-              </Link>
-            </>
+            <PasswordVisibilityToggle
+              visible={passwordVisible}
+              showLabel={copy.passwordHidden}
+              hideLabel={copy.passwordVisible}
+              onToggle={() => setPasswordVisible((visible) => !visible)}
+            />
           }
         />
-        <RememberMeField checked={remember} onChange={setRemember} />
+        {/* The email she typed goes along, so the reset form starts filled in. */}
+        <RememberMeRow
+          checked={remember}
+          onChange={setRemember}
+          label={copy.rememberMe}
+          forgotLabel={copy.forgotLink}
+          forgotTo={ROUTES.FORGOT_PASSWORD}
+          forgotState={{ email }}
+        />
         <AuthFormError failure={formError} fallback={copy.loginFailed} />
         <AuthSubmitButton loading={isSubmitting}>{copy.loginButton}</AuthSubmitButton>
         <SocialButtons />

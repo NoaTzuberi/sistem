@@ -65,6 +65,30 @@
   user-select: none;
 }
 
+/* A chip with a helper line: two lines, so it reads as a soft block rather than a pill. */
+.selectable-chip-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: var(--space-1);
+}
+
+.selectable-chip:has(.selectable-chip-text) {
+  border-radius: var(--radius-button);
+}
+
+.selectable-chip-hint {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+/* White on Neon Pink needs bold 14px+ (3.8:1), like the label. */
+.selectable-chip-selected .selectable-chip-hint {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-primary);
+}
+
 .selectable-chip-emoji {
   font-size: var(--text-base);
   line-height: 1;

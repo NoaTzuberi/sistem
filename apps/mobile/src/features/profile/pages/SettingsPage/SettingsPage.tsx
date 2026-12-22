@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { IconChevronLeft, IconClock, IconPhone, IconRuler2, IconScale, IconUserHeart } from '@tabler/icons-react';
 import { LANGUAGES, fill, isolateAuto, sharedCopy, unitLabel, useCopy } from '@sistem/shared';
 import { AppShell } from '../../../../components/layout/AppShell/AppShell';
@@ -11,7 +10,8 @@ import { SubScreenHeader } from '../../components/SubScreenHeader/SubScreenHeade
 import { SegmentedControl } from '../../components/SegmentedControl/SegmentedControl';
 import { ModeSwitch } from '../../../coach/components/ModeSwitch/ModeSwitch';
 import { coachCopy } from '../../../coach/copy';
-import { LogoutSheet } from '../../components/LogoutSheet/LogoutSheet';
+import { LogoutSheet } from '../../../../components/common/LogoutSheet/LogoutSheet';
+import { useLogout } from '../../../../hooks/useLogout';
 import { MyCoachSheet } from '../../components/MyCoachSheet/MyCoachSheet';
 import { ConfirmSheet } from '../../../../components/common/ConfirmSheet/ConfirmSheet';
 import { Toast } from '../../../../components/common/Toast/Toast';
@@ -61,11 +61,10 @@ export function SettingsPage() {
   const copy = useCopy(profileCopy);
   const shared = useCopy(sharedCopy);
   const coachText = useCopy(coachCopy);
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const units = useUnitPreferences();
   const language = useLanguagePreference();
-  const [confirmLogout, setConfirmLogout] = useState(false);
+  const logout = useLogout();
   const busy = units.isSaving || language.isSaving;
   const { toastMessage, showToast } = useToast();
   const phone = usePhoneSetting(showToast);
@@ -78,11 +77,6 @@ export function SettingsPage() {
   function askToEnd() {
     setIsCoachOpen(false);
     endCoaching.ask();
-  }
-
-  function handleLogout() {
-    logout();
-    navigate(ROUTES.LOGIN, { replace: true });
   }
 
   return (
@@ -200,7 +194,7 @@ export function SettingsPage() {
             </div>
           </section>
 
-          <button type="button" className="st-logout" onClick={() => setConfirmLogout(true)}>
+          <button type="button" className="st-logout" onClick={logout.ask}>
             {shared.common.logout}
           </button>
 
@@ -213,7 +207,7 @@ export function SettingsPage() {
         </div>
 
         <PhoneSheet setting={phone} />
-        <LogoutSheet isOpen={confirmLogout} onClose={() => setConfirmLogout(false)} onConfirm={handleLogout} />
+        <LogoutSheet isOpen={logout.isAsking} onClose={logout.cancel} onConfirm={logout.confirm} />
         {coaching && (
           <>
             <MyCoachSheet coaching={coaching} isOpen={isCoachOpen} onClose={() => setIsCoachOpen(false)} onEnd={askToEnd} onToast={showToast} />

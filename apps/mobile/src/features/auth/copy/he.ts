@@ -18,11 +18,9 @@ export const he = {
   passwordHidden: 'הצגת סיסמה',
   passwordsMatch: 'הסיסמאות תואמות ✓',
   passwordsMismatch: 'הסיסמאות לא תואמות',
-  forgotLink: 'שכחת סיסמה?',
-  forgotShort: 'שכחתי',
+  forgotLink: 'שכחתי סיסמה', // owner's wording (Dec 22), DRAFT
   loginButton: 'התחברות',
-  rememberMe: 'זכור אותי', // DRAFT
-  rememberMeHint: 'תישארי מחוברת 90 יום מהשימוש האחרון', // DRAFT
+  rememberMe: 'להישאר מחוברת', // owner's wording (Dec 22), DRAFT
   registerButton: 'יצירת חשבון',
   noAccount: 'אין לך חשבון?',
   registerLink: 'הרשמה',

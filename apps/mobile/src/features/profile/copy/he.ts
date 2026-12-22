@@ -89,7 +89,6 @@ export const he = {
   languageShort: { he: 'עב', en: 'EN' },
   questionnaireTitle: 'השאלון שלי',
   questionnaireHint: 'התשובות שהמאמנת רואה',
-  logoutConfirm: 'להתנתק מהחשבון?', // PLACEHOLDER
   cancel: 'ביטול',
   // Settings → "my coach": her coach's card + ending the coaching herself. DRAFT — the owner finalizes.
   myCoach: {

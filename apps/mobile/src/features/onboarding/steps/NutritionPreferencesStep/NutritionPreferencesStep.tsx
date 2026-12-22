@@ -238,6 +238,7 @@ export function NutritionPreferencesStep({ formState, updateFormState }: Nutriti
           label={copy.nutrition.intolerancesLabel}
           options={INTOLERANCE_OPTIONS}
           labels={labels.intolerances}
+          hints={labels.intoleranceHints}
           items={preferences.intolerances}
           onChange={(intolerances) => update({ intolerances })}
         />
