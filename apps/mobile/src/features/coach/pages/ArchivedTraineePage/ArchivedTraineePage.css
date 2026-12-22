@@ -9,3 +9,49 @@
   font-size: var(--text-coach-label);
   color: var(--color-coach-muted);
 }
+
+.archived-trainee-remove {
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width-thin) solid var(--color-hairline);
+}
+
+/* A text row, not a big button: Cherry because it deletes something (same look as "end coaching"). */
+.archived-trainee-remove-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--touch-target-min);
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--color-primary-deep);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition:
+    transform var(--transition-press) var(--ease-press),
+    background-color var(--transition-fast) ease;
+}
+
+.archived-trainee-remove-button:active {
+  transform: scale(var(--press-scale));
+  background-color: var(--color-coach-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .archived-trainee-remove-button:hover {
+    background-color: var(--color-coach-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archived-trainee-remove-button {
+    transition: background-color var(--transition-fast) ease;
+  }
+
+  .archived-trainee-remove-button:active {
+    transform: none;
+  }
+}

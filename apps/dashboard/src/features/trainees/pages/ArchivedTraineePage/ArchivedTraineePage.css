@@ -40,3 +40,9 @@
   font-weight: var(--font-weight-semibold);
   color: var(--color-primary-deep);
 }
+
+/* The one destructive action, at the end of the page — the confirm dialog says what goes and what stays. */
+.archived-trainee-remove {
+  display: flex;
+  justify-content: flex-end;
+}

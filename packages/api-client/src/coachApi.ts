@@ -165,6 +165,11 @@ export function createCoachApi(client: AxiosInstance) {
     return data;
   }
 
+  /** Deletes an ended trainee from THIS coach's archive (her account and her own data stay). */
+  async function removeArchivedTrainee(traineeId: string): Promise<void> {
+    await client.delete(`/coach/archive/${traineeId}`);
+  }
+
   async function listArchivedWorkoutLogs(traineeId: string): Promise<WorkoutLog[]> {
     const { data } = await client.get<{ items: WorkoutLog[] }>(`/coach/archive/${traineeId}/workout-logs`);
     return data.items;
@@ -488,6 +493,7 @@ export function createCoachApi(client: AxiosInstance) {
     listArchive,
     getArchivedTrainee,
     listArchivedWorkoutLogs,
+    removeArchivedTrainee,
     getCoachStats,
     getCoachToday,
     getCoachActivity,

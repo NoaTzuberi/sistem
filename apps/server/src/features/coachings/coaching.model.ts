@@ -14,6 +14,11 @@ export interface CoachingDocument {
   discipline: string | null;
   startedAt: Date;
   endedAt: Date | null;
+  /**
+   * The coach removed this ENDED coaching from her archive (Dec 22): she never sees it again (archive,
+   * stats). The row stays because the trainee's own history reads her past plans / logs through it.
+   */
+  coachRemovedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -27,6 +32,7 @@ const coachingSchema = new Schema<CoachingDocument>(
     discipline: { type: String, trim: true, maxlength: MAX_DISCIPLINE_LENGTH, default: null },
     startedAt: { type: Date, required: true, default: () => new Date() },
     endedAt: { type: Date, default: null },
+    coachRemovedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

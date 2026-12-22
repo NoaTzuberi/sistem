@@ -8,6 +8,8 @@ import { currentWeekStart } from '../../plans/planWeek';
 import { WorkoutLog } from '../../workoutLogs/workoutLog.model';
 import { Coaching } from '../../coachings/coaching.model';
 import { User } from '../../users/user.model';
+import { AiRecommendation } from '../../aiRecommendations/aiRecommendation.model';
+import { BodyMetric } from '../../bodyMetrics/bodyMetric.model';
 
 // Ending a coaching (PATCH /coach/trainees/:id/end-coaching) and the read-only archive (/coach/archive).
 
@@ -175,5 +177,83 @@ describe('end coaching + archive', () => {
       // A second tap: nothing live to end.
       expect((await endMine()).status).toBe(404);
     });
+  });
+});
+
+describe('delete from the archive', () => {
+  beforeAll(async () => {
+    await connectTestDatabase();
+    api = await startApiTestClient();
+  });
+
+  afterAll(async () => {
+    await api.close();
+    await disconnectTestDatabase();
+  });
+
+  beforeEach(async () => {
+    await clearTestDatabase();
+    coach = await createTestUser('coach@example.com', { role: 'coach', name: 'Dana', timezone: TIMEZONE });
+    trainee = await createTestUser('t@example.com', {
+      coachId: coach.user._id,
+      coachingStatus: 'active',
+      timezone: TIMEZONE,
+      onboardingStatus: 'completed',
+      onboardingCompletedAt: new Date(Date.now() - 20 * 86_400_000),
+    });
+    await Plan.create({
+      traineeId: trainee.user._id,
+      coachId: coach.user._id,
+      weekStartDate: currentWeekStart(TIMEZONE),
+      status: 'published',
+      publishedAt: new Date(),
+      workouts: [{ title: 'Lower Body', order: 0, exercises: [{ exerciseId: EXERCISE_ID, sets: 3, reps: 10 }] }],
+    });
+  });
+
+  const remove = (token = coach.token, id = trainee.id) => api.request('DELETE', `/coach/archive/${id}`, { token });
+
+  it('refuses a live trainee, another coach and the trainee herself', async () => {
+    expect((await remove()).status).toBe(404);
+    await end();
+    const other = await createTestUser('other@example.com', { role: 'coach' });
+    expect((await remove(other.token)).status).toBe(404);
+    expect((await remove(trainee.token)).status).toBe(403);
+    expect((await Coaching.findById(trainee.coachingId).lean())!.coachRemovedAt).toBeNull();
+  });
+
+  it('removes her from the archive and the coach-side data, never her account or her own data', async () => {
+    await logWorkout();
+    await BodyMetric.create({ traineeId: trainee.user._id, date: '2026-10-01', weight: 60 });
+    const draft = await Plan.create({
+      traineeId: trainee.user._id,
+      coachId: coach.user._id,
+      weekStartDate: '2099-01-04',
+      status: 'draft',
+      workouts: [{ title: 'Draft', order: 0, exercises: [{ exerciseId: EXERCISE_ID, sets: 3, reps: 10 }] }],
+    });
+    await AiRecommendation.create({ traineeId: trainee.user._id, coachId: coach.user._id, coachingId: trainee.coachingId!, type: 'training_plan', status: 'failed', trigger: 'coach' });
+    await end();
+
+    const res = await remove();
+    expect(res.status).toBe(204);
+
+    // Gone from her archive, and every archive read is closed.
+    const archive = await api.request<CoachArchiveList>('GET', '/coach/archive', { token: coach.token });
+    expect(archive.body.items).toHaveLength(0);
+    expect((await api.request('GET', `/coach/archive/${trainee.id}`, { token: coach.token })).status).toBe(404);
+    expect((await remove()).status).toBe(404);
+
+    // Coach-side data deleted.
+    expect(await Plan.exists({ _id: draft._id })).toBeNull();
+    expect(await AiRecommendation.countDocuments({ traineeId: trainee.user._id })).toBe(0);
+
+    // Hers stays: the account, her logs, her body data, the plan she was sent — and her history still reads.
+    expect(await User.exists({ _id: trainee.user._id })).toBeTruthy();
+    expect(await WorkoutLog.countDocuments({ traineeId: trainee.user._id })).toBe(1);
+    expect(await BodyMetric.countDocuments({ traineeId: trainee.user._id })).toBe(1);
+    expect(await Plan.countDocuments({ traineeId: trainee.user._id, status: 'published' })).toBe(1);
+    expect((await api.request('GET', '/workout-logs', { token: trainee.token })).status).toBe(200);
+    expect((await api.request('GET', '/auth/me', { token: trainee.token })).status).toBe(200);
   });
 });

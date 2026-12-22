@@ -81,7 +81,7 @@ import {
   postTraineeMessagesRead,
 } from '../messages/message.controller';
 import { messageRateLimit } from '../../middleware/rateLimit.middleware';
-import { getArchive, getArchivedTraineeDetail, getArchivedTraineeWorkoutLogs, patchEndCoaching } from './coachArchive.controller';
+import { deleteArchivedTrainee, getArchive, getArchivedTraineeDetail, getArchivedTraineeWorkoutLogs, patchEndCoaching } from './coachArchive.controller';
 
 export const coachRouter = Router();
 
@@ -137,6 +137,8 @@ coachRouter.patch('/trainees/:traineeId/end-coaching', loadCoachTrainee, patchEn
 coachRouter.get('/archive', getArchive);
 coachRouter.get('/archive/:traineeId', loadCoachArchivedTrainee, getArchivedTraineeDetail);
 coachRouter.get('/archive/:traineeId/workout-logs', loadCoachArchivedTrainee, getArchivedTraineeWorkoutLogs);
+// Deletes an ended trainee from HER archive only: never the trainee's account or her own data.
+coachRouter.delete('/archive/:traineeId', loadCoachArchivedTrainee, deleteArchivedTrainee);
 coachRouter.get('/trainees/:traineeId', loadCoachTrainee, getTrainee);
 coachRouter.get('/trainees/:traineeId/workout-logs', loadCoachTrainee, getTraineeWorkoutLogs);
 coachRouter.get('/trainees/:traineeId/body-metrics', loadCoachTrainee, getTraineeBodyMetrics);

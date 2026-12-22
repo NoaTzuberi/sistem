@@ -28,6 +28,7 @@ export const {
   listArchive,
   getArchivedTrainee,
   listArchivedWorkoutLogs,
+  removeArchivedTrainee,
 } = createCoachApi(apiClient);
 
 export const { listTraineeCardioLogs } = createCoachCardioApi(apiClient);

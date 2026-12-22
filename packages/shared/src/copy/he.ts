@@ -129,6 +129,15 @@ export const he = {
       readOnly: 'צפייה בלבד: נתונים עד סיום הליווי, בלי תמונות.', // DRAFT
       endedColumn: 'סיום הליווי',
       workouts: 'אימונים',
+      // Dec 22: the coach deletes an ended trainee from HER archive. DRAFT wording.
+      remove: {
+        action: 'מחיקה מהארכיון',
+        title: 'למחוק את {name} מהארכיון?',
+        explanation: 'היא תיעלם מהארכיון שלך, יחד עם הטיוטות, טיוטות ה־AI ותוכנית התזונה שבעבודה. החשבון שלה והנתונים שלה נשארים אצלה. אי אפשר לבטל.',
+        confirm: 'מחיקה',
+        cancel: 'ביטול',
+        error: 'המחיקה לא הצליחה. נסי שוב.',
+      },
     },
     searchPlaceholder: 'חיפוש לפי שם או אימייל',
     searchLabel: 'חיפוש מתאמנות',
@@ -175,7 +184,16 @@ export const he = {
     },
     planStatus: { published: 'פורסמה', draft: 'טיוטה' },
     exerciseCount: plural({ one: 'תרגיל אחד', two: '2 תרגילים', other: '{count} תרגילים' }),
-    issueWorkout: 'אימון {n}',
+    issueWorkout: 'אימון {letter}',
+    externalWorkout: 'אימון חיצוני', // DRAFT (Dec 22: a title-only workout, e.g. a studio class)
+    // "דגשים" at the top of plan building (Dec 22). DRAFT wording.
+    highlights: {
+      title: 'דגשים',
+      show: 'הצגת הדגשים',
+      hide: 'הסתרת הדגשים',
+      none: 'אין דגשים מהשאלון.',
+      important: 'חשוב',
+    },
     // DRAFT — a multi-week plan's publish: the week the problem is in.
     issueWeek: 'שבוע {n}',
     issueExercise: 'תרגיל {n}',

@@ -43,7 +43,7 @@ export async function loadCoachArchivedTrainee(req: AuthenticatedRequest, res: R
   }
 
   const [ended, live, account] = await Promise.all([
-    Coaching.findOne({ traineeId, coachId: req.userId, status: 'ended' }).sort({ endedAt: -1 }).select('_id').lean(),
+    Coaching.findOne({ traineeId, coachId: req.userId, status: 'ended', coachRemovedAt: null }).sort({ endedAt: -1 }).select('_id').lean(),
     Coaching.exists({ traineeId, coachId: req.userId, live: true }),
     // A deleted account leaves only the ended coaching's dates: no archive.
     User.exists({ _id: traineeId }),

@@ -14,8 +14,11 @@ import { CoachScreen } from '../../components/CoachScreen/CoachScreen';
 import { CoachStage } from '../../components/CoachStage/CoachStage';
 import { QuestionnaireCard } from '../../components/QuestionnaireCard/QuestionnaireCard';
 import { WorkoutLogList } from '../../components/WorkoutLogList/WorkoutLogList';
+import { RemoveArchivedSheet } from '../../components/RemoveArchivedSheet/RemoveArchivedSheet';
+import { useRemoveArchivedTrainee } from '../../hooks/useRemoveArchivedTrainee';
 import '../TraineeDetailPage/TraineeDetailPage.css';
 import './ArchivedTraineePage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 // Coach mode: a trainee whose coaching ended — read-only. The server sends only that coaching's records
 // from before the end, without photos (coach/coachArchive.service); a trainee back with a new invite is a 404 here.
@@ -30,6 +33,7 @@ export function ArchivedTraineePage() {
   const loadLogs = useCallback(() => listArchivedWorkoutLogs(traineeId), [traineeId]);
   const trainee = data?.trainee;
   const archive = shared.coach.archive;
+  const removal = useRemoveArchivedTrainee(traineeId);
 
   return (
     <CoachScreen
@@ -57,7 +61,7 @@ export function ArchivedTraineePage() {
         </CoachStage>
       }
     >
-      {isLoading && !trainee && <StateMessage>{shared.common.loading}</StateMessage>}
+      {isLoading && !trainee && <SplashScreen />}
       {error && !trainee && <StateMessage onRetry={reload}>{error}</StateMessage>}
 
       {trainee && (
@@ -67,6 +71,19 @@ export function ArchivedTraineePage() {
             <WorkoutLogList traineeId={trainee.id} load={loadLogs} />
           </CoachCard>
           <QuestionnaireCard onboarding={trainee.onboarding} />
+          <div className="archived-trainee-remove">
+            <button type="button" className="archived-trainee-remove-button" onClick={removal.ask}>
+              {archive.remove.action}
+            </button>
+          </div>
+          <RemoveArchivedSheet
+            name={trainee.name}
+            isOpen={removal.isConfirming}
+            isRemoving={removal.isEnding}
+            error={removal.error}
+            onConfirm={() => void removal.confirm()}
+            onCancel={removal.cancel}
+          />
         </div>
       )}
     </CoachScreen>

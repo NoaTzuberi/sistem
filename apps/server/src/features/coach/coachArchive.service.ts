@@ -9,6 +9,11 @@ import type { LeanCoaching } from '../coachings/coaching.service';
 import { WorkoutLog } from '../workoutLogs/workoutLog.model';
 import { attachLogDetails, toPublicWorkoutLog } from '../workoutLogs/workoutLog.service';
 import { emitAppEvent } from '../../events/appEvents';
+import { Plan } from '../plans/plan.model';
+import { PlanBlock } from '../plans/planBlock.model';
+import { AiRecommendation } from '../aiRecommendations/aiRecommendation.model';
+import { NutritionPlan } from '../nutrition/nutritionPlan.model';
+import { Notification } from '../notifications/notification.model';
 
 // Ending a coaching and the coach's read-only archive of it. Access after the end is decided here and in
 // loadCoachArchivedTrainee — never by the UI: only records of THAT coaching from before its end, no photos
@@ -66,7 +71,7 @@ function toArchivedTrainee({ coaching, user }: ArchiveRow, lastCompletedAt: Date
  */
 export async function listArchivedTrainees(coachId: string): Promise<CoachArchivedTrainee[]> {
   const [ended, liveTraineeIds] = await Promise.all([
-    Coaching.find({ coachId, status: 'ended' }).sort({ endedAt: -1 }).lean<LeanCoaching[]>(),
+    Coaching.find({ coachId, status: 'ended', coachRemovedAt: null }).sort({ endedAt: -1 }).lean<LeanCoaching[]>(),
     Coaching.distinct('traineeId', { coachId, live: true }),
   ]);
   const live = new Set(liveTraineeIds.map(String));
@@ -115,4 +120,31 @@ export async function listArchivedWorkoutLogs(coachingId: string): Promise<Publi
   const publicLogs = logs.map((log) => ({ ...toPublicWorkoutLog(log), pumpPhoto: null }));
   await attachLogDetails(publicLogs);
   return publicLogs;
+}
+
+/**
+ * The coach deletes an ended trainee from HER archive (owner, Dec 22). Every ended coaching of this pair
+ * is marked removed (the trainee's own history still reads through it — her account, her logs, her
+ * photos, her body data and the plans she was sent all stay), and the coach-side data of those
+ * coachings goes: unpublished drafts (+ their empty multi-week groups), the nutrition working copy, AI
+ * drafts, and the coach's own notifications about her. Answers how many coachings were removed
+ * (0 = nothing to remove: a double tap or a live trainee — the middleware already refused those).
+ */
+export async function removeArchivedTrainee(coachId: string, traineeId: string, now: Date = new Date()): Promise<number> {
+  const coachings = await Coaching.find({ coachId, traineeId, status: 'ended', coachRemovedAt: null }).select('_id').lean();
+  if (coachings.length === 0) return 0;
+  const coachingIds = coachings.map((coaching) => coaching._id);
+
+  await Promise.all([
+    Plan.deleteMany({ coachingId: { $in: coachingIds }, status: 'draft' }),
+    NutritionPlan.deleteMany({ coachingId: { $in: coachingIds } }),
+    AiRecommendation.deleteMany({ coachingId: { $in: coachingIds } }),
+    Notification.deleteMany({ userId: coachId, 'data.traineeId': traineeId }),
+  ]);
+  // A multi-week group with no week left (all were drafts) goes too.
+  const blocksInUse = await Plan.distinct('blockId', { coachingId: { $in: coachingIds }, blockId: { $exists: true } });
+  await PlanBlock.deleteMany({ coachingId: { $in: coachingIds }, _id: { $nin: blocksInUse } });
+
+  const result = await Coaching.updateMany({ _id: { $in: coachingIds }, coachRemovedAt: null }, { $set: { coachRemovedAt: now } });
+  return result.modifiedCount;
 }

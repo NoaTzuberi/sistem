@@ -6,13 +6,15 @@ import { traineesPath } from '../../../../app/config/routes';
 import { getArchivedTrainee, listArchivedWorkoutLogs } from '../../../../services/coach/coachService';
 import { Avatar } from '../../../../components/common/Avatar/Avatar';
 import { PillButton } from '../../../../components/common/PillButton/PillButton';
-import { Skeleton } from '../../../../components/common/Skeleton/Skeleton';
+import { ConfirmDialog } from '../../../../components/common/ConfirmDialog/ConfirmDialog';
+import { useRemoveArchivedTrainee } from '../../hooks/useRemoveArchivedTrainee';
 import { TabCard } from '../../components/TabCard/TabCard';
 import { OnboardingAnswers } from '../../components/OnboardingAnswers/OnboardingAnswers';
 import { WorkoutLogList } from '../../components/WorkoutLogList/WorkoutLogList';
 import { traineesCopy } from '../../copy';
 import '../TraineeDetailPage/TraineeDetailPage.css';
 import './ArchivedTraineePage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /**
  * A trainee whose coaching ended — read-only. The server sends only that coaching's records from before
@@ -28,6 +30,7 @@ export function ArchivedTraineePage() {
   const loadLogs = useCallback(() => listArchivedWorkoutLogs(traineeId), [traineeId]);
   const trainee = data?.trainee;
   const archive = shared.coach.archive;
+  const removal = useRemoveArchivedTrainee(traineeId);
 
   return (
     <div className="trainee-detail">
@@ -35,7 +38,7 @@ export function ArchivedTraineePage() {
         {copy.backToAllTrainees}
       </Link>
 
-      {isLoading && !trainee && <Skeleton layout="profile" />}
+      {isLoading && !trainee && <SplashScreen />}
       {error && !trainee && (
         <p className="trainee-message" role="alert">
           {error}{' '}
@@ -70,6 +73,24 @@ export function ArchivedTraineePage() {
             />
           </TabCard>
           <OnboardingAnswers traineeId={trainee.id} onboarding={trainee.onboarding} />
+          <div className="archived-trainee-remove">
+            <PillButton variant="danger" size="sm" onClick={removal.ask}>
+              {archive.remove.action}
+            </PillButton>
+          </div>
+          <ConfirmDialog
+            isOpen={removal.isConfirming}
+            title={fill(archive.remove.title, { name: trainee.name })}
+            text={archive.remove.explanation}
+            icon="trash"
+            confirmLabel={archive.remove.confirm}
+            confirmVariant="cherry"
+            onConfirm={() => void removal.confirm()}
+            cancelLabel={archive.remove.cancel}
+            onCancel={removal.cancel}
+            busy={removal.isEnding}
+            error={removal.error}
+          />
         </div>
       )}
     </div>

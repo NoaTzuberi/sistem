@@ -7,6 +7,7 @@ export const {
   listArchive,
   getArchivedTrainee,
   listArchivedWorkoutLogs,
+  removeArchivedTrainee,
   getCoachStats,
   getTrainee,
   listTraineeWorkoutLogs,
