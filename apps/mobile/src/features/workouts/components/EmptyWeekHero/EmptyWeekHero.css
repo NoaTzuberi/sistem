@@ -1,0 +1,52 @@
+/* A white card on the soft surface: radius 24, padding 20, a soft shadow. */
+.empty-week-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-block-start: var(--space-3);
+  padding: 20px;
+  border-radius: var(--radius-activity-card);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-activity-group);
+  animation: empty-week-rise var(--transition-slow) var(--ease-press) both;
+}
+
+@keyframes empty-week-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* 56px, the soft pink tint, the icon in its dark tone. */
+.empty-week-hero-icon {
+  display: grid;
+  place-items: center;
+  width: var(--size-empty-week-icon);
+  height: var(--size-empty-week-icon);
+  border-radius: var(--radius-activity-tile);
+  background-color: var(--activity-pink-tint);
+  color: var(--activity-pink-ink);
+}
+
+.empty-week-hero-title {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-empty-week-title);
+  color: var(--color-ink);
+}
+
+.empty-week-hero-line {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-ink-raised);
+}
+
+.empty-week-hero .week-dot-strip {
+  align-self: stretch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empty-week-hero {
+    animation: none;
+  }
+}

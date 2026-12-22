@@ -5,7 +5,6 @@ export const en: CopyShape<typeof he> = {
   freeMenuOption: 'Recurring / one-time workout',
   addButton: '+ Workout',
   addAria: 'Add a workout',
-  sectionEmpty: 'Pilates, yoga, swimming… add what you do outside the plan and it shows here.',
 
   pickTitle: 'Which workout?',
   fromQuestionnaire: 'From your questionnaire',

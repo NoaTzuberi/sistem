@@ -158,3 +158,12 @@
     transform: none;
   }
 }
+
+/* No plan this week (Dec 23): the soft surface under white cards, the sticky title frosted in the same tone. */
+.workouts-screen[data-ground='soft'] {
+  background-color: var(--color-subscreen-page);
+}
+
+.workouts-screen[data-ground='soft'] .large-title-header {
+  background-color: var(--surface-subscreen-bar);
+}

@@ -193,7 +193,6 @@ export const en: CopyShape<typeof he> = {
     allWorkouts: "This week's workouts",
     cardioBlocks: plural({ one: '{count} block', other: '{count} blocks' }),
     cardioStripLabel: plural({ one: '{count} block, intensity up to {max}', other: '{count} blocks, intensity up to {max}' }),
-    nextWeekLocked: 'Your coach is preparing it. It opens when she publishes it',
     moreToMove: 'Want to move more?',
     freeEntryText: 'From scratch, repeat a past workout or by muscle. Saved to your history',
   },
@@ -212,6 +211,24 @@ export const en: CopyShape<typeof he> = {
   },
   preview: {
     bodyweight: 'Bodyweight',
+  },
+  // The plan tab without a plan this week (Dec 23). DRAFT.
+  emptyWeek: {
+    title: "This week isn't built yet",
+    coachLine: '{name} is building your plan. Meanwhile you can:',
+    coachLineNoName: 'Your coach is building your plan. Meanwhile you can:',
+    waitingLine: 'Your first plan is on its way. Meanwhile you can:',
+    selfLine: "Let's plan your week:",
+    stripNone: 'No active days yet this week',
+    today: 'Today',
+    strengthTitle: 'Free strength workout',
+    strengthSub: 'Build your own workout',
+    activityTitle: 'Add a recurring workout',
+    activitySub: 'Pilates, yoga, swimming…',
+    runTitle: 'Free run',
+    runSub: 'Head out for a run',
+    actionsLabel: 'What you can do',
+    nextWeekOpens: 'Opens on Sunday',
   },
   freeMenu: {
     strength: 'Free strength workout',
@@ -336,9 +353,6 @@ export const en: CopyShape<typeof he> = {
     dontShowAgain: "Don't show again",
   },
   selfGuided: {
-    title: 'Your workouts, your pace',
-    text: 'Build a workout from exercises that fit your equipment, and log every set.',
-    action: 'Free workout',
     cardioTitle: 'My runs',
     cardioEmptyTitle: 'A run of your own',
     cardioEmptyText: 'Build a run from blocks and repeat sets, and the player guides you block by block.',

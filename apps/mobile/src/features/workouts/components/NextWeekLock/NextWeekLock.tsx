@@ -1,6 +1,5 @@
 import { IconLock } from '@tabler/icons-react';
 import { formatWeekRange, useCopy, useLanguage } from '@sistem/shared';
-import { DisplayText } from '../../../../components/common/DisplayText/DisplayText';
 import type { PlannedWorkout } from '../../data/weekPlanDisplay';
 import { WorkoutTicket } from '../WorkoutTicket/WorkoutTicket';
 import { workoutCopy } from '../../copy';
@@ -13,7 +12,7 @@ interface NextWeekLockProps {
   onOpen: (planned: PlannedWorkout) => void;
 }
 
-/** Next week: locked until the coach publishes it, then its first workout. */
+/** Next week: a calm "opens on Sunday" line until the coach publishes it, then its first workout. */
 export function NextWeekLock({ weekStartDate, firstWorkout, onOpen }: NextWeekLockProps) {
   const copy = useCopy(workoutCopy);
   const language = useLanguage();
@@ -30,17 +29,12 @@ export function NextWeekLock({ weekStartDate, firstWorkout, onOpen }: NextWeekLo
     );
   }
 
+  // Not published yet: one calm line, no empty box.
   return (
-    <div className="next-week-lock">
-      <span className="next-week-lock-icon" aria-hidden="true">
-        <IconLock size={18} stroke={2} />
-      </span>
-      <div className="next-week-lock-text">
-        <span className="next-week-lock-title display-title">
-          <DisplayText text={range} />
-        </span>
-        <span className="next-week-lock-note">{copy.plan.nextWeekLocked}</span>
-      </div>
-    </div>
+    <p className="next-week-lock">
+      <IconLock size={14} stroke={2} className="next-week-lock-icon" aria-hidden="true" />
+      <bdi className="next-week-lock-range">{range}</bdi>
+      <span className="next-week-lock-note">{copy.emptyWeek.nextWeekOpens}</span>
+    </p>
   );
 }

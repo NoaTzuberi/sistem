@@ -1,39 +1,26 @@
+/* Not published yet: one quiet line (range · "נפתח ביום א׳"), no box. */
 .next-week-lock {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  padding: 14px;
-  border-radius: var(--radius-block);
-  background-color: var(--color-fill-soft);
+  gap: 4px var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .next-week-lock-icon {
-  display: flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-notice-icon);
-  background-color: var(--color-card);
-  color: var(--color-text-muted);
 }
 
-.next-week-lock-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+.next-week-lock-range {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink);
 }
 
-.next-week-lock-title {
-  font-size: var(--text-display-xs);
-}
-
-.next-week-lock-note {
-  font-size: var(--text-xs);
-  line-height: var(--line-height-snug);
-  color: var(--color-text-muted);
+.next-week-lock-note::before {
+  content: '·';
+  margin-inline-end: var(--space-2);
 }
 
 .next-week-range {

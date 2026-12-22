@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { IconBarbell, IconPlus, IconRun } from '@tabler/icons-react';
+import { IconPlus, IconRun } from '@tabler/icons-react';
 import { useCopy } from '@sistem/shared';
 import { cardioDetailPath, OWN_CARDIO_NEW, workoutLogPath, workoutPath, workoutSessionPath } from '../../../../app/config/routes';
 import { SgEmptyState } from '../../../../components/common/SgEmptyState/SgEmptyState';
@@ -12,7 +12,6 @@ import { Eyebrow } from '../../../../components/common/Eyebrow/Eyebrow';
 import { appCopy } from '../../../../copy';
 import { useStartWorkout } from '../../hooks/useStartWorkout';
 import { useWeekPlan } from '../../hooks/useWeekPlan';
-import { cardioCopy } from '../../../cardio/copy';
 import { useWorkoutHistory } from '../../hooks/useWorkoutHistory';
 import { useFreeMenu } from '../../hooks/useFreeMenu';
 import { toPlannedWorkouts, type PlannedWorkout } from '../../data/weekPlanDisplay';
@@ -24,6 +23,9 @@ import { WeekHeader } from '../WeekHeader/WeekHeader';
 import { PlanCoachMessage } from '../PlanCoachMessage/PlanCoachMessage';
 import { UpNextCard } from '../UpNextCard/UpNextCard';
 import { WorkoutTicketCarousel } from '../WorkoutTicketCarousel/WorkoutTicketCarousel';
+import { EmptyWeekHero } from '../EmptyWeekHero/EmptyWeekHero';
+import { QuickStartCards } from '../QuickStartCards/QuickStartCards';
+import { useEmptyWeek } from '../../hooks/useEmptyWeek';
 import { NextWeekLock } from '../NextWeekLock/NextWeekLock';
 import { BlockWeekStage } from '../BlockWeekStage/BlockWeekStage';
 import { LockedBlockWeeks } from '../LockedBlockWeeks/LockedBlockWeeks';
@@ -39,7 +41,6 @@ import { workoutCopy } from '../../copy';
 import { ActivitySheets } from '../../../activities/components/ActivitySheets/ActivitySheets';
 import { useActivityWeek } from '../../../activities/hooks/useActivityWeek';
 import { useActivitySheets } from '../../../activities/hooks/useActivitySheets';
-import { activitiesCopy } from '../../../activities/copy';
 import './WorkoutsScreen.css';
 import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
@@ -57,7 +58,12 @@ const FILTERS: HistoryFilter[] = HISTORY_FILTERS;
  * month calendar and by week). The tab lives in the URL (?tab=history). Nothing is made up: a part
  * without data is not drawn.
  */
-export function WorkoutsScreen() {
+interface WorkoutsScreenProps {
+  /** The page puts the shell on the soft surface while the week is empty (AppShell names the screen's edges). */
+  onEmptyWeekChange?: (isEmpty: boolean) => void;
+}
+
+export function WorkoutsScreen({ onEmptyWeekChange }: WorkoutsScreenProps = {}) {
   const copy = useCopy(workoutCopy);
   const eyebrow = useCopy(appCopy).eyebrow;
   const navigate = useNavigate();
@@ -65,7 +71,6 @@ export function WorkoutsScreen() {
   const tab: WorkoutsTab = params.get(TAB_PARAM) === 'history' ? 'history' : 'plan';
 
   const { weekPlan, activeLog, coachName, error, isLoading, reload } = useWeekPlan();
-  const cardioText = useCopy(cardioCopy);
   const starter = useStartWorkout();
   const [preview, setPreview] = useState<{ planned: PlannedWorkout; isNextWeek: boolean } | null>(null);
   // "+ free workout" opens the menu (strength / interval timer / free run); strength-only actions open the sheet.
@@ -74,11 +79,16 @@ export function WorkoutsScreen() {
   const [activityAddRequest, setActivityAddRequest] = useState(0);
   const freeMenu = useFreeMenu({ onActivity: () => setActivityAddRequest((count) => count + 1) });
   const activitySheets = useActivitySheets(activities, activityAddRequest);
-  const activityText = useCopy(activitiesCopy);
+  const occurrences = activities.week?.occurrences ?? [];
   const openFree = freeMenu.openStrength;
   // Self-guided = no live coaching: no "waiting for your coach" lines, her own tools instead.
-  const selfGuided = useAuth().user?.coachingStatus == null;
+  const coachingStatus = useAuth().user?.coachingStatus;
+  const selfGuided = coachingStatus == null;
   const ownCardio = useOwnCardioWorkouts();
+  // No plan this week (Dec 23): the designed empty state on the soft surface.
+  const isEmptyWeek = tab === 'plan' && Boolean(weekPlan) && !weekPlan?.plan;
+  const emptyWeek = useEmptyWeek(weekPlan?.weekStartDate ?? '', coachingStatus, coachName, activities.week);
+  useEffect(() => onEmptyWeekChange?.(isEmptyWeek), [isEmptyWeek, onEmptyWeekChange]);
 
   // History: loaded the first time the tab opens, then kept.
   const [historySeen, setHistorySeen] = useState(tab === 'history');
@@ -170,59 +180,67 @@ export function WorkoutsScreen() {
           )}
           {weekPlan.plan && <PlanCoachMessage plan={weekPlan.plan} coachName={coachName} />}
 
-          {!weekPlan.plan && selfGuided ? (
-            <SgEmptyState
-              icon={<IconBarbell size={24} />}
-              title={copy.selfGuided.title}
-              text={copy.selfGuided.text}
-              actionLabel={copy.selfGuided.action}
-              actionIcon={<IconPlus size={16} stroke={3} aria-hidden="true" />}
-              onAction={openFree}
-            />
-          ) : !weekPlan.plan ? (
-            <div className="workouts-empty">
-              <StateMessage>{copy.list.noPlanThisWeek}</StateMessage>
-            </div>
-          ) : weekPlan.workouts.length === 0 ? (
-            <div className="workouts-empty">
-              <StateMessage>{copy.list.noWorkoutsInPlan}</StateMessage>
-            </div>
+          {isEmptyWeek ? (
+            <>
+              {/* No plan this week (Dec 23): the hero, her own workouts if any, three ways to move. */}
+              <EmptyWeekHero line={emptyWeek.line} days={emptyWeek.days} activeDays={emptyWeek.activeDays} />
+              {occurrences.length > 0 && (
+                <>
+                  <div className="workouts-section-head">
+                    <h2 className="workouts-section-title" id="workouts-week-title">
+                      {copy.plan.allWorkouts}
+                    </h2>
+                  </div>
+                  <WorkoutTicketCarousel
+                    workouts={[]}
+                    label={copy.plan.allWorkouts}
+                    onOpen={openTicket}
+                    activities={occurrences}
+                    onOpenActivity={activitySheets.openDetails}
+                    onAddActivity={activitySheets.create}
+                  />
+                </>
+              )}
+              <QuickStartCards onStrength={openFree} onActivity={activitySheets.create} onRun={() => freeMenu.pick('run')} />
+            </>
           ) : (
             <>
-              <UpNextCard
-                next={weekPlan.next}
-                onStart={() => weekPlan.next && start(weekPlan.next)}
-                onPreview={() => weekPlan.next && setPreview({ planned: weekPlan.next, isNextWeek: false })}
-                isStarting={starter.isStarting}
-                error={preview ? null : starter.error}
-                onFreeWorkout={openFree}
-              />
+              {weekPlan.workouts.length === 0 ? (
+                <div className="workouts-empty">
+                  <StateMessage>{copy.list.noWorkoutsInPlan}</StateMessage>
+                </div>
+              ) : (
+                <UpNextCard
+                  next={weekPlan.next}
+                  onStart={() => weekPlan.next && start(weekPlan.next)}
+                  onPreview={() => weekPlan.next && setPreview({ planned: weekPlan.next, isNextWeek: false })}
+                  isStarting={starter.isStarting}
+                  error={preview ? null : starter.error}
+                  onFreeWorkout={openFree}
+                />
+              )}
 
+              {/* The week: the plan's workouts and her own (Dec 22), each on its day; "+ הוספת אימון" is its last tile. */}
+              {weekPlan.workouts.length + occurrences.length > 0 && (
+                <>
+                  <div className="workouts-section-head">
+                    <h2 className="workouts-section-title" id="workouts-week-title">
+                      {copy.plan.allWorkouts}
+                    </h2>
+                  </div>
+                  <WorkoutTicketCarousel
+                    workouts={weekPlan.workouts}
+                    label={copy.plan.allWorkouts}
+                    onOpen={openTicket}
+                    activities={occurrences}
+                    onOpenActivity={activitySheets.openDetails}
+                    onAddActivity={activitySheets.create}
+                  />
+                </>
+              )}
             </>
           )}
-
-          {/* The week: the plan's workouts and her own (Dec 22), each on its day — with or without a plan. */}
-          <div className="workouts-section-head">
-            <h2 className="workouts-section-title" id="workouts-week-title">
-              <Eyebrow>{eyebrow.thisWeek}</Eyebrow>
-              {copy.plan.allWorkouts}
-            </h2>
-            <button type="button" className="workouts-section-add" onClick={activitySheets.create}>
-              {activityText.addButton}
-            </button>
-          </div>
           {activities.error && !activities.week && <StateMessage onRetry={activities.reload}>{activities.error}</StateMessage>}
-          {activities.week && weekPlan.workouts.length === 0 && activities.week.occurrences.length === 0 && (
-            <p className="workouts-note">{activityText.sectionEmpty}</p>
-          )}
-          <WorkoutTicketCarousel
-            workouts={weekPlan.plan ? weekPlan.workouts : []}
-            label={copy.plan.allWorkouts}
-            onOpen={openTicket}
-            activities={activities.week?.occurrences ?? []}
-            onOpenActivity={activitySheets.openDetails}
-            onAddActivity={activitySheets.create}
-          />
           {activities.actionError && (
             <p className="workouts-error" role="alert">
               {activities.actionError}
@@ -234,7 +252,6 @@ export function WorkoutsScreen() {
             <>
               <div className="workouts-section-head">
                 <h2 className="workouts-section-title">
-                  <Eyebrow>{cardioText.eyebrowCardio}</Eyebrow>
                   {copy.selfGuided.cardioTitle}
                 </h2>
                 {ownCardio.workouts.length > 0 && (
@@ -263,7 +280,6 @@ export function WorkoutsScreen() {
             <>
               <div className="workouts-section-head">
                 <h2 className="workouts-section-title">
-                  <Eyebrow>{eyebrow.nextWeek}</Eyebrow>
                   {copy.block.nextWeeks}
                 </h2>
               </div>
@@ -275,7 +291,6 @@ export function WorkoutsScreen() {
             <>
               <div className="workouts-section-head">
                 <h2 className="workouts-section-title">
-                  <Eyebrow>{eyebrow.nextWeek}</Eyebrow>
                   {copy.list.nextWeek}
                 </h2>
               </div>
@@ -292,7 +307,6 @@ export function WorkoutsScreen() {
             <>
               <div className="workouts-section-head">
                 <h2 className="workouts-section-title">
-                  <Eyebrow>{eyebrow.extra}</Eyebrow>
                   {copy.plan.moreToMove}
                 </h2>
               </div>
@@ -373,7 +387,7 @@ export function WorkoutsScreen() {
   );
 
   return (
-    <div className="workouts-screen">
+    <div className="workouts-screen" data-ground={isEmptyWeek ? 'soft' : undefined}>
       <LargeTitleHeader
         title={copy.list.title}
         action={

@@ -154,6 +154,11 @@
   --activity-group-divider: #f1eef3;       /* Between the rows of a card */
   --shadow-activity-group: 0 6px 16px rgb(60 0 30 / 6%);
   --text-activity-section: 13px;           /* A card's label above it */
+  /* The plan tab without a plan this week (Dec 23). */
+  --size-empty-week-icon: 56px;            /* The hero's icon tile */
+  --text-empty-week-title: var(--text-3xl); /* 34px, "השבוע עוד לא נבנה" (Karantina in Hebrew) */
+  --size-week-dot: 10px;                   /* A day of the hero's week strip */
+  --size-quick-start-card: 132px;          /* A half-width action card */
   --size-activity-chip: 38px;              /* A duration chip */
   --size-activity-action: 48px;            /* A round action in the details sheet */
   --radius-activity-card: 24px;

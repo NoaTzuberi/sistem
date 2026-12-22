@@ -198,7 +198,6 @@ export const he = {
     allWorkouts: 'כל האימונים השבוע',
     cardioBlocks: plural({ one: 'בלוק אחד', two: '2 בלוקים', other: '{count} בלוקים' }),
     cardioStripLabel: plural({ one: 'בלוק אחד, עצימות עד {max}', two: '2 בלוקים, עצימות עד {max}', other: '{count} בלוקים, עצימות עד {max}' }),
-    nextWeekLocked: 'המאמנת שלך מכינה אותו. הוא ייפתח כשתפרסם',
     moreToMove: 'רוצה לזוז עוד?',
     freeEntryText: 'מאפס, חזרה על אימון קודם או לפי שריר. נשמר בהיסטוריה שלך',
   },
@@ -220,6 +219,24 @@ export const he = {
     bodyweight: 'משקל גוף',
   },
   // The "+ אימון חופשי" menu (owner wording 2026-10-29).
+  // The plan tab without a plan this week (Dec 23). DRAFT wording — the owner's lines where given.
+  emptyWeek: {
+    title: 'השבוע עוד לא נבנה',
+    coachLine: '{name} בונה לך תוכנית. בינתיים אפשר:',
+    coachLineNoName: 'המאמנת שלך בונה לך תוכנית. בינתיים אפשר:',
+    waitingLine: 'התוכנית הראשונה שלך בדרך. בינתיים אפשר:',
+    selfLine: 'בואי נתכנן את השבוע:',
+    stripNone: 'עוד אין ימים פעילים השבוע',
+    today: 'היום',
+    strengthTitle: 'אימון כוח חופשי',
+    strengthSub: 'בוני אימון משלך',
+    activityTitle: 'הוספת אימון קבוע',
+    activitySub: 'פילאטיס, יוגה, שחייה…',
+    runTitle: 'ריצה חופשית',
+    runSub: 'יוצאות לרוץ',
+    actionsLabel: 'מה אפשר לעשות',
+    nextWeekOpens: 'נפתח ביום א׳',
+  },
   freeMenu: {
     strength: 'אימון כוח חופשי',
     timer: 'טיימר אינטרוולים',
@@ -349,9 +366,6 @@ export const he = {
   },
   // Self-guided (no coach) — PLACEHOLDER drafts.
   selfGuided: {
-    title: 'האימונים שלך, בקצב שלך',
-    text: 'בונים אימון מהתרגילים שמתאימים לציוד שלך, ושומרים כל סט.',
-    action: 'אימון חופשי',
     cardioTitle: 'הריצות שלי',
     cardioEmptyTitle: 'ריצה משלך',
     cardioEmptyText: 'בונים ריצה מקטעים וסטים חוזרים, והנגן מוביל אותך קטע אחרי קטע.',

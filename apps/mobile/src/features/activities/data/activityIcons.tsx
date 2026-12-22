@@ -60,6 +60,13 @@ export const LINE_ICONS = {
   stop: <rect x="5" y="5" width="14" height="14" rx="3" />,
   repeat: <path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" />,
   check: <path d="m5 12 5 5 9-10" />,
+  // A calendar with a sparkle (the empty week's hero).
+  calendarSparkle: (
+    <>
+      <path d="M21 11V8a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h5M3 10h18M8 3v4M16 3v4" />
+      <path d="M17.5 14l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" />
+    </>
+  ),
   plus: <path d="M12 5v14M5 12h14" />,
   pause: <path d="M9 5v14M15 5v14" />,
   play: <path d="M8 5l11 7-11 7z" />,

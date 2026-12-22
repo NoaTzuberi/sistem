@@ -1,0 +1,44 @@
+/* The empty week's strip: seven days, a small dot under each. */
+.week-dot-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week-dot-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.week-dot-name {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.week-dot-day[data-today] .week-dot-name {
+  color: var(--color-primary-deep);
+}
+
+.week-dot {
+  width: var(--size-week-dot);
+  height: var(--size-week-dot);
+  border-radius: var(--radius-round);
+  background-color: var(--activity-track);
+  transition: background-color var(--transition-base) var(--ease-press);
+}
+
+/* A day she was active: its color. */
+.week-dot[data-on] {
+  background-color: var(--act-fill);
+}
+
+/* Today: ringed in pink. */
+.week-dot-day[data-today] .week-dot {
+  box-shadow: 0 0 0 var(--border-width-medium) var(--color-card), 0 0 0 calc(var(--border-width-medium) * 2) var(--color-primary);
+}

@@ -7,7 +7,6 @@ export const he = {
   freeMenuOption: 'אימון קבוע / חד-פעמי',
   addButton: '+ אימון',
   addAria: 'הוספת אימון',
-  sectionEmpty: 'פילאטיס, יוגה, שחייה… הוסיפי את מה שאת עושה מחוץ לתוכנית, והוא יופיע כאן.',
 
   // Step 1: the picker.
   pickTitle: 'איזה אימון?',

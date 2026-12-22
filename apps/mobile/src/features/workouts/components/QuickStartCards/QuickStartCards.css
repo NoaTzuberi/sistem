@@ -1,0 +1,159 @@
+/* The free-workout sheet's card look (FreeMenuSheet.css): tint → white, a solid icon tile, a display title. One full
+   width + two halves; a 3-row stack on a narrow screen. */
+.quick-start {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quick-start-item {
+  display: flex;
+  animation: quick-start-pop var(--transition-slow) var(--ease-press) both;
+}
+
+.quick-start-item[data-card='strength'] {
+  grid-column: 1 / -1;
+}
+
+/* Staggered entrance after the hero. */
+.quick-start-item:nth-child(1) {
+  animation-delay: 60ms;
+}
+
+.quick-start-item:nth-child(2) {
+  animation-delay: 100ms;
+}
+
+.quick-start-item:nth-child(3) {
+  animation-delay: 140ms;
+}
+
+@keyframes quick-start-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+.quick-start-card {
+  --activity-badge-size: 44px;
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--size-quick-start-card);
+  padding: 14px 14px var(--space-3);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-activity-tile);
+  background: linear-gradient(150deg, var(--act-tint) 0%, var(--act-tint) 45%, var(--color-card) 130%);
+  box-shadow: var(--shadow-activity-group);
+  color: var(--act-ink);
+  font-family: var(--font-body);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--transition-press) var(--ease-press),
+    box-shadow var(--transition-lift) var(--ease-press);
+}
+
+/* The wide card: the icon beside its text. */
+.quick-start-item[data-card='strength'] .quick-start-card {
+  flex-direction: row;
+  align-items: center;
+  min-height: 0;
+  padding-block: var(--space-3);
+}
+
+.quick-start-arrow {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-round);
+  background-color: var(--color-card);
+}
+
+.quick-start-item[data-card='strength'] .quick-start-arrow {
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.quick-start-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin-block-start: auto;
+  padding-inline-end: var(--space-5);
+}
+
+.quick-start-item[data-card='strength'] .quick-start-text {
+  margin-block-start: 0;
+}
+
+.quick-start-title {
+  font-size: var(--text-display-sm);
+  line-height: 0.95;
+}
+
+.quick-start-sub {
+  font-size: var(--text-xs);
+  line-height: 1.3;
+}
+
+.quick-start-card:active {
+  transform: scale(var(--press-scale));
+}
+
+/* Narrow: three rows, each with the icon beside its text. */
+@container (max-width: 330px) {
+  .quick-start-item {
+    grid-column: 1 / -1;
+  }
+
+  .quick-start-card {
+    flex-direction: row;
+    align-items: center;
+    min-height: 0;
+    padding-block: var(--space-3);
+  }
+
+  .quick-start-text {
+    margin-block-start: 0;
+  }
+
+  .quick-start-arrow {
+    inset-block-start: 50%;
+    translate: 0 -50%;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quick-start-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-activity-card);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-start-item {
+    animation: none;
+  }
+
+  .quick-start-card,
+  .quick-start-card:hover,
+  .quick-start-card:active {
+    transform: none;
+  }
+}
