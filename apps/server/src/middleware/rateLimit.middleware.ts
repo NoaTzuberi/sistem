@@ -42,6 +42,8 @@ function accountLimit(limit: number): number {
 
 /** Login, register, forgot / reset / set password. */
 export const authRateLimit = limiter(accountLimit(20), 15);
+/** "Remember me" refreshes: a device refreshes on each app open, so more room than login. */
+export const refreshRateLimit = limiter(accountLimit(120), 15);
 /** Looking up and accepting /join codes. */
 export const joinRateLimit = limiter(accountLimit(60), 15);
 /**

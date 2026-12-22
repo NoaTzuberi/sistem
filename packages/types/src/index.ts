@@ -59,11 +59,30 @@ export interface AuthResponse {
   user: AuthUser;
   /** Sign-up only: the invite code could not be used (the account was still made). */
   inviteError?: { code: string; message: string };
+  /**
+   * "Remember me" (login / sign-up with remember: true): a long-lived token for POST /auth/refresh.
+   * 90 days from its last use; rotated on every refresh; ended by logout and by a password reset.
+   */
+  refreshToken?: string;
 }
 
 export interface LoginPayload {
   email: string;
   password: string;
+  /** "זכור אותי" — on by default in the apps. Without it the session is the 7-day token only. */
+  remember?: boolean;
+}
+
+/** POST /auth/refresh and /auth/logout. */
+export interface RefreshPayload {
+  refreshToken: string;
+}
+
+/** POST /auth/refresh — a fresh session + the next refresh token (the one sent is used up). */
+export interface RefreshResponse {
+  token: string;
+  refreshToken: string;
+  user: AuthUser;
 }
 
 /** DELETE /api/account: her password; an account without one types the confirm word instead. */
@@ -83,6 +102,8 @@ export interface RegisterPayload {
   language?: Language;
   /** A /join code she arrived with: redeemed together with the sign-up (coaching or community). */
   inviteCode?: string;
+  /** Same as LoginPayload.remember. */
+  remember?: boolean;
 }
 
 /**

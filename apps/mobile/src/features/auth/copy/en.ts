@@ -23,6 +23,8 @@ export const en: CopyShape<typeof he> = {
   forgotLink: 'Forgot password?',
   forgotShort: 'Forgot?',
   loginButton: 'Log In',
+  rememberMe: 'Remember me', // DRAFT
+  rememberMeHint: 'Stay signed in for 90 days from your last visit', // DRAFT
   registerButton: 'Create Account',
   noAccount: "Don't have an account?",
   registerLink: 'Register',

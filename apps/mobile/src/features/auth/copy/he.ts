@@ -21,6 +21,8 @@ export const he = {
   forgotLink: 'שכחת סיסמה?',
   forgotShort: 'שכחתי',
   loginButton: 'התחברות',
+  rememberMe: 'זכור אותי', // DRAFT
+  rememberMeHint: 'תישארי מחוברת 90 יום מהשימוש האחרון', // DRAFT
   registerButton: 'יצירת חשבון',
   noAccount: 'אין לך חשבון?',
   registerLink: 'הרשמה',

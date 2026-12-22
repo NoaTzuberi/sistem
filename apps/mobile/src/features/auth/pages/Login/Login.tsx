@@ -13,6 +13,7 @@ import { authErrorText, validateEmail, validateLoginPassword, type AuthErrorKey 
 import { useCopy } from '@sistem/shared';
 import { readAuthFailure, type AuthFailure } from '../../data/authFailure';
 import { AuthFormError } from '../../components/AuthFormError/AuthFormError';
+import { RememberMeField } from '../../components/RememberMeField/RememberMeField';
 import { authCopy } from '../../copy';
 import { ROUTES, joinPath } from '../../../../app/config/routes';
 import { clearPendingInvite, getPendingInvite } from '../../../../services/invites/pendingInvite';
@@ -29,6 +30,7 @@ export function Login() {
   const [formError, setFormError] = useState<AuthFailure>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [remember, setRemember] = useState(true);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -43,7 +45,7 @@ export function Login() {
 
     setIsSubmitting(true);
     try {
-      await login({ email, password });
+      await login({ email, password, remember });
       // "/" sends the user to the landing screen for their server-decided state.
       // She opened a coach's link first: back to it to confirm joining.
       const pendingInvite = getPendingInvite();
@@ -106,6 +108,7 @@ export function Login() {
             </>
           }
         />
+        <RememberMeField checked={remember} onChange={setRemember} />
         <AuthFormError failure={formError} fallback={copy.loginFailed} />
         <AuthSubmitButton loading={isSubmitting}>{copy.loginButton}</AuthSubmitButton>
         <SocialButtons />

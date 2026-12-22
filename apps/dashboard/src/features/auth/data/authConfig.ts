@@ -4,8 +4,7 @@
  */
 
 /**
- * "Keep me signed in". TODO: the dashboard always keeps the session (the token lives in
- * localStorage, services/auth/tokenStorage.ts) — there is no remember-me choice in the auth yet.
- * Turn this on together with a session-only token option.
+ * "Keep me signed in" (on since the Dec 22 quick wins): on = a refresh token in localStorage, 90 days from
+ * the last use; off = the session token in sessionStorage only (services/auth/tokenStorage.ts).
  */
-export const REMEMBER_ME_ENABLED = false;
+export const REMEMBER_ME_ENABLED = true;

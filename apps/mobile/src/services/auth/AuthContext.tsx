@@ -1,18 +1,23 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { getActiveLanguage, useUserLanguage } from '@sistem/shared';
+import { extractErrorStatus } from '@sistem/api-client';
 import {
   login as loginRequest,
   register as registerRequest,
   fetchCurrentUser,
+  refreshSession,
+  logoutSession,
 } from './authService';
 import type { AuthUser } from './authService';
-import { getToken, setToken, clearToken } from './tokenStorage';
+import { getToken, clearToken, getRefreshToken, saveSession } from './tokenStorage';
 import { clearPendingInvite, getPendingInvite } from '../invites/pendingInvite';
 
 interface LoginPayload {
   email: string;
   password: string;
+  /** "זכור אותי" (on by default): stay signed in for 90 days from the last use. */
+  remember: boolean;
 }
 
 interface RegisterPayload {
@@ -56,6 +61,20 @@ function getDeviceTimezone(): string | undefined {
   }
 }
 
+// The refresh token is single use: two restores at once (React's dev double effect, two quick reloads)
+// must share ONE refresh, or the second is refused and signs her out.
+let restoring: { token: string; promise: Promise<AuthUser> } | null = null;
+function restoreRememberedSession(refreshToken: string): Promise<AuthUser> {
+  if (restoring?.token !== refreshToken) {
+    const promise = refreshSession(refreshToken).then((session) => {
+      saveSession(session.token, session.refreshToken);
+      return session.user;
+    });
+    restoring = { token: refreshToken, promise };
+  }
+  return restoring.promise;
+}
+
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -66,16 +85,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     async function restoreSession() {
-      if (!getToken()) {
+      const refreshToken = getRefreshToken();
+      if (!getToken() && !refreshToken) {
         setIsLoading(false);
         return;
       }
 
       try {
-        const currentUser = await fetchCurrentUser();
-        setUser(currentUser);
-      } catch {
-        clearToken();
+        if (refreshToken) {
+          // Remembered: every app open renews the session and starts the 90 days again (one request).
+          setUser(await restoreRememberedSession(refreshToken));
+        } else {
+          setUser(await fetchCurrentUser());
+        }
+      } catch (error) {
+        // Only a "no" from the server ends the session (and only if no other request renewed it meanwhile);
+        // offline or a waking server keeps it for next time.
+        if (extractErrorStatus(error)?.status === 401 && getRefreshToken() === refreshToken) clearToken();
         setUser(null);
       } finally {
         setIsLoading(false);
@@ -86,31 +112,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function login(payload: LoginPayload) {
-    const { token, user: loggedInUser } = await loginRequest(payload);
-    setToken(token);
+    const { token, refreshToken, user: loggedInUser } = await loginRequest(payload);
+    saveSession(token, refreshToken);
     setUser(loggedInUser);
   }
 
   async function register(payload: RegisterPayload): Promise<RegisterResult> {
     const inviteCode = getPendingInvite();
-    const { token, user: registeredUser, inviteError } = await registerRequest({
+    const { token, refreshToken, user: registeredUser, inviteError } = await registerRequest({
       ...payload,
       timezone: getDeviceTimezone(),
       language: getActiveLanguage(),
       ...(inviteCode ? { inviteCode } : {}),
+      // She just chose a password: the app remembers her (logout ends it).
+      remember: true,
     });
     clearPendingInvite();
-    setToken(token);
+    saveSession(token, refreshToken);
     setUser(registeredUser);
     return { inviteCode, inviteError: inviteError?.message ?? null, user: registeredUser };
   }
 
   function signInWithSession(token: string, sessionUser: AuthUser) {
-    setToken(token);
+    saveSession(token);
     setUser(sessionUser);
   }
 
   function logout() {
+    const refreshToken = getRefreshToken();
+    if (refreshToken) void logoutSession(refreshToken);
     clearToken();
     setUser(null);
   }

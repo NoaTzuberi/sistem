@@ -5,6 +5,7 @@ export const he = {
   // General / auth
   auth_required: 'נדרשת התחברות.',
   invalid_token: 'ההתחברות פגה או אינה תקינה.',
+  session_expired: 'ההתחברות הסתיימה. צריך להתחבר שוב.', // DRAFT
   forbidden: 'אין לך גישה למשאב הזה.',
   not_found: 'לא נמצא.',
   invalid_body: 'הבקשה אינה תקינה.',

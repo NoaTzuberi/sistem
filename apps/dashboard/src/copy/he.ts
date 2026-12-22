@@ -51,7 +51,7 @@ export const he = {
     title: 'כניסת מאמנת',
     subtitle: 'התחברי כדי לנהל את המתאמנות שלך',
     forgot: 'שכחתי סיסמה',
-    rememberMe: 'השאירי אותי מחוברת',
+    rememberMe: 'זכור אותי', // DRAFT (owner's wording, Dec 22)
     submit: 'כניסה לדשבורד',
     traineePrompt: 'מתאמנת?',
     traineeLink: 'הכניסה שלך באפליקציה',

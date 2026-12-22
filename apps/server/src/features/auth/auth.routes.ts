@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import { register, login, me, forgotPassword, resetPassword, setPassword, checkResetToken } from './auth.controller';
+import { register, login, me, forgotPassword, resetPassword, setPassword, checkResetToken, refresh, logout } from './auth.controller';
 import { requireAuth } from '../../middleware/auth.middleware';
-import { authRateLimit, resetEmailRateLimit } from '../../middleware/rateLimit.middleware';
+import { authRateLimit, refreshRateLimit, resetEmailRateLimit } from '../../middleware/rateLimit.middleware';
 
 export const authRouter = Router();
 
@@ -9,6 +9,9 @@ export const authRouter = Router();
 authRouter.post('/register', authRateLimit, register);
 authRouter.post('/login', authRateLimit, login);
 authRouter.get('/me', requireAuth, me);
+// "Remember me": no access token needed (it may have expired) — the refresh token in the body is the proof.
+authRouter.post('/refresh', refreshRateLimit, refresh);
+authRouter.post('/logout', logout);
 // Reset links: per IP, and the request also per email (one inbox can't be flooded from many IPs).
 authRouter.post('/forgot-password', authRateLimit, resetEmailRateLimit, forgotPassword);
 authRouter.post('/reset-password/check', authRateLimit, checkResetToken);

@@ -6,6 +6,7 @@ export const en: Record<keyof typeof he, string> = {
   // General / auth
   auth_required: 'Authentication required.',
   invalid_token: 'Invalid or expired token.',
+  session_expired: 'Your session ended. Please sign in again.', // DRAFT
   forbidden: 'You do not have access to this resource.',
   not_found: 'Not found.',
   invalid_body: 'Invalid request body.',

@@ -34,8 +34,8 @@ export function Login() {
   const passwordVisibility = usePasswordVisibility();
   const [error, setError] = useState<string>();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  // Shown only behind REMEMBER_ME_ENABLED; the auth doesn't read it yet.
-  const [rememberMe, setRememberMe] = useState(false);
+  // "Remember me", on by default (owner, Dec 22): 90 days from the last use.
+  const [rememberMe, setRememberMe] = useState(true);
 
   const signedInHome = dashboardHome(user, { home: ROUTES.HOME, admin: ROUTES.ADMIN_COACHES });
   if (signedInHome) {
@@ -47,7 +47,7 @@ export function Login() {
     setError(undefined);
     setIsSubmitting(true);
     try {
-      const loggedInUser = await login({ email, password });
+      const loggedInUser = await login({ email, password, remember: REMEMBER_ME_ENABLED && rememberMe });
       // The dashboard is for coaches (and the admin). The server enforces this on every coach /
       // admin endpoint too; this only keeps trainees out of an empty UI.
       const home = dashboardHome(loggedInUser, { home: ROUTES.HOME, admin: ROUTES.ADMIN_COACHES });
@@ -143,7 +143,6 @@ export function Login() {
             </Link>
 
             {REMEMBER_ME_ENABLED && (
-              // TODO: not wired — the auth has no remember-me yet (data/authConfig.ts).
               <Switch className="login-remember" label={copy.login.rememberMe} checked={rememberMe} onChange={setRememberMe} />
             )}
 

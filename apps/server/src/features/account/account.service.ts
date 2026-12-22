@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import { revokeAllRefreshTokens } from '../auth/refreshToken.service';
 import type { Types } from 'mongoose';
 import { User, hasRole } from '../users/user.model';
 import { OnboardingResponse } from '../onboarding/onboardingResponse.model';
@@ -180,6 +181,7 @@ export async function deleteOwnAccount(userId: string, input: AccountDeletionInp
     hasRole(user, 'coach') ? deleteCoachData(userId) : Promise.resolve(),
     Membership.deleteMany({ userId }),
     Notification.deleteMany({ userId }),
+    revokeAllRefreshTokens(userId),
   ]);
   // Last: with the user gone, every token she holds fails requireAuth.
   await User.deleteOne({ _id: userId });

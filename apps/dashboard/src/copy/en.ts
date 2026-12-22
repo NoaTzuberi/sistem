@@ -46,7 +46,7 @@ export const en: CopyShape<typeof he> = {
     title: 'Coach login',
     subtitle: 'Log in to manage your trainees',
     forgot: 'Forgot password?',
-    rememberMe: 'Keep me signed in',
+    rememberMe: 'Remember me', // DRAFT
     submit: 'Enter the dashboard',
     traineePrompt: 'Trainee?',
     traineeLink: 'Your login is in the app',

@@ -8,6 +8,8 @@ interface AuthResponse {
   user: AuthUser;
   /** Set when the sign-up's invite code could not be used (the account is made anyway). */
   inviteError?: ServerMessage;
+  /** "Remember me" only. */
+  refreshToken?: string;
 }
 import { User, UserDocument, hasRole, isOnboardingCompleted, primaryRole } from '../users/user.model';
 import { config } from '../../config/env';
@@ -22,6 +24,7 @@ import { resolveLanguage, resolveUnits } from '../users/units';
 import { LocalizedError } from '../../i18n';
 import type { ServerMessage } from '../../i18n';
 import { extractInviteCode, redeemInvite } from '../invites/invite.service';
+import { issueRefreshToken, revokeAllRefreshTokens, revokeRefreshToken, rotateRefreshToken } from './refreshToken.service';
 
 export const SALT_ROUNDS = 12;
 const TOKEN_EXPIRY = '7d';
@@ -87,6 +90,7 @@ export async function registerUser(
   timezone?: string,
   language?: Language,
   inviteCode?: string,
+  remember = false,
 ): Promise<AuthResponse> {
   const existingUser = await User.findOne({ email });
   // The ADMIN_EMAIL account gets the admin role at server start (accountsMigration), and sign-up
@@ -119,7 +123,12 @@ export async function registerUser(
     }
   }
 
-  return { token: signToken(String(user._id)), user: await toPublicUser(user), ...(inviteError ? { inviteError } : {}) };
+  return {
+    token: signToken(String(user._id)),
+    user: await toPublicUser(user),
+    ...(remember ? { refreshToken: await issueRefreshToken(user._id, 0) } : {}),
+    ...(inviteError ? { inviteError } : {}),
+  };
 }
 
 export async function getCurrentUser(userId: string) {
@@ -130,7 +139,7 @@ export async function getCurrentUser(userId: string) {
   return await toPublicUser(user);
 }
 
-export async function loginUser(email: string, password: string) {
+export async function loginUser(email: string, password: string, remember = false): Promise<AuthResponse> {
   const user = await User.findOne({ email });
   // No password yet (an admin-created coach before her set-password link): same answer as a wrong one.
   if (!user?.passwordHash) {
@@ -142,7 +151,32 @@ export async function loginUser(email: string, password: string) {
     throw new InvalidCredentialsError('invalid_credentials');
   }
 
-  return { token: signToken(String(user._id), user.sessionVersion ?? 0), user: await toPublicUser(user) };
+  const sessionVersion = user.sessionVersion ?? 0;
+  return {
+    token: signToken(String(user._id), sessionVersion),
+    user: await toPublicUser(user),
+    ...(remember ? { refreshToken: await issueRefreshToken(user._id, sessionVersion) } : {}),
+  };
+}
+
+/**
+ * "Remember me": trades a refresh token for a fresh session and the NEXT refresh token (the one sent is
+ * used up). Null when it is unknown, expired, logged out or from before a password reset.
+ */
+export async function refreshSession(refreshToken: string): Promise<{ token: string; refreshToken: string; user: AuthUser } | null> {
+  const rotated = await rotateRefreshToken(refreshToken, async (userId) => {
+    const holder = await User.findById(userId).select('sessionVersion').lean();
+    return holder ? (holder.sessionVersion ?? 0) : null;
+  });
+  if (!rotated) return null;
+  const user = await User.findById(rotated.userId);
+  if (!user) return null;
+  return { token: signToken(rotated.userId, user.sessionVersion ?? 0), refreshToken: rotated.token, user: await toPublicUser(user) };
+}
+
+/** Logout on this device: its refresh token stops working. */
+export async function logoutSession(refreshToken: string): Promise<void> {
+  await revokeRefreshToken(refreshToken);
 }
 
 export async function requestPasswordReset(email: string, app?: PasswordResetApp): Promise<void> {
@@ -235,6 +269,8 @@ async function consumeResetToken(token: string, password: string) {
   const live = { passwordResetTokenHash: hashResetToken(token), passwordResetExpires: { $gt: new Date() } };
   const holder = await User.findOne(live).select('_id');
   if (!holder) return null;
+  // A new password ends every remembered device too (requireAuth already refuses their old tokens).
+  await revokeAllRefreshTokens(holder._id);
   return User.findOneAndUpdate(
     { _id: holder._id, ...live },
     {

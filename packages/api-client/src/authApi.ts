@@ -7,6 +7,7 @@ import type {
   DeleteAccountPayload,
   LoginPayload,
   PrivatePhoto,
+  RefreshResponse,
   RegisterPayload,
   UpdatePhonePayload,
   UpdatePreferencesPayload,
@@ -62,6 +63,21 @@ export function createAuthApi(client: AxiosInstance) {
       return data;
     } catch (error) {
       throw toAuthApiError(error);
+    }
+  }
+
+  /** "Remember me": a refresh token → a fresh session + the next refresh token. Throws when it no longer works. */
+  async function refreshSession(refreshToken: string): Promise<RefreshResponse> {
+    const { data } = await client.post<RefreshResponse>('/auth/refresh', { refreshToken });
+    return data;
+  }
+
+  /** Ends this device's remembered session on the server. Never throws: logout always completes locally. */
+  async function logoutSession(refreshToken: string): Promise<void> {
+    try {
+      await client.post('/auth/logout', { refreshToken });
+    } catch {
+      // Offline or already gone: the token expires on its own.
     }
   }
 
@@ -153,6 +169,8 @@ export function createAuthApi(client: AxiosInstance) {
   return {
     register,
     login,
+    refreshSession,
+    logoutSession,
     fetchCurrentUser,
     requestPasswordReset,
     setPassword,

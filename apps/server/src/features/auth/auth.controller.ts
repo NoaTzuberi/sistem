@@ -19,6 +19,8 @@ import {
   InvalidResetTokenError,
   SetPasswordTokenError,
   setPasswordWithToken,
+  refreshSession,
+  logoutSession,
 } from './auth.service';
 import { AuthenticatedRequest } from '../../middleware/auth.middleware';
 import { requestLanguage, sendError, translate } from '../../i18n';
@@ -34,7 +36,7 @@ export async function register(req: Request, res: Response) {
   const { name, email, password, timezone, language, inviteCode } = req.body;
 
   try {
-    const { inviteError, ...result } = await registerUser(name, email, password, timezone, language, inviteCode);
+    const { inviteError, ...result } = await registerUser(name, email, password, timezone, language, inviteCode, req.body.remember === true);
     // The account exists either way; an unusable code comes back as a sentence the app can show.
     res.status(201).json(inviteError ? { ...result, inviteError: { code: inviteError.code, message: translate(requestLanguage(req), inviteError) } } : result);
   } catch (error) {
@@ -56,7 +58,7 @@ export async function login(req: Request, res: Response) {
   const { email, password } = req.body;
 
   try {
-    const result = await loginUser(email, password);
+    const result = await loginUser(email, password, req.body.remember === true);
     logSecurityEvent('login_succeeded', req, { userId: result.user.id });
     res.status(200).json(result);
   } catch (error) {
@@ -67,6 +69,29 @@ export async function login(req: Request, res: Response) {
     }
     throw error;
   }
+}
+
+function readRefreshToken(body: unknown): string | null {
+  const token: unknown = typeof body === 'object' && body !== null ? (body as { refreshToken?: unknown }).refreshToken : undefined;
+  return typeof token === 'string' && token.length > 0 && token.length <= 200 ? token : null;
+}
+
+/** "Remember me": a refresh token → a fresh session + the next refresh token. 401 = sign in again. */
+export async function refresh(req: Request, res: Response) {
+  const token = readRefreshToken(req.body);
+  const result = token ? await refreshSession(token) : null;
+  if (!result) {
+    sendError(res, 401, 'session_expired');
+    return;
+  }
+  res.status(200).json(result);
+}
+
+/** Ends this device's remembered session. Always 204 (an unknown token is already gone). */
+export async function logout(req: Request, res: Response) {
+  const token = readRefreshToken(req.body);
+  if (token) await logoutSession(token);
+  res.status(204).end();
 }
 
 export async function forgotPassword(req: Request, res: Response) {
