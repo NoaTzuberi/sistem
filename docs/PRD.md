@@ -117,12 +117,14 @@ Bottom tab navigation: **Home · Workouts · Profile** (Nutrition added later).
 - All of the trainee's workouts: current week, past weeks (history), and completed logs.
 - Tap a past log to see what was performed, the summary, and the Daily Pump photo.
 
-### 5.4b Her own activities (owner, 2026-12-22)
-- She adds her own activities (pilates, yoga, swimming…): from "+ אימון חופשי" → "פעילות קבועה / חיצונית" or "+ פעילות" on her week — with or without a coach plan.
-- Type chips (her questionnaire's activities first, "מהשאלון שלך", then a general list, "אחר" with text), optional name, place, time, duration, note; one-time (a date) or recurring (weekdays + optional end). Recurring ones appear on their days every week.
-- Per day: mark done, edit ("רק הפעם" / "מעכשיו והלאה"), delete ("רק הפעם" / "את כל הסדרה"), stop the series (past kept). "הפעילויות הקבועות שלי" in Settings lists every series (edit / pause / stop).
-- Counting: a done activity makes its day an active day ("ימים פעילים" on her week — workouts and activities, each day once). Streak: a week WITHOUT a coach plan counts when she did ≥ 1 activity; a plan week is completed only by the coach's workouts. Coach plan completion stats never include activities.
-- The coach sees them read-only on the trainee's week (dashboard calendar + coach mode), labelled "נוסף ע״י המתאמנת". Only she changes them.
+### 5.4b Her own workouts ("אימון קבוע / חד-פעמי") (owner, 2026-12-22; redesigned from docs/design/trainee-activities.html)
+- Called "אימון" everywhere in the UI, never "פעילות" (owner).
+- She adds her own workouts (pilates, yoga, swimming…): from "+ אימון חופשי" (a 2×2 sheet: free strength, interval timer, free run, "אימון קבוע / חד-פעמי") or "+ אימון" on her week — with or without a coach plan.
+- Two steps: "איזה אימון?" (colored tiles: her questionnaire's activities first, "★ מהשאלון שלך", then every onboarding activity + the general list, "אחר" with text; running is not offered — it has its own flows) → details (optional name, place, time, duration chips 30′/45′/60′/90′, note; "אימון קבוע או חד-פעמי?": a date, or "באילו ימים?" + optional end). Recurring ones appear on their days every week.
+- One color + one line icon per type (mobile `features/activities/data/activityTypes.ts` + `activityIcons.tsx`), from the picker to the tile on her week.
+- Per day: mark done, edit ("רק הפעם" / "מעכשיו והלאה"), delete ("רק הפעם" / "את כל הסדרה"), stop the series (past kept). "האימונים הקבועים שלי" in Settings lists every series (edit / pause / stop, "+ אימון קבוע חדש").
+- Counting: a done one makes its day an active day ("ימים פעילים" on her week — workouts and these, each day once). Streak: a week WITHOUT a coach plan counts when she did ≥ 1; a plan week is completed only by the coach's workouts. Coach plan completion stats never include them.
+- The coach sees them read-only on the trainee's week (dashboard calendar + coach mode, "אימונים נוספים"), labelled "נוסף ע״י המתאמנת". Only she changes them.
 
 ### 5.5 Profile
 - Personal details and onboarding answers (editable where it makes sense).
