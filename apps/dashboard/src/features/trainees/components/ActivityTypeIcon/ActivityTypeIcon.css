@@ -1,0 +1,5 @@
+/* Icons never flip in RTL. */
+.activity-type-icon {
+  display: block;
+  flex: none;
+}
