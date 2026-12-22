@@ -116,6 +116,7 @@ async function buildWeek(traineeId: string, weekStart: string | undefined, now: 
     today,
     occurrences,
     activeDays: countActiveDays(from, to, workoutDates, activityDates),
+    workoutDays: [...new Set(workoutDates.filter((date) => date >= from && date <= to))].sort(),
     ...(forCoach ? {} : { questionnaireTypes: questionnaireTypes(onboarding?.answers?.preferredActivities) }),
   };
 }

@@ -6,6 +6,8 @@ import { addDays, localDateString, weekStartOf } from '../../plans/planWeek';
 import { weekdayOf } from '../activitySchedule';
 import { OnboardingResponse } from '../../onboarding/onboardingResponse.model';
 import { Activity } from '../activity.model';
+import mongoose from 'mongoose';
+import { WorkoutLog } from '../../workoutLogs/workoutLog.model';
 
 // Dec 22: her own activities over the API — only she changes them, her live coach reads her week.
 
@@ -169,6 +171,25 @@ describe('her own activities (API)', () => {
     expect((await api.request('PUT', `/activities/${id}/done/${addDays(today(), 1)}`, { token: trainee.token, body: { done: true } })).status).toBe(400);
     expect((await api.request('PUT', `/activities/${id}/done/${today()}`, { token: trainee.token, body: { done: false } })).status).toBe(204);
     expect((await week()).activeDays).toBe(0);
+  });
+
+  it('the week lists the days she finished a workout (for the week strip)', async () => {
+    expect((await week()).workoutDays).toEqual([]);
+    await WorkoutLog.create({
+      traineeId: trainee.user._id,
+      planId: new mongoose.Types.ObjectId(),
+      coachingId: new mongoose.Types.ObjectId(),
+      workoutId: new mongoose.Types.ObjectId(),
+      workoutTitle: 'Free',
+      status: 'completed',
+      startedAt: new Date(Date.now() - 60_000),
+      finishedAt: new Date(),
+      stats: { durationSec: 60, totalVolume: 0, setsCompleted: 1, prCount: 0 },
+      sets: [],
+    });
+    const now = await week();
+    expect(now.workoutDays).toEqual([today()]);
+    expect(now.activeDays).toBe(1);
   });
 
   it('a week without a plan with a done activity counts for her streak', async () => {

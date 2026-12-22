@@ -103,6 +103,8 @@ export interface ActivityWeekResponse {
    * once. The coach's plan completion is NOT changed by activities.
    */
   activeDays: number;
+  /** The days (YYYY-MM-DD, this week, her zone) she finished a workout — plan, free or cardio; sorted, each once. */
+  workoutDays: string[];
   /** Trainee only: her questionnaire's activities (shown first in the add sheet, "from your questionnaire"). */
   questionnaireTypes?: ActivityTypeId[];
 }
