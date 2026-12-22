@@ -6,6 +6,7 @@ import { traineePath } from '../../../../app/config/routes';
 import { Button } from '../../../../components/common/Button/Button';
 import { NutritionEditor } from '../../components/NutritionEditor/NutritionEditor';
 import { nutritionCopy } from '../../copy';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /** Loads her nutrition plan (or none yet), her name and the coach's templates. */
 export function NutritionBuilderPage() {
@@ -26,7 +27,7 @@ export function NutritionBuilderPage() {
     return (
       <div>
         <Link to={traineePath(traineeId, 'nutrition')}>{copy.backToTrainee}</Link>
-        {isLoading && <p>{shared.common.loading}</p>}
+        {isLoading && <SplashScreen />}
         {error && (
           <p role="alert">
             {error} <Button size="sm" onClick={reload}>{shared.common.retry}</Button>

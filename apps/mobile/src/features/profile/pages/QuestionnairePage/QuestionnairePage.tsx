@@ -34,6 +34,7 @@ import type { QuestionnaireStep } from '../../data/questionnaireSections';
 import { useQuestionnaire } from '../../hooks/useQuestionnaire';
 import { profileCopy } from '../../copy';
 import './QuestionnairePage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 const ICONS: Record<QuestionnaireStep, ReactNode> = {
   basic_profile: <IconUser size={18} />,
@@ -190,7 +191,11 @@ export function QuestionnairePage() {
 
         <div className="qn-content">
           {!onboarding ? (
-            <StateMessage onRetry={questionnaire.error ? questionnaire.reload : undefined}>{questionnaire.error ?? shared.common.loading}</StateMessage>
+            questionnaire.error ? (
+              <StateMessage onRetry={questionnaire.reload}>{questionnaire.error}</StateMessage>
+            ) : (
+              <SplashScreen />
+            )
           ) : questionnaire.isEmpty || !answers ? (
             <section className="qn-empty">
               <p className="qn-empty-text">{copy.questionnaire.emptyText}</p>

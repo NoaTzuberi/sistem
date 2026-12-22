@@ -9,6 +9,7 @@ import { ProgressStats } from '../../components/ProgressStats/ProgressStats';
 import { useMyAchievements } from '../../hooks/useMyAchievements';
 import { achievementCopy } from '../../copy';
 import './AchievementsPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /**
  * All her achievements (design group 4): the Profile "הישגים" board — hero, then "הבא בתור" and her numbers,
@@ -23,7 +24,7 @@ export function AchievementsPage() {
       <div className="achievements-page">
         <SubScreenHeader title={copy.allTitle} fallbackPath={ROUTES.PROFILE} />
         <div className="achievements-page-content">
-          {!data && !error && <StateMessage>{copy.loading}</StateMessage>}
+          {!data && !error && <SplashScreen />}
           {!data && error && <StateMessage onRetry={reload}>{error}</StateMessage>}
           {data && (
             <AchievementsTab

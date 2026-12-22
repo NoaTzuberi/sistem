@@ -177,6 +177,7 @@ export const en: CopyShape<typeof he> = {
     modeMenuText: 'Set meals with swap options. Here too she sees every option for each group',
     dailyTitle: 'Portions a day',
     dailyKcal: '≈ {kcal}',
+    perPortionCap: 'Up to {kcal} kcal per portion', // DRAFT
     byTarget: 'As targeted',
     recommendedReset: 'Suggested {count} · reset',
     vegAllMeals: 'Vegetables free, at every meal',

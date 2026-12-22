@@ -46,10 +46,3 @@
   padding-inline: 0;
 }
 
-.onboarding-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100dvh;
-  background: var(--gradient-onboarding);
-}

@@ -7,6 +7,7 @@ import { useThreads } from '../../hooks/useThreads';
 import { CoachScreen } from '../../components/CoachScreen/CoachScreen';
 import { ThreadRow } from '../../components/ThreadRow/ThreadRow';
 import './MessagesPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /** הודעות: one row per trainee she has a conversation with, newest first; the search filters by her name. */
 export function MessagesPage() {
@@ -28,7 +29,7 @@ export function MessagesPage() {
         </div>
       }
     >
-      {isLoading && !data && null}
+      {isLoading && !data && <SplashScreen />}
       {error && !data && <StateMessage onRetry={reload}>{error}</StateMessage>}
       {data && items.length === 0 && (
         <div className="cm-list-empty-state">

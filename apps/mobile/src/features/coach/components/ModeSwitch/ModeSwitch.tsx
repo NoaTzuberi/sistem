@@ -6,6 +6,7 @@ import { updatePreferences } from '../../../../services/users/usersService';
 import { SegmentedControl } from '../../../profile/components/SegmentedControl/SegmentedControl';
 import { coachCopy } from '../../copy';
 import './ModeSwitch.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /**
  * מצב מאמנת / מצב מתאמנת — only for someone with both roles (the server says so: canSwitchAppMode). The
@@ -32,6 +33,8 @@ export function ModeSwitch() {
 
   return (
     <div className="mode-switch">
+      {/* Switching sides is a full-screen wait: the pink splash until the other side opens (Dec 22). */}
+      {busy && <SplashScreen />}
       <SegmentedControl
         block
         label={copy.modeTitle}

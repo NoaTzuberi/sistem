@@ -10,6 +10,7 @@ import { coachCopy } from '../../copy';
 import { InboxRow } from '../../components/InboxRow/InboxRow';
 import { useCoachInbox } from '../../hooks/useCoachInbox';
 import './InboxPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 // Coach mode notifications (PRD §6, behind Today's bell): the dashboard bell's look and wording.
 // Push (Phase 5b) will open the same targets.
@@ -39,7 +40,7 @@ export function InboxPage() {
             {inbox.error === 'load' ? copy.bellLoadError : inbox.error === 'loadMore' ? copy.loadMoreError : copy.markReadError}
           </StateMessage>
         )}
-        {inbox.isLoading && <StateMessage>{shared.common.loading}</StateMessage>}
+        {inbox.isLoading && <SplashScreen />}
         {!inbox.error && inbox.isEmpty && <p className="coach-inbox-empty">{copy.empty}</p>}
 
         {inbox.groups.map((group) => (

@@ -16,6 +16,7 @@ import { useCardioPrefs } from '../../hooks/useCardioPrefs';
 import { useCardioRun } from '../../hooks/useCardioRun';
 import '../../cardioZones.css';
 import './CardioRunPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /** The live run (full screen): 3-2-1, the player, then the finish log. `own` = her own cardio workout. */
 export function CardioRunPage({ own = false }: { own?: boolean }) {
@@ -33,7 +34,7 @@ export function CardioRunPage({ own = false }: { own?: boolean }) {
     return (
       <div className="cp-run-state">
         <BackButton />
-        {isLoading && <StateMessage>{copy.loading}</StateMessage>}
+        {isLoading && <SplashScreen />}
         {error && <StateMessage onRetry={reload}>{error}</StateMessage>}
       </div>
     );

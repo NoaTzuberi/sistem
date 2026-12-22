@@ -18,6 +18,7 @@ import type { ProfilePhoto } from '../../hooks/usePhotoCompare';
 import { useProgressPhotosScreen } from '../../hooks/useProgressPhotosScreen';
 import { profileCopy } from '../../copy';
 import './ProgressPhotosPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 const STARTING_KEY = 'starting';
 
@@ -59,7 +60,7 @@ export function ProgressPhotosPage() {
         />
 
         <div className="pp-content">
-          {screen.isLoading && !screen.list && <StateMessage>{body.loading}</StateMessage>}
+          {screen.isLoading && !screen.list && <SplashScreen />}
           {screen.error && !screen.list && <StateMessage onRetry={screen.reload}>{screen.error}</StateMessage>}
 
           {screen.list && (

@@ -10,6 +10,7 @@ import { bodyCopy } from '../../../bodyTracking/copy';
 import { SubScreenHeader } from '../../components/SubScreenHeader/SubScreenHeader';
 import { useMeasurementsLog } from '../../hooks/useMeasurementsLog';
 import './MeasurementsLogPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /** "תיעוד מידות" (direction B, full screen): the day as a soft pill, one white card per measurement, the sticky save pill. */
 export function MeasurementsLogPage() {
@@ -25,7 +26,7 @@ export function MeasurementsLogPage() {
         <SubScreenHeader title={log.hasSaved ? copy.editMeasurements : copy.logMeasurements} fallbackPath={ROUTES.PROFILE_MEASUREMENTS} />
 
         <div className="ml-content">
-          {log.isLoading && !log.list && <StateMessage>{copy.loading}</StateMessage>}
+          {log.isLoading && !log.list && <SplashScreen />}
           {log.error && !log.list && <StateMessage onRetry={log.reload}>{log.error}</StateMessage>}
 
           {log.list && (

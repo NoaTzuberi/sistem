@@ -8,6 +8,7 @@ import { bodyCopy } from '../../../bodyTracking/copy';
 import { SubScreenHeader } from '../../components/SubScreenHeader/SubScreenHeader';
 import { useMyBodyMetrics, useMyUnits } from '../../hooks/useMyBody';
 import './PhotoComparePage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 // Two days of one pose (direction B): side by side or in the slider; "הוספת תמונה" opens today's photos.
 export function PhotoComparePage() {
@@ -21,7 +22,7 @@ export function PhotoComparePage() {
       <div className="pcp-screen">
         <SubScreenHeader title={copy.compareTitle} fallbackPath={ROUTES.PROFILE_PHOTOS} />
         <div className="pcp-content">
-          {isLoading && !list && <StateMessage>{copy.loading}</StateMessage>}
+          {isLoading && !list && <SplashScreen />}
           {error && !list && <StateMessage onRetry={reload}>{error}</StateMessage>}
           {list && <PhotoCompare metrics={list.items} weightUnit={units.weight} onLinkExpired={reload} onAdd={() => navigate(progressPhotosDayPath())} />}
         </div>

@@ -12,6 +12,7 @@ import { WeightLogSheet } from '../../components/WeightLogSheet/WeightLogSheet';
 import type { WeightSheetTarget } from '../../components/WeightLogSheet/WeightLogSheet';
 import { useWeightTrend } from '../../hooks/useWeightTrend';
 import './WeightPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 // Body weight over time (PRD §5.5, direction B — the measurements screen's parts): the hero card with the
 // chart, every weigh-in as a card; log / edit / delete in the weight sheet.
@@ -36,7 +37,7 @@ export function WeightPage() {
         />
 
         <div className="wt-content">
-          {isLoading && !list && <StateMessage>{copy.loading}</StateMessage>}
+          {isLoading && !list && <SplashScreen />}
           {error && !list && <StateMessage onRetry={reload}>{error}</StateMessage>}
 
           {list && (

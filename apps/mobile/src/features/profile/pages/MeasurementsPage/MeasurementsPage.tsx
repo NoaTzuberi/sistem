@@ -13,6 +13,7 @@ import { useMeasurementTrend } from '../../hooks/useMeasurementTrend';
 import { measurementTone } from '../../data/profileDisplay';
 import '../../measurementTones.css';
 import './MeasurementsPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /**
  * Body measurements over time (PRD §5.5, direction B): the measurement chips, a hero card (latest value,
@@ -39,7 +40,7 @@ export function MeasurementsPage() {
         />
 
         <div className="meas-content">
-          {trend.isLoading && !trend.list && <StateMessage>{copy.loading}</StateMessage>}
+          {trend.isLoading && !trend.list && <SplashScreen />}
           {trend.error && !trend.list && <StateMessage onRetry={trend.reload}>{trend.error}</StateMessage>}
 
           {trend.list && (

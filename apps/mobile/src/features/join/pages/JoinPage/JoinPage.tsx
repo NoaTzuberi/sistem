@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { fill, useCopy } from '@sistem/shared';
-import { Spinner } from '../../../../components/common/Spinner/Spinner';
 import { AuthScreen } from '../../../auth/components/AuthScreen/AuthScreen';
 import { AuthSubmitButton } from '../../../auth/components/AuthSubmitButton/AuthSubmitButton';
 import { JoinCoachBlock } from '../../components/JoinCoachBlock/JoinCoachBlock';
@@ -10,6 +9,7 @@ import { firstNameOf } from '../../data/joinDisplay';
 import { useJoinInvite } from '../../hooks/useJoinInvite';
 import type { JoinView } from '../../hooks/useJoinInvite';
 import './JoinPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 type Join = ReturnType<typeof useJoinInvite>;
 
@@ -52,9 +52,7 @@ function JoinContent({ view, join }: { view: JoinView; join: Join }) {
   switch (view.kind) {
     case 'loading':
       return (
-        <div className="join-loading">
-          <Spinner />
-        </div>
+        <SplashScreen />
       );
     case 'problem':
       return (

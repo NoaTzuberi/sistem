@@ -1,13 +1,13 @@
 import { useParams } from 'react-router-dom';
 import { fill, useCopy } from '@sistem/shared';
 import type { CoachCodeMode } from '../../../../app/config/routes';
-import { Spinner } from '../../../../components/common/Spinner/Spinner';
 import { FirstRunScreen } from '../../components/FirstRunScreen/FirstRunScreen';
 import { CoachConfirmCard } from '../../components/CoachConfirmCard/CoachConfirmCard';
 import { useCoachConfirm } from '../../hooks/useCoachConfirm';
 import { firstRunCopy } from '../../copy';
 import '../CoachCodePage/CoachCodePage.css';
 import './CoachConfirmPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /** "Is this your coach?" — her card, who sees what, then the join (Coaching 'waiting'). */
 export function CoachConfirmPage({ mode }: { mode: CoachCodeMode }) {
@@ -19,9 +19,7 @@ export function CoachConfirmPage({ mode }: { mode: CoachCodeMode }) {
   return (
     <FirstRunScreen title={copy.confirm.title} step={mode === 'firstRun' ? 4 : undefined} onBack={confirm.backToCode}>
       {!preview ? (
-        <div className="fr-confirm-loading" role="status" aria-label={copy.confirm.loading}>
-          <Spinner />
-        </div>
+        <SplashScreen />
       ) : (
         <>
           <CoachConfirmCard

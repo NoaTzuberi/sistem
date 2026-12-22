@@ -181,6 +181,7 @@ export const he = {
     modeMenuText: 'ארוחות מוגדרות עם אפשרויות החלפה. גם כאן היא תראה את כל האפשרויות לכל קבוצה',
     dailyTitle: 'מנות ביום',
     dailyKcal: '≈ {kcal}',
+    perPortionCap: 'עד {kcal} קלוריות למנה', // owner's wording (Dec 22)
     byTarget: 'לפי היעד',
     recommendedReset: 'מומלץ {count} · החזרה',
     vegAllMeals: 'ירקות חופשי, בכל ארוחה',

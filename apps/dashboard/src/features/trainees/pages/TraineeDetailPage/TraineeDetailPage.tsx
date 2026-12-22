@@ -20,7 +20,7 @@ import { useTraineeTab } from '../../hooks/useTraineeTab';
 import { traineeTabId } from '../../data/traineeTabs';
 import './TraineeDetailPage.css';
 import { traineesCopy } from '../../copy';
-import { Skeleton } from '../../../../components/common/Skeleton/Skeleton';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 const PANEL_ID = 'trainee-tab-panel';
 
@@ -69,7 +69,7 @@ export function TraineeDetailPage() {
         {copy.backToAllTrainees}
       </Link>
 
-      {isLoading && !trainee && <Skeleton layout="profile" />}
+      {isLoading && !trainee && <SplashScreen />}
       {error && !trainee && (
         <p className="trainee-message" role="alert">
           {error}{' '}

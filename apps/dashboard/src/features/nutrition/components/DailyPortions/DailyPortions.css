@@ -52,6 +52,11 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.nm-tile-cap {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
 .nm-tile-row {
   display: flex;
   align-items: center;

@@ -21,6 +21,7 @@ import { useCardioPrefs } from '../../hooks/useCardioPrefs';
 import { useDocumentSurface } from '../../../../hooks/useDocumentSurface';
 import '../../cardioZones.css';
 import './CardioDetailPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /** The slide shows its done state this long before the 3-2-1 starts. */
 const START_DELAY_MS = 500;
@@ -57,7 +58,7 @@ export function CardioDetailPage({ own = false }: { own?: boolean }) {
         <div className="cp-detail-top">
           <BackButton />
         </div>
-        {isLoading && <StateMessage>{copy.loading}</StateMessage>}
+        {isLoading && <SplashScreen />}
         {error && <StateMessage onRetry={reload}>{error}</StateMessage>}
       </div>
     );

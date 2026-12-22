@@ -24,6 +24,7 @@ import { TodayChips } from '../../components/TodayChips/TodayChips';
 import { TodaySection } from '../../components/TodaySection/TodaySection';
 import { TodoRow } from '../../components/TodoRow/TodoRow';
 import './TodayPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /** Rows of "דורש טיפול" on Today; "הכול" opens the whole list. */
 const TODO_ROWS = 5;
@@ -90,6 +91,7 @@ export function TodayPage() {
       }
     >
       <div className="coach-today-body">
+        {!data && !today.error && <SplashScreen />}
         {today.error && !data && <StateMessage onRetry={today.reload}>{today.error}</StateMessage>}
 
         {data && !screen.hasTrainees && <InviteFirstCard />}

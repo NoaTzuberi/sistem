@@ -28,6 +28,7 @@ import { FoodSheet } from '../FoodSheet/FoodSheet';
 import { ProteinGoal } from '../ProteinGoal/ProteinGoal';
 import { nutritionCopy } from '../../copy';
 import './NutritionScreen.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 const ZERO: PortionCounts = { protein: 0, carb: 0, fat: 0, snack: 0 };
 const NO_POPS: Record<PortionGroup, number> = { protein: 0, carb: 0, fat: 0, snack: 0 };
@@ -145,7 +146,7 @@ export function NutritionScreen({ userId }: { userId: string }) {
 
       <div className="tn-body">
         {!data && isLoading ? (
-          <StateMessage>{copy.loading}</StateMessage>
+          <SplashScreen />
         ) : !data ? (
           <StateMessage onRetry={() => void load()}>{error}</StateMessage>
         ) : !plan && ownTarget ? (

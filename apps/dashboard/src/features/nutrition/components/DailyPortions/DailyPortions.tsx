@@ -1,5 +1,5 @@
 import type { FoodGroup, FoodItem, PortionCounts, PortionGroup } from '@sistem/types';
-import { fill, formatKcal, formatPortionCountLtr, PORTION_GROUPS, sharedCopy, useCopy, useLanguage } from '@sistem/shared';
+import { fill, formatKcal, formatNumber, formatPortionCountLtr, PORTION_GROUPS, sharedCopy, useCopy, useLanguage } from '@sistem/shared';
 import { Icon } from '../../../../components/common/Icon/Icon';
 import { nutritionCopy } from '../../copy';
 import { AppPreview } from '../AppPreview/AppPreview';
@@ -46,6 +46,10 @@ export function DailyPortions({ portions, recommended, groupKcal, vegetablesFree
           return (
             <div key={group} className="nm-tile" data-group={group} role="group" aria-label={label}>
               <span className="nm-tile-label">{label}</span>
+              {/* Dec 22: the group's cap per portion — only when the config has one (vegetables have none). */}
+              {groupKcal[group] > 0 && (
+                <span className="nm-tile-cap">{fill(b.perPortionCap, { kcal: formatNumber(groupKcal[group], language) })}</span>
+              )}
               <div className="nm-tile-row">
                 <button
                   type="button"

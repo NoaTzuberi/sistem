@@ -20,6 +20,7 @@ import { TraineeRow } from '../../components/TraineeRow/TraineeRow';
 import { ArchivedTraineeRow } from '../../components/ArchivedTraineeRow/ArchivedTraineeRow';
 import { useCoachArchive } from '../../hooks/useCoachArchive';
 import './TraineesPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 // Coach mode Trainees list (docs/design/coach-app.html): search, filter chips with counts (Today's
 // scoreboard opens them preset via ?filter=), one white card of rows. Statuses are the server's.
@@ -69,7 +70,7 @@ export function TraineesPage() {
         </div>
       }
     >
-      {isArchive && archive.isLoading && !archive.data && <StateMessage>{shared.common.loading}</StateMessage>}
+      {isArchive && archive.isLoading && !archive.data && <SplashScreen />}
       {isArchive && archive.error && <StateMessage onRetry={archive.reload}>{archive.error}</StateMessage>}
       {isArchive && archive.data && archived.length === 0 && (
         <StateMessage>{archive.data.items.length === 0 ? shared.coach.archive.empty : copy.list.noMatch}</StateMessage>
@@ -84,7 +85,7 @@ export function TraineesPage() {
         </ul>
       )}
 
-      {!isArchive && isLoading && !data && <StateMessage>{shared.common.loading}</StateMessage>}
+      {!isArchive && isLoading && !data && <SplashScreen />}
       {!isArchive && error && <StateMessage onRetry={reload}>{error}</StateMessage>}
       {!isArchive && data && visible.length === 0 && <StateMessage>{trainees.length === 0 ? shared.coach.noTrainees : copy.list.noMatch}</StateMessage>}
       {!isArchive && visible.length > 0 && (

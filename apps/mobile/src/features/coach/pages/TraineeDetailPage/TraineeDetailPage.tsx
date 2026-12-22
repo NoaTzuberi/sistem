@@ -29,6 +29,7 @@ import { useTraineeDetailsSheet } from '../../hooks/useTraineeDetailsSheet';
 import { EndCoachingSheet } from '../../components/EndCoachingSheet/EndCoachingSheet';
 import { useTraineeEndCoaching } from '../../hooks/useTraineeEndCoaching';
 import './TraineeDetailPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 // Coach mode: one trainee (docs/design/coach-app.html) — read in Phase A; Phase B adds the message and light edit sheets. The server answers 404 for a
 // trainee who is not this coach's (no live coaching), which shows as the load error.
@@ -156,7 +157,7 @@ export function TraineeDetailPage() {
         </CoachStage>
       }
     >
-      {isLoading && !trainee && <StateMessage>{shared.common.loading}</StateMessage>}
+      {isLoading && !trainee && <SplashScreen />}
       {error && !trainee && <StateMessage onRetry={reload}>{error}</StateMessage>}
 
       {trainee && (
@@ -174,7 +175,7 @@ export function TraineeDetailPage() {
             {tab === 'nutrition' && <TraineeNutritionTab traineeId={trainee.id} />}
             {tab === 'body' && <TraineeBody trainee={trainee} questionnaireRequest={questionnaireRequest} />}
           </section>
-          <PlanQuickEditSheet edit={edit} />
+          <PlanQuickEditSheet edit={edit} answers={trainee.onboarding?.answers} />
           <TraineeDetailsSheet
             trainee={trainee}
             today={localDateOf(nowMs, trainee.timezone)}

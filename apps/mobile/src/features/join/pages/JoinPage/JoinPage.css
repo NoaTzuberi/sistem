@@ -4,12 +4,6 @@
   gap: var(--space-3);
 }
 
-.join-loading {
-  display: flex;
-  justify-content: center;
-  padding-block: var(--space-4);
-}
-
 /* A sentence as the card title (community, a refusal); the dead link uses the login title itself. */
 .join-title {
   margin: 0;

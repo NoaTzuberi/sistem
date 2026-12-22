@@ -15,6 +15,7 @@ import { CoachStage } from '../../components/CoachStage/CoachStage';
 import { QuickMessageSheet } from '../../components/QuickMessageSheet/QuickMessageSheet';
 import { TodoRow } from '../../components/TodoRow/TodoRow';
 import './TodoPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 // Today's "הכול · N": the whole "דורש טיפול" list (Today shows its first 5).
 export function TodoPage() {
@@ -49,6 +50,7 @@ export function TodoPage() {
       }
     >
       <div className="coach-todo-body">
+        {!today.data && !today.error && <SplashScreen />}
         {today.error && !today.data && <StateMessage onRetry={today.reload}>{today.error}</StateMessage>}
         {today.data && todo.length === 0 && <CalmCard />}
         {todo.length > 0 && (

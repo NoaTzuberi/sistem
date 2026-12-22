@@ -2,7 +2,6 @@ import { useCallback, useEffect, useId, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Logo } from '../../../../components/common/Logo/Logo';
-import { Spinner } from '../../../../components/common/Spinner/Spinner';
 import { CardDeck } from '../../components/CardDeck/CardDeck';
 import { DeckActions } from '../../components/DeckActions/DeckActions';
 import { DeckButton } from '../../components/DeckButton/DeckButton';
@@ -46,6 +45,7 @@ import { useDebouncedValue } from '../../../../hooks/useDebouncedValue';
 import { useKeyboardInset } from '../../../../hooks/useKeyboardInset';
 import { useDocumentSurface } from '../../../../hooks/useDocumentSurface';
 import './OnboardingPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 const STEP_COUNT = 11;
 const EXERCISE_PREFERENCES_STEP_INDEX = 5;
@@ -420,9 +420,7 @@ export function OnboardingPage() {
 
   if (!isStepReady) {
     return (
-      <div className="onboarding-loading">
-        <Spinner size="lg" />
-      </div>
+      <SplashScreen />
     );
   }
 

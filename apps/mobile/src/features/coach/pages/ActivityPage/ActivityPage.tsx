@@ -20,6 +20,7 @@ import { CoachStage } from '../../components/CoachStage/CoachStage';
 import { QuickMessageSheet } from '../../components/QuickMessageSheet/QuickMessageSheet';
 import { StageScoreboard } from '../../components/StageScoreboard/StageScoreboard';
 import './ActivityPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 // "כל הפעילות" (from Today, variant A): the full feed as Today had it — days, chips, blurred photos, reactions,
 // "הודעה", "צפייה בשאלון", "עוד פעילות" — with the week line and the scoreboard on its stage.
@@ -63,6 +64,7 @@ export function ActivityPage() {
         </CoachStage>
       }
     >
+      {!feed.items && feed.error !== 'load' && <SplashScreen />}
       {feed.error === 'load' && !feed.items && <StateMessage onRetry={feed.reload}>{copy.today.feedLoadError}</StateMessage>}
       {feed.items && feed.items.length === 0 && <StateMessage>{copy.today.quietFeed}</StateMessage>}
       {feed.items && feed.items.length > 0 && (

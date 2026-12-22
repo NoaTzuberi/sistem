@@ -34,6 +34,7 @@ import { useCoachConnect } from '../../../messages/hooks/useCoachConnect';
 import { CoachReactionNotice } from '../../../messages/components/CoachReactionNotice/CoachReactionNotice';
 import { messagesCopy } from '../../../messages/copy';
 import './HomeScreen.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /**
  * Trainee Home, direction B (docs/design/trainee-home-b.html; PRD §5.1). Every status and number comes
@@ -141,7 +142,7 @@ export function HomeScreen() {
   const nowMs = data ? Date.parse(data.serverTime) : 0;
   const weekStatus =
     week.isLoading && !data ? (
-      <StateMessage>{copy.loading}</StateMessage>
+      <SplashScreen />
     ) : week.error && !data ? (
       <StateMessage onRetry={week.reload}>{week.error}</StateMessage>
     ) : null;

@@ -6,7 +6,6 @@ import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrate
 import { IconPlus, IconRepeat, IconRoute, IconTrash } from '@tabler/icons-react';
 import { cardioKindLabel, cardioSportLabel, fill, useCopy, useI18n } from '@sistem/shared';
 import { ROUTES } from '../../../../app/config/routes';
-import { StateMessage } from '../../../../components/common/StateMessage/StateMessage';
 import { ConfirmSheet } from '../../../../components/common/ConfirmSheet/ConfirmSheet';
 import { PillButton } from '../../../../components/common/PillButton/PillButton';
 import { SubScreenHeader } from '../../../profile/components/SubScreenHeader/SubScreenHeader';
@@ -23,6 +22,7 @@ import { useOwnCardioBuilder } from '../../hooks/useOwnCardioBuilder';
 import { useDocumentSurface } from '../../../../hooks/useDocumentSurface';
 import '../../cardioZones.css';
 import './OwnCardioBuilderPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -77,7 +77,7 @@ export function OwnCardioBuilderPage() {
     <main className="sg-builder">
       <SubScreenHeader title={id ? copy.builder.titleEdit : copy.builder.titleNew} fallbackPath={ROUTES.WORKOUTS} />
       {builder.isLoading ? (
-        <StateMessage>{copy.loading}</StateMessage>
+        <SplashScreen />
       ) : (
         <form
           className="sg-builder-form"

@@ -12,6 +12,7 @@ import { SubPageHeader } from '../../components/SubPageHeader/SubPageHeader';
 import { useGoBack } from '../../hooks/useGoBack';
 import { useMyBodyMetrics, useMyUnits } from '../../hooks/useMyBody';
 import './ProgressPhotosDayPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /**
  * Add or change one day's progress photos (full screen): a date (today by default),
@@ -32,7 +33,7 @@ export function ProgressPhotosDayPage() {
       <div className="progress-photos-day-page">
         <SubPageHeader title={hasPhotos ? copy.editPhotos : copy.addPhotos} fallbackPath={ROUTES.PROFILE_PHOTOS} />
 
-        {isLoading && !list && <StateMessage>{copy.loading}</StateMessage>}
+        {isLoading && !list && <SplashScreen />}
         {error && !list && <StateMessage onRetry={reload}>{error}</StateMessage>}
 
         {list && (

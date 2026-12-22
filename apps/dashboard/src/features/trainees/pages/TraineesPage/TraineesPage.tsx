@@ -17,7 +17,6 @@ import {
 } from '@sistem/shared';
 import type { TraineeFilter } from '@sistem/shared';
 import { TRAINEE_FILTER_PARAM } from '../../../../app/config/routes';
-import { Skeleton } from '../../../../components/common/Skeleton/Skeleton';
 import { Avatar } from '../../../../components/common/Avatar/Avatar';
 import { Icon } from '../../../../components/common/Icon/Icon';
 import { PageHeader } from '../../../../components/common/PageHeader/PageHeader';
@@ -34,6 +33,7 @@ import { traineesCopy } from '../../copy';
 import { describeDaysPerWeek, statusTagTone } from '../../data/traineeFacts';
 import { useTraineeDrawer } from '../../hooks/useTraineeDrawer';
 import './TraineesPage.css';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 const NEEDS_NEXT_WEEK: TraineeFilter = 'needs_next_week';
 /** Ended coachings: their own read-only list (/coach/archive), never in the live counts. */
@@ -107,7 +107,7 @@ export function TraineesPage() {
         </label>
       </div>
 
-      {isArchive && !archive.data && !archive.error && <Skeleton layout="rows" />}
+      {isArchive && !archive.data && !archive.error && <SplashScreen />}
       {isArchive && archive.error && !archive.data && <StateLine error={archive.error} onRetry={archive.reload} />}
       {isArchive && archive.data && (
         <div className="trainees-table-wrap">
@@ -119,7 +119,7 @@ export function TraineesPage() {
         </div>
       )}
 
-      {!isArchive && !hasTrainees && !hasTraineesError && <Skeleton layout="rows" />}
+      {!isArchive && !hasTrainees && !hasTraineesError && <SplashScreen />}
       {!isArchive && hasTraineesError && !hasTrainees && <StateLine error={shared.coach.loadTraineesError} onRetry={reload} />}
 
       {!isArchive && hasTrainees && (
