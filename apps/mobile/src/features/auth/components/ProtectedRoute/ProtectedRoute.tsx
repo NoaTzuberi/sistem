@@ -5,9 +5,9 @@ import { SplashScreen } from '../../../../components/common/SplashScreen/SplashS
 
 // Authentication only. Where an authenticated user may go is AppStateGuard's job.
 export function ProtectedRoute() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, connection } = useAuth();
 
-  if (isLoading) return <SplashScreen />;
+  if (isLoading) return <SplashScreen session={connection} />;
 
   if (!isAuthenticated) {
     return <Navigate to={ROUTES.LOGIN} replace />;

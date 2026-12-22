@@ -6,9 +6,9 @@ import { SplashScreen } from '../../../../components/common/SplashScreen/SplashS
 
 // "/" has no screen of its own: it sends each user to where their state belongs.
 export function RootRedirect() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, connection } = useAuth();
 
-  if (isLoading) return <SplashScreen />;
+  if (isLoading) return <SplashScreen session={connection} />;
 
   return <Navigate to={user ? landingPath(user.appState) : ROUTES.LOGIN} replace />;
 }

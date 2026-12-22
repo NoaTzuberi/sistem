@@ -1,4 +1,5 @@
 import { sharedCopy, useCopy, useSplashStage } from '@sistem/shared';
+import type { SplashSession } from '@sistem/shared';
 import { Logo } from '../Logo/Logo';
 import { useDocumentSurface } from '../../../hooks/useDocumentSurface';
 import './SplashScreen.css';
@@ -9,9 +10,14 @@ import './SplashScreen.css';
  * refresh. Looks the same as the inline splash in index.html, so the hand-over never flashes.
  * Small loaders inside a screen stay StateMessage / Spinner.
  */
-export function SplashScreen() {
+interface SplashScreenProps {
+  /** The auth guards pass the session check's state: it decides when to say "waking" and when to offer a refresh. */
+  session?: SplashSession;
+}
+
+export function SplashScreen({ session }: SplashScreenProps = {}) {
   const copy = useCopy(sharedCopy);
-  const stage = useSplashStage();
+  const stage = useSplashStage(session);
   useDocumentSurface('stage');
 
   return (

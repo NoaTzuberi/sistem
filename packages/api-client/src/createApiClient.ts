@@ -1,6 +1,7 @@
 import axios from 'axios';
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import type { RefreshResponse } from '@sistem/types';
+import { isServerWaking } from './wakeRetry';
 
 export interface ApiClientOptions {
   baseURL: string;
@@ -31,6 +32,7 @@ export interface ApiClientOptions {
 const PUBLIC_AUTH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/forgot-password', '/auth/reset-password', '/auth/refresh', '/auth/logout'];
 
 type RetriableConfig = InternalAxiosRequestConfig & { sistemRetried?: boolean };
+type RefreshOutcome = 'refreshed' | 'rejected' | 'unreachable';
 
 export function createApiClient({ baseURL, getToken, onUnauthorized, getLanguage, getRefreshToken, onRefreshed }: ApiClientOptions): AxiosInstance {
   // Without a base URL axios sends '/auth/register' to the page's own origin (the Vite dev
@@ -59,17 +61,18 @@ export function createApiClient({ baseURL, getToken, onUnauthorized, getLanguage
   });
 
   // One refresh at a time: requests that fail together wait for the same one (the token is single use).
-  let refreshing: Promise<boolean> | null = null;
-  function refreshOnce(): Promise<boolean> {
+  // 'unreachable' = the server didn't answer (asleep, offline): the session is kept, only this request fails.
+  let refreshing: Promise<RefreshOutcome> | null = null;
+  function refreshOnce(): Promise<RefreshOutcome> {
     const refreshToken = getRefreshToken?.();
-    if (!refreshToken) return Promise.resolve(false);
+    if (!refreshToken) return Promise.resolve('rejected');
     refreshing ??= client
       .post<RefreshResponse>('/auth/refresh', { refreshToken })
-      .then(({ data }) => {
+      .then(({ data }): RefreshOutcome => {
         onRefreshed?.(data);
-        return true;
+        return 'refreshed';
       })
-      .catch(() => false)
+      .catch((refreshError: unknown): RefreshOutcome => (isServerWaking(refreshError) ? 'unreachable' : 'rejected'))
       .finally(() => {
         refreshing = null;
       });
@@ -84,11 +87,13 @@ export function createApiClient({ baseURL, getToken, onUnauthorized, getLanguage
         const isPublicAuthCall = PUBLIC_AUTH_ENDPOINTS.some((endpoint) => url.includes(endpoint));
         const original = error.config as RetriableConfig | undefined;
         if (!isPublicAuthCall) {
-          if (original && !original.sistemRetried && (await refreshOnce())) {
+          const outcome = original && !original.sistemRetried ? await refreshOnce() : 'rejected';
+          if (outcome === 'refreshed' && original) {
             original.sistemRetried = true;
             return client.request(original);
           }
-          onUnauthorized();
+          // Signed out only when the server refused the refresh (or there is none) — never because it was asleep.
+          if (outcome === 'rejected') onUnauthorized();
         }
       }
       return Promise.reject(error);

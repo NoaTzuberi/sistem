@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { getActiveLanguage, useUserLanguage } from '@sistem/shared';
-import { extractErrorStatus } from '@sistem/api-client';
+import { WAKE_RETRY, restoreStoredSession } from '@sistem/api-client';
 import {
   login as loginRequest,
   register as registerRequest,
@@ -39,7 +39,9 @@ export interface RegisterResult {
 interface AuthContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
+  /** True until the stored session is checked — also while the server wakes up (see `connection`). */
   isLoading: boolean;
+  connection: AuthConnection;
   login: (payload: LoginPayload) => Promise<void>;
   /** Sign-up; an invite code she opened before is sent with it (see RegisterResult). */
   register: (payload: RegisterPayload) => Promise<RegisterResult>;
@@ -61,54 +63,50 @@ function getDeviceTimezone(): string | undefined {
   }
 }
 
-// The refresh token is single use: two restores at once (React's dev double effect, two quick reloads)
-// must share ONE refresh, or the second is refused and signs her out.
-let restoring: { token: string; promise: Promise<AuthUser> } | null = null;
-function restoreRememberedSession(refreshToken: string): Promise<AuthUser> {
-  if (restoring?.token !== refreshToken) {
-    const promise = refreshSession(refreshToken).then((session) => {
-      saveSession(session.token, session.refreshToken);
-      return session.user;
-    });
-    restoring = { token: refreshToken, promise };
-  }
-  return restoring.promise;
-}
+/** While the stored session is checked at app start: 'waking' = the server hasn't answered yet (retrying), 'asleep' = it
+ * still hadn't after WAKE_RETRY.budgetMs — the session is kept and the splash offers a refresh. */
+export type AuthConnection = 'ok' | 'waking' | 'asleep';
+
+// A request that hangs (a cold Render server can hold it open) is not interrupted — the refresh token is single use —
+// but the splash stops waiting for it a little after the retry budget.
+const ASLEEP_AFTER_MS = WAKE_RETRY.budgetMs + 2_000;
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [connection, setConnection] = useState<AuthConnection>('ok');
   // Her saved language (Settings) wins over the device's once she is signed in (Phase 15).
   useUserLanguage(user?.language);
 
   useEffect(() => {
-    async function restoreSession() {
-      const refreshToken = getRefreshToken();
-      if (!getToken() && !refreshToken) {
-        setIsLoading(false);
+    let cancelled = false;
+    // Nothing stored = nothing to wait for. Otherwise a request still hanging after the budget counts as asleep.
+    const asleepTimer = window.setTimeout(() => {
+      if (!cancelled) setConnection('asleep');
+    }, ASLEEP_AFTER_MS);
+
+    restoreStoredSession(
+      { getToken, getRefreshToken, saveSession, clearToken, refreshSession, fetchCurrentUser },
+      { onWaking: () => !cancelled && setConnection('waking') },
+    ).then((result) => {
+      if (cancelled) return;
+      window.clearTimeout(asleepTimer);
+      if (result.kind === 'asleep') {
+        // Kept: a refresh (or the next open) tries again with the same session.
+        setConnection('asleep');
         return;
       }
+      setUser(result.kind === 'signed_in' ? result.user : null);
+      setConnection('ok');
+      setIsLoading(false);
+    });
 
-      try {
-        if (refreshToken) {
-          // Remembered: every app open renews the session and starts the 90 days again (one request).
-          setUser(await restoreRememberedSession(refreshToken));
-        } else {
-          setUser(await fetchCurrentUser());
-        }
-      } catch (error) {
-        // Only a "no" from the server ends the session (and only if no other request renewed it meanwhile);
-        // offline or a waking server keeps it for next time.
-        if (extractErrorStatus(error)?.status === 401 && getRefreshToken() === refreshToken) clearToken();
-        setUser(null);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    restoreSession();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(asleepTimer);
+    };
   }, []);
 
   async function login(payload: LoginPayload) {
@@ -153,6 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     isAuthenticated: user !== null,
     isLoading,
+    connection,
     login,
     register,
     setUser,
