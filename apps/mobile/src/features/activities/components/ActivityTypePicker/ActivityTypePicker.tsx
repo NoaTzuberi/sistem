@@ -1,7 +1,7 @@
 import type { ActivityTypeId } from '@sistem/types';
-import { activityTypeLabel, useCopy, useLanguage } from '@sistem/shared';
+import { activityColor, activityTypeLabel, useCopy, useLanguage } from '@sistem/shared';
 import { activitiesCopy } from '../../copy';
-import { activityColor, typeChoices } from '../../data/activityTypes';
+import { typeChoices } from '../../data/activityTypes';
 import { ActivityBadge } from '../ActivityBadge/ActivityBadge';
 import './ActivityTypePicker.css';
 

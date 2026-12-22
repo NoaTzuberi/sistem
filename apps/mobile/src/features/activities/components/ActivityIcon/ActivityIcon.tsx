@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ActivityTypeId } from '@sistem/types';
-import { ACTIVITY_ICONS } from '../../data/activityIcons';
+import { activityIconShapes } from '@sistem/shared';
+import { renderIconShapes } from '../../data/activityIcons';
 import './ActivityIcon.css';
 
 interface LineIconProps {
@@ -30,11 +31,11 @@ export function LineIcon({ children, size = 20, className }: LineIconProps) {
   );
 }
 
-/** The workout type's icon (data/activityIcons.tsx); unknown → "other". */
+/** The workout type's icon (@sistem/shared activityLook.ts); unknown → "other". */
 export function ActivityIcon({ type, size = 20, className }: { type: ActivityTypeId; size?: number; className?: string }) {
   return (
     <LineIcon size={size} className={className}>
-      {ACTIVITY_ICONS[type] ?? ACTIVITY_ICONS.other}
+      {renderIconShapes(activityIconShapes(type))}
     </LineIcon>
   );
 }

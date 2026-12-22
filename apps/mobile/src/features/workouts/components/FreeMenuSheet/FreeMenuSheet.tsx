@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { IconChevronRight } from '@tabler/icons-react';
 import { useCopy } from '@sistem/shared';
+import type { ActivityColor } from '@sistem/shared';
 import { BottomSheet } from '../../../../components/common/BottomSheet/BottomSheet';
 import { activitiesCopy } from '../../../activities/copy';
 import { ActivityBadge } from '../../../activities/components/ActivityBadge/ActivityBadge';
 import { FREE_MENU_ICONS } from '../../../activities/data/activityIcons';
-import type { ActivityColor } from '../../../activities/data/activityTypes';
 import type { FreeMenuOption } from '../../hooks/useFreeMenu';
 import { workoutCopy } from '../../copy';
 import './FreeMenuSheet.css';

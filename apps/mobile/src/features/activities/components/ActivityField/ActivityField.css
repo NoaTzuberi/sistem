@@ -1,29 +1,42 @@
+/* A row of a white card (ActivityGroup): no fill of its own, a thin divider between rows comes from the card. */
 .activity-field {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: var(--size-activity-field);
-  padding-inline: 14px;
-  border-radius: var(--radius-activity-field);
-  background-color: var(--activity-soft);
   color: var(--color-ink);
   cursor: text;
+}
+
+/* The icon tile: the type's soft tint, the icon in its dark tone. */
+.activity-field-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-activity-row-icon);
+  height: var(--size-activity-row-icon);
+  border-radius: var(--radius-activity-field);
+  background-color: var(--act-tint, var(--activity-soft));
+  color: var(--act-ink, var(--color-ink));
   transition: box-shadow var(--transition-fast) var(--ease-press);
 }
 
-.activity-field:focus-within {
-  box-shadow: inset 0 0 0 var(--border-width-medium) var(--act-fill, var(--color-primary));
+/* Focus: the tile takes a ring in the type's color (the row has no box to ring). */
+.activity-field:focus-within .activity-field-icon {
+  box-shadow: 0 0 0 var(--border-width-medium) var(--act-fill, var(--color-primary));
 }
 
-.activity-field[data-invalid] {
-  box-shadow: inset 0 0 0 var(--border-width-medium) var(--color-error);
+.activity-field[data-invalid] .activity-field-icon {
+  box-shadow: 0 0 0 var(--border-width-medium) var(--color-error);
 }
 
-.activity-field-icon {
-  color: var(--color-text-muted);
+.activity-field[data-invalid] .activity-field-input::placeholder {
+  color: var(--color-error);
 }
 
+/* dir="auto" lines an empty field (and English typed in Hebrew) up on the far side, so the alignment follows the APP's
+   direction below — the text sits right beside the icon in both languages. */
 .activity-field-input {
   flex: 1;
   min-width: 0;
@@ -34,8 +47,19 @@
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-base);
-  text-align: start;
   outline: none;
+}
+
+/* physical: the app's start side, whatever direction her own text has (dir="auto"). */
+:root[dir='rtl'] .activity-field-input,
+:root[dir='rtl'] .activity-field-input::-webkit-date-and-time-value {
+  text-align: right; /* physical: the app is RTL here, her text may not be (dir="auto") */
+}
+
+/* physical: same, for English. */
+:root[dir='ltr'] .activity-field-input,
+:root[dir='ltr'] .activity-field-input::-webkit-date-and-time-value {
+  text-align: left; /* physical: the app is LTR here, her text may not be (dir="auto") */
 }
 
 .activity-field-input::placeholder {
@@ -43,12 +67,17 @@
   opacity: 1;
 }
 
-/* The time in Barlow; the browser's own picker inside. */
+/* The time / date in Barlow; the browser's own picker inside. */
 .activity-field-numeric .activity-field-input {
   font-family: var(--font-num);
   font-size: var(--text-lg);
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
+}
+
+/* Chrome / Safari lay a time / date out in an inner box that ignores the input's alignment: line it up too. */
+.activity-field-input::-webkit-datetime-edit {
+  display: inline-block;
 }
 
 /* Date / time: the field's own icon stands for the browser's; its (invisible) picker button covers the whole row so

@@ -1,11 +1,10 @@
 import type { ActivityOccurrence } from '@sistem/types';
-import { activityName, activityTimeLine, dateFormat, useCopy, useLanguage } from '@sistem/shared';
+import { activityColor, activityName, activityTimeLine, dateFormat, useCopy, useLanguage } from '@sistem/shared';
 import { BottomSheet } from '../../../../components/common/BottomSheet/BottomSheet';
 import { ConfirmSheet } from '../../../../components/common/ConfirmSheet/ConfirmSheet';
 import { nameScript } from '../../../workouts/data/weekPlanDisplay';
 import { activitiesCopy } from '../../copy';
 import { LINE_ICONS } from '../../data/activityIcons';
-import { activityColor } from '../../data/activityTypes';
 import { useActivityActions } from '../../hooks/useActivityActions';
 import { ActivityBadge } from '../ActivityBadge/ActivityBadge';
 import { LineIcon } from '../ActivityIcon/ActivityIcon';

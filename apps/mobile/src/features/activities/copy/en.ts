@@ -5,8 +5,6 @@ export const en: CopyShape<typeof he> = {
   freeMenuOption: 'Recurring / one-time workout',
   addButton: '+ Workout',
   addAria: 'Add a workout',
-  sectionEyebrow: 'EXTRA',
-  sectionTitle: 'Extra workouts',
   sectionEmpty: 'Pilates, yoga, swimming… add what you do outside the plan and it shows here.',
 
   pickTitle: 'Which workout?',
@@ -21,7 +19,9 @@ export const en: CopyShape<typeof he> = {
   nameLabel: 'Name (optional)',
   placeLabel: 'Place / studio',
   noteLabel: 'Note (optional)',
+  detailsSection: 'Details',
   timeSection: 'Workout time',
+  noteSection: 'Note',
   timeLabel: 'Time',
   durationLabel: 'Duration',
   durationChip: '{count}′',
@@ -47,7 +47,6 @@ export const en: CopyShape<typeof he> = {
   externalChip: 'External',
   everyWeek: 'Every week',
   recurringAria: 'Recurring workout',
-  addedByTrainee: 'Added by the trainee',
 
   editScopeTitle: 'Edit the recurring workout',
   editOnlyThis: 'Only this time',

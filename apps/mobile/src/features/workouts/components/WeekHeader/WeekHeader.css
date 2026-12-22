@@ -46,5 +46,5 @@
 .week-header-active {
   font-size: var(--text-xs);
   font-weight: var(--font-weight-semibold);
-  color: var(--activity-tile-ink);
+  color: var(--color-primary-deep);
 }

@@ -1,0 +1,46 @@
+/* "+ הוספת אימון": the last tile of the week row, a ticket's size, dashed. */
+.activity-add-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--ticket-height);
+  border: var(--activity-tile-border-width) dashed var(--activity-dashed);
+  border-radius: var(--radius-activity-tile);
+  background-color: transparent;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: transform var(--transition-press) var(--ease-press);
+}
+
+/* The prototype's pink "+" square. */
+.activity-add-tile-plus {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-field);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.activity-add-tile:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .activity-add-tile:hover {
+    background-color: var(--activity-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-add-tile:active {
+    transform: none;
+  }
+}

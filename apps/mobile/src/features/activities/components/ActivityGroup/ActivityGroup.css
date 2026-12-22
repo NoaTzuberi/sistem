@@ -1,0 +1,36 @@
+.activity-group {
+  margin-block-start: var(--space-4);
+}
+
+.activity-group-label {
+  margin: 0 var(--space-1) var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-activity-section);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink-raised);
+}
+
+/* White, radius 20, a soft shadow; 4px top / bottom and 14px on the sides. */
+.activity-group-card {
+  padding: 4px 14px;
+  border-radius: var(--radius-activity-tile);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-activity-group);
+}
+
+/* A thin divider between the rows, no fill per row. */
+.activity-group-card > * + * {
+  border-block-start: var(--border-width-thin) solid var(--activity-group-divider);
+}
+
+/* A row that holds chips / a switch / a line of text breathes inside the card. */
+.activity-group-block {
+  padding-block: 12px;
+}
+
+.activity-group-sublabel {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-activity-section);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink-raised);
+}

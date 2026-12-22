@@ -3,6 +3,12 @@
   max-height: var(--activity-sheet-max-height);
 }
 
+/* The details step: the soft surface under its white cards (the footer too, so the cards meet one ground). */
+.bottom-sheet.activity-sheet-details,
+.activity-sheet-details .bottom-sheet-footer {
+  background-color: var(--activity-sheet-surface);
+}
+
 /* Two thin steps; the second fills on the details. */
 .activity-steps {
   display: flex;
@@ -46,7 +52,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-block: var(--space-2) var(--space-3);
+  margin-block: var(--space-2) 0;
   padding: 14px;
   border-radius: var(--radius-activity-card);
   background: linear-gradient(150deg, var(--act-tint), var(--color-card) 140%);
@@ -91,25 +97,12 @@
   transform: scale(var(--press-scale));
 }
 
-.activity-sheet-fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.activity-sheet-label {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text);
-}
-
 .activity-sheet-more {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: var(--touch-target-min);
-  margin-block-start: var(--space-1);
+  gap: 12px;
+  width: 100%;
+  min-height: var(--size-activity-field);
   padding: 0;
   border: 0;
   background: none;
@@ -121,13 +114,20 @@
   transition: transform var(--transition-press) var(--ease-press);
 }
 
-.activity-sheet-more:active {
-  transform: scale(var(--press-scale));
+/* "+ עד תאריך": a row like the fields, its tile in the type's tint. */
+.activity-sheet-more-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-activity-row-icon);
+  height: var(--size-activity-row-icon);
+  border-radius: var(--radius-activity-field);
+  background-color: var(--act-tint);
+  color: var(--act-ink);
 }
 
-.activity-sheet-end,
-.activity-sheet-note {
-  margin-block-start: var(--space-3);
+.activity-sheet-more:active {
+  transform: scale(var(--press-scale));
 }
 
 .activity-sheet-problem,

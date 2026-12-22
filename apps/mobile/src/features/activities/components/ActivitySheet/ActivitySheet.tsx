@@ -1,16 +1,16 @@
 import type { ActivityTypeId } from '@sistem/types';
-import { activityTypeLabel, fill, useCopy, useLanguage } from '@sistem/shared';
+import { activityColor, activityIconShapes, activityTypeLabel, fill, useCopy, useLanguage } from '@sistem/shared';
 import { BottomSheet } from '../../../../components/common/BottomSheet/BottomSheet';
 import { ConfirmSheet } from '../../../../components/common/ConfirmSheet/ConfirmSheet';
 import { SegmentedControl } from '../../../profile/components/SegmentedControl/SegmentedControl';
 import { activitiesCopy } from '../../copy';
 import { toggleDuration, toggleWeekday } from '../../data/activityForm';
 import type { ActivityFrequency, ActivitySheetMode } from '../../data/activityForm';
-import { ACTIVITY_ICONS, LINE_ICONS } from '../../data/activityIcons';
-import { activityColor } from '../../data/activityTypes';
+import { LINE_ICONS, renderIconShapes } from '../../data/activityIcons';
 import { useActivityEditor } from '../../hooks/useActivityEditor';
 import { ActivityBadge } from '../ActivityBadge/ActivityBadge';
 import { ActivityField } from '../ActivityField/ActivityField';
+import { ActivityGroup } from '../ActivityGroup/ActivityGroup';
 import { ActivityTypePicker } from '../ActivityTypePicker/ActivityTypePicker';
 import { DurationChips } from '../DurationChips/DurationChips';
 import { LineIcon } from '../ActivityIcon/ActivityIcon';
@@ -62,7 +62,7 @@ export function ActivitySheet({ mode, today, fromQuestionnaire, onClose, onSaved
         onClose={onClose}
         labelledBy={step === 'type' ? 'activity-pick-title' : 'activity-hero-name'}
         footer={footer}
-        className="activity-sheet"
+        className={'activity-sheet' + (step === 'details' ? ' activity-sheet-details' : '')}
       >
         <div className="activity-sheet-content" data-activity-color={activityColor(type)}>
           {isCreate && (
@@ -95,88 +95,89 @@ export function ActivitySheet({ mode, today, fromQuestionnaire, onClose, onSaved
                 </button>
               </div>
 
-              <div className="activity-sheet-fields">
+              <ActivityGroup label={copy.detailsSection}>
                 {form.type === 'other' && (
                   <ActivityField
                     label={copy.otherLabel}
-                    icon={ACTIVITY_ICONS.other}
+                    icon={renderIconShapes(activityIconShapes('other'))}
                     value={form.customType}
                     maxLength={40}
-                    dir="auto"
                     invalid={problem === 'customType'}
                     onChange={(event) => update({ customType: event.target.value })}
                   />
                 )}
-                <ActivityField label={copy.nameLabel} icon={LINE_ICONS.pencil} value={form.title} maxLength={40} dir="auto" onChange={(event) => update({ title: event.target.value })} />
-                <ActivityField label={copy.placeLabel} icon={LINE_ICONS.pin} value={form.place} maxLength={60} dir="auto" onChange={(event) => update({ place: event.target.value })} />
-              </div>
+                <ActivityField label={copy.nameLabel} icon={LINE_ICONS.pencil} value={form.title} maxLength={40} onChange={(event) => update({ title: event.target.value })} />
+                <ActivityField label={copy.placeLabel} icon={LINE_ICONS.pin} value={form.place} maxLength={60} onChange={(event) => update({ place: event.target.value })} />
+              </ActivityGroup>
 
-              <p className="activity-sheet-label" id="activity-time-label">
-                {copy.timeSection}
-              </p>
-              <div className="activity-sheet-fields">
+              <ActivityGroup label={copy.timeSection} labelId="activity-time-label">
                 <ActivityField label={copy.timeLabel} icon={LINE_ICONS.clock} type="time" numeric value={form.time} onChange={(event) => update({ time: event.target.value })} />
-                <DurationChips value={form.duration} labelledBy="activity-time-label" onToggle={(minutes) => update({ duration: toggleDuration(form.duration, minutes) })} />
-              </div>
+                <div className="activity-group-block">
+                  <DurationChips value={form.duration} labelledBy="activity-time-label" onToggle={(minutes) => update({ duration: toggleDuration(form.duration, minutes) })} />
+                </div>
+              </ActivityGroup>
 
-              {showSchedule && isCreate && (
-                <>
-                  <p className="activity-sheet-label">{copy.frequencyLabel}</p>
-                  <SegmentedControl<ActivityFrequency>
-                    block
-                    label={copy.frequencyLabel}
-                    options={[
-                      { value: 'once', label: copy.once },
-                      { value: 'weekly', label: copy.recurring },
-                    ]}
-                    value={form.frequency}
-                    onChange={(frequency) => update({ frequency })}
-                  />
-                </>
-              )}
-
-              {showSchedule && form.frequency === 'once' && (
-                <>
-                  <p className="activity-sheet-label">{copy.dateLabel}</p>
-                  <ActivityField label={copy.dateLabel} icon={LINE_ICONS.calendar} type="date" value={form.date} onChange={(event) => event.target.value && update({ date: event.target.value })} />
-                </>
-              )}
-
-              {showSchedule && form.frequency === 'weekly' && (
-                <>
-                  <p className="activity-sheet-label" id="activity-days-label">
-                    {copy.daysLabel}
-                  </p>
-                  <WeekdayChips
-                    value={form.weekdays}
-                    onToggle={(day) => update({ weekdays: toggleWeekday(form.weekdays, day) })}
-                    labelledBy="activity-days-label"
-                    invalid={problem === 'days'}
-                  />
-                  {problem === 'days' && <p className="activity-sheet-problem">{copy.pickDays}</p>}
-                  {editor.showEndDate ? (
-                    <div className="activity-sheet-end">
-                      <ActivityField
-                        label={copy.endDateLabel}
-                        icon={LINE_ICONS.calendar}
-                        type="date"
-                        min={form.date}
-                        value={form.endDate}
-                        onChange={(event) => update({ endDate: event.target.value })}
+              {showSchedule && (
+                <ActivityGroup label={isCreate ? copy.frequencyLabel : copy.daysLabel} labelId="activity-schedule-label">
+                  {isCreate && (
+                    <div className="activity-group-block">
+                      <SegmentedControl<ActivityFrequency>
+                        block
+                        label={copy.frequencyLabel}
+                        options={[
+                          { value: 'once', label: copy.once },
+                          { value: 'weekly', label: copy.recurring },
+                        ]}
+                        value={form.frequency}
+                        onChange={(frequency) => update({ frequency })}
                       />
                     </div>
-                  ) : (
-                    <button type="button" className="activity-sheet-more" onClick={editor.openEndDate}>
-                      <LineIcon size={16}>{LINE_ICONS.plus}</LineIcon>
-                      {copy.endDateLabel}
-                    </button>
                   )}
-                </>
+
+                  {form.frequency === 'once' ? (
+                    <ActivityField label={copy.dateLabel} icon={LINE_ICONS.calendar} type="date" numeric value={form.date} onChange={(event) => event.target.value && update({ date: event.target.value })} />
+                  ) : (
+                    <>
+                      <div className="activity-group-block">
+                        {isCreate && (
+                          <p className="activity-group-sublabel" id="activity-days-label">
+                            {copy.daysLabel}
+                          </p>
+                        )}
+                        <WeekdayChips
+                          value={form.weekdays}
+                          onToggle={(day) => update({ weekdays: toggleWeekday(form.weekdays, day) })}
+                          labelledBy={isCreate ? 'activity-days-label' : 'activity-schedule-label'}
+                          invalid={problem === 'days'}
+                        />
+                        {problem === 'days' && <p className="activity-sheet-problem">{copy.pickDays}</p>}
+                      </div>
+                      {editor.showEndDate ? (
+                        <ActivityField
+                          label={copy.endDateLabel}
+                          icon={LINE_ICONS.calendar}
+                          type="date"
+                          numeric
+                          min={form.date}
+                          value={form.endDate}
+                          onChange={(event) => update({ endDate: event.target.value })}
+                        />
+                      ) : (
+                        <button type="button" className="activity-sheet-more" onClick={editor.openEndDate}>
+                          <span className="activity-sheet-more-icon">
+                            <LineIcon size={16}>{LINE_ICONS.plus}</LineIcon>
+                          </span>
+                          {copy.endDateLabel}
+                        </button>
+                      )}
+                    </>
+                  )}
+                </ActivityGroup>
               )}
 
-              <div className="activity-sheet-fields activity-sheet-note">
-                <ActivityField label={copy.noteLabel} icon={LINE_ICONS.note} value={form.note} maxLength={300} dir="auto" onChange={(event) => update({ note: event.target.value })} />
-              </div>
+              <ActivityGroup label={copy.noteSection}>
+                <ActivityField label={copy.noteLabel} icon={LINE_ICONS.note} value={form.note} maxLength={300} onChange={(event) => update({ note: event.target.value })} />
+              </ActivityGroup>
             </div>
           )}
         </div>

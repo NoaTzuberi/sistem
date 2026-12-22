@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { TraineeActivity, Weekday } from '@sistem/types';
-import { activityName, fill, formatDateOnly, useCopy, useI18n, weekdayName } from '@sistem/shared';
+import { activityColor, activityName, fill, formatDateOnly, useCopy, useI18n, weekdayName } from '@sistem/shared';
 import { AppShell } from '../../../../components/layout/AppShell/AppShell';
 import { ConfirmSheet } from '../../../../components/common/ConfirmSheet/ConfirmSheet';
 import { StateMessage } from '../../../../components/common/StateMessage/StateMessage';
@@ -10,7 +10,6 @@ import { nameScript } from '../../../workouts/data/weekPlanDisplay';
 import { activitiesCopy } from '../../copy';
 import type { ActivitySheetMode } from '../../data/activityForm';
 import { LINE_ICONS } from '../../data/activityIcons';
-import { activityColor } from '../../data/activityTypes';
 import { useActivityWeek } from '../../hooks/useActivityWeek';
 import { useMySeries } from '../../hooks/useMySeries';
 import { ActivityBadge } from '../../components/ActivityBadge/ActivityBadge';

@@ -36,8 +36,10 @@ import { MonthCalendar } from '../MonthCalendar/MonthCalendar';
 import { HistoryFilters } from '../HistoryFilters/HistoryFilters';
 import { WorkoutLogGroup } from '../WorkoutLogGroup/WorkoutLogGroup';
 import { workoutCopy } from '../../copy';
-import { ActivitiesSection } from '../../../activities/components/ActivitiesSection/ActivitiesSection';
+import { ActivitySheets } from '../../../activities/components/ActivitySheets/ActivitySheets';
 import { useActivityWeek } from '../../../activities/hooks/useActivityWeek';
+import { useActivitySheets } from '../../../activities/hooks/useActivitySheets';
+import { activitiesCopy } from '../../../activities/copy';
 import './WorkoutsScreen.css';
 import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
@@ -71,6 +73,8 @@ export function WorkoutsScreen() {
   const activities = useActivityWeek();
   const [activityAddRequest, setActivityAddRequest] = useState(0);
   const freeMenu = useFreeMenu({ onActivity: () => setActivityAddRequest((count) => count + 1) });
+  const activitySheets = useActivitySheets(activities, activityAddRequest);
+  const activityText = useCopy(activitiesCopy);
   const openFree = freeMenu.openStrength;
   // Self-guided = no live coaching: no "waiting for your coach" lines, her own tools instead.
   const selfGuided = useAuth().user?.coachingStatus == null;
@@ -194,22 +198,36 @@ export function WorkoutsScreen() {
                 onFreeWorkout={openFree}
               />
 
-              <div className="workouts-section-head">
-                <h2 className="workouts-section-title" id="workouts-week-title">
-                  <Eyebrow>{eyebrow.thisWeek}</Eyebrow>
-                  {copy.plan.allWorkouts}
-                </h2>
-              </div>
-              <WorkoutTicketCarousel
-                workouts={weekPlan.workouts}
-                label={copy.plan.allWorkouts}
-                onOpen={openTicket}
-              />
             </>
           )}
 
-          {/* Her own activities — with or without a coach plan (Dec 22). */}
-          <ActivitiesSection activities={activities} addRequest={activityAddRequest} />
+          {/* The week: the plan's workouts and her own (Dec 22), each on its day — with or without a plan. */}
+          <div className="workouts-section-head">
+            <h2 className="workouts-section-title" id="workouts-week-title">
+              <Eyebrow>{eyebrow.thisWeek}</Eyebrow>
+              {copy.plan.allWorkouts}
+            </h2>
+            <button type="button" className="workouts-section-add" onClick={activitySheets.create}>
+              {activityText.addButton}
+            </button>
+          </div>
+          {activities.error && !activities.week && <StateMessage onRetry={activities.reload}>{activities.error}</StateMessage>}
+          {activities.week && weekPlan.workouts.length === 0 && activities.week.occurrences.length === 0 && (
+            <p className="workouts-note">{activityText.sectionEmpty}</p>
+          )}
+          <WorkoutTicketCarousel
+            workouts={weekPlan.plan ? weekPlan.workouts : []}
+            label={copy.plan.allWorkouts}
+            onOpen={openTicket}
+            activities={activities.week?.occurrences ?? []}
+            onOpenActivity={activitySheets.openDetails}
+            onAddActivity={activitySheets.create}
+          />
+          {activities.actionError && (
+            <p className="workouts-error" role="alert">
+              {activities.actionError}
+            </p>
+          )}
 
           {/* Her own runs (built by her, no plan) — for every trainee; the one action when there are none. */}
           {ownCardio.isLoaded && (
@@ -393,6 +411,7 @@ export function WorkoutsScreen() {
         error={starter.error}
       />
 
+      <ActivitySheets sheets={activitySheets} />
       <FreeMenuSheet isOpen={freeMenu.isMenuOpen} onClose={freeMenu.closeMenu} onPick={freeMenu.pick} />
       <FreeWorkoutSheet isOpen={freeMenu.isStrengthOpen} onClose={freeMenu.closeStrength} free={freeMenu.free} />
 

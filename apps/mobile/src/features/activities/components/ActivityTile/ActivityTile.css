@@ -85,6 +85,17 @@ button.activity-tile:active {
   text-overflow: ellipsis;
 }
 
+/* Coach mode: "נוסף ע״י המתאמנת" as the last line; the name keeps to one line to make room. */
+.activity-tile-by {
+  font-size: var(--text-2xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.25;
+}
+
+.activity-tile[data-by-trainee] .activity-tile-name {
+  -webkit-line-clamp: 1;
+}
+
 .activity-tile-num {
   font-family: var(--font-num);
   font-size: var(--text-sm);
@@ -107,7 +118,8 @@ button.activity-tile:active {
 
 /* The check sits at the end of the last line. */
 .activity-tile[data-done] .activity-tile-meta,
-.activity-tile[data-done] .activity-tile-place {
+.activity-tile[data-done] .activity-tile-place,
+.activity-tile[data-done] .activity-tile-by {
   padding-inline-end: 28px;
 }
 

@@ -7,8 +7,6 @@ export const he = {
   freeMenuOption: 'אימון קבוע / חד-פעמי',
   addButton: '+ אימון',
   addAria: 'הוספת אימון',
-  sectionEyebrow: 'EXTRA',
-  sectionTitle: 'אימונים נוספים',
   sectionEmpty: 'פילאטיס, יוגה, שחייה… הוסיפי את מה שאת עושה מחוץ לתוכנית, והוא יופיע כאן.',
 
   // Step 1: the picker.
@@ -25,7 +23,9 @@ export const he = {
   nameLabel: 'שם (לא חובה)',
   placeLabel: 'מקום / סטודיו',
   noteLabel: 'הערה (לא חובה)',
+  detailsSection: 'פרטים',
   timeSection: 'זמן האימון',
+  noteSection: 'הערה',
   timeLabel: 'שעה',
   durationLabel: 'משך',
   durationChip: '{count}′',
@@ -52,7 +52,6 @@ export const he = {
   externalChip: 'חיצוני',
   everyWeek: 'כל שבוע',
   recurringAria: 'אימון קבוע',
-  addedByTrainee: 'נוסף ע״י המתאמנת',
 
   // Scope questions.
   editScopeTitle: 'לערוך את האימון הקבוע',
