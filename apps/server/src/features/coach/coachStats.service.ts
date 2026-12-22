@@ -10,6 +10,7 @@ import { resolveTraineeStatus } from './coach.service';
 import { buildCoachStats } from './coachStats';
 import type { StatsLog, StatsPlan, StatsTrainee } from './coachStats';
 import { listCoachCoachings } from '../coachings/coaching.service';
+import { displayWorkoutTitle } from '../plans/workoutTitle';
 
 // GET /coach/stats: read-only aggregates for the dashboard's Statistics and Overview pages.
 // Like everything in this folder it starts from the coach's OWN live coachings — plans and
@@ -52,7 +53,7 @@ function toPumpPhotos(logs: LogRow[], names: Map<string, string>): CoachPumpPhot
       traineeId: String(log.traineeId),
       traineeName: names.get(String(log.traineeId)) ?? '',
       logId: String(log._id),
-      workoutTitle: log.workoutTitle,
+      workoutTitle: displayWorkoutTitle(log.workoutTitle),
       photo: toPublicPhoto(log.pumpPhoto!),
     }));
   } catch (error) {

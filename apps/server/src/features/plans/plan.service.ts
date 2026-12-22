@@ -8,6 +8,7 @@ import { LocalizedError } from '../../i18n';
 import { coachingIdsOf } from '../coachings/coaching.service';
 import { User } from '../users/user.model';
 import { fillTraineeName, firstNameOf } from '../nutrition/introText';
+import { displayWorkoutTitle } from './workoutTitle';
 
 export class PlanNotFoundError extends LocalizedError {}
 
@@ -34,13 +35,15 @@ function toPublicExercise(exercise: PlanExerciseFields & { _id: Types.ObjectId }
 function toPublicWorkout(workout: PlanWorkoutFields & { _id: Types.ObjectId }): PlanWorkout {
   return {
     id: String(workout._id),
-    title: workout.title,
+    // Never a number (Dec 22): an old "אימון 2" reads as its letter.
+    title: displayWorkoutTitle(workout.title),
     dayOfWeek: workout.dayOfWeek,
     order: workout.order,
     notes: workout.notes,
     ...(workout.kind === 'cardio' && workout.cardio
       ? { kind: 'cardio' as const, cardio: { sport: workout.cardio.sport, metric: workout.cardio.metric, steps: workout.cardio.steps as CardioStep[] } }
       : {}),
+    ...(workout.kind === 'external' ? { kind: 'external' as const } : {}),
     exercises: workout.exercises.map(toPublicExercise),
   };
 }

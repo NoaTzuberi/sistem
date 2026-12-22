@@ -11,6 +11,7 @@ import { WorkoutLog } from '../workoutLogs/workoutLog.model';
 import { Coaching } from '../coachings/coaching.model';
 import { getCoachName } from '../coachProfiles/coachProfile.service';
 import { notify } from './notification.service';
+import { displayWorkoutTitle } from '../plans/workoutTitle';
 
 // Turns domain events into notifications (PRD §9). The features that emit the
 // events know nothing about notifications.
@@ -49,7 +50,7 @@ export async function onWorkoutCompleted(event: WorkoutCompletedEvent): Promise<
   for (const coaching of coachings) {
     await notify(String(coaching.coachId), {
       type: 'workout_completed',
-      data: { traineeId: event.traineeId, traineeName: trainee.name, logId: event.logId, workoutTitle: event.workoutTitle },
+      data: { traineeId: event.traineeId, traineeName: trainee.name, logId: event.logId, workoutTitle: displayWorkoutTitle(event.workoutTitle) },
     });
   }
 }

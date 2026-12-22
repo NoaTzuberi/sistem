@@ -11,6 +11,7 @@ import { Exercise } from '../exercises/exercise.model';
 import { PhotoStorageUnavailableError, toPublicPhoto } from '../privatePhotos/privatePhoto.service';
 import { listCoachCoachings } from '../coachings/coaching.service';
 import { type ReactionTargetRef, coachReactionsFor, reactionKeyOf } from '../reactions/reaction.service';
+import { displayWorkoutTitle } from '../plans/workoutTitle';
 
 /**
  * GET /coach/activity: the coach mode feed, newest first, built when read from the records that already
@@ -113,7 +114,7 @@ async function workoutEvents(scope: Scope, before: Date, limit: number): Promise
     traineeId: String(log.traineeId),
     type: 'workout_completed',
     logId: String(log._id),
-    workoutTitle: log.workoutTitle,
+    workoutTitle: displayWorkoutTitle(log.workoutTitle),
     free: log.source === 'free',
     setsCompleted: log.stats?.setsCompleted ?? 0,
     durationSec: log.stats?.durationSec ?? 0,
@@ -174,7 +175,7 @@ async function cardioEvents(scope: Scope, before: Date, limit: number): Promise<
     traineeId: String(log.traineeId),
     type: 'cardio_completed',
     logId: String(log._id),
-    workoutTitle: log.workoutTitle,
+    workoutTitle: displayWorkoutTitle(log.workoutTitle),
     completedSec: log.completedSec,
     roundsDone: log.roundsDone,
     roundsTotal: log.roundsTotal,
