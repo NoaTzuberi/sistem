@@ -21,13 +21,16 @@ interface PortionGroupRowProps {
   popKey: number;
   /** A line under the row (the protein row: the coach's daily grams). */
   footer?: ReactNode;
+  /** "Up to X kcal per portion" above the cells — only when the coach turned it on (owner, 2026-12-22). */
+  kcalPerPortion?: number | null;
 }
 
 /**
  * One group on the day (docs/design/trainee-nutrition.html): badge, name and "eaten/goal", the fuel bar,
- * then what is left (or done / over) and "what can I have?" (the food sheet on this group). No calories.
+ * then what is left (or done / over) and "what can I have?" (the food sheet on this group). No calories, unless the
+ * coach opted in to "up to X kcal per portion" (`kcalPerPortion`).
  */
-export function PortionGroupRow({ group, planned, eaten, editable, onChange, onOpenFoods, popKey, footer }: PortionGroupRowProps) {
+export function PortionGroupRow({ group, planned, eaten, editable, onChange, onOpenFoods, popKey, footer, kcalPerPortion }: PortionGroupRowProps) {
   const { plural } = useI18n();
   const shared = useCopy(sharedCopy);
   const copy = useCopy(nutritionCopy);
@@ -43,6 +46,8 @@ export function PortionGroupRow({ group, planned, eaten, editable, onChange, onO
         <h3 className="tn-group-row-name">{label}</h3>
         <PortionNumber className="tn-group-row-count" value={eaten} goal={planned} />
       </div>
+
+      {kcalPerPortion ? <p className="tn-group-row-cap">{fill(copy.perPortionCap, { kcal: kcalPerPortion })}</p> : null}
 
       <FuelBar groupLabel={label} planned={planned} eaten={eaten} disabled={!editable} onChange={onChange} />
 

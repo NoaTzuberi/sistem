@@ -15,6 +15,10 @@ export interface CachedSession {
   /** Device clock (ms) when the rest ends; the rest timer is local UX, not a record. */
   restEndsAt: number | null;
   restTotalSec: number | null;
+  /** The exercise whose set started the running rest ("save for this exercise"). */
+  restPlanExerciseId?: string | null;
+  /** "Save for this exercise" (rest sheet): seconds per plan exercise id, this workout only (local UX, like the timer). */
+  restOverrides?: Record<string, number>;
   /** She tapped Finish while offline: finish as soon as the connection is back. */
   finishRequested: boolean;
 }

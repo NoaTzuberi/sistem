@@ -202,7 +202,7 @@ export function TraineePlan({ trainee, onPlansChanged, refreshKey = 0 }: Trainee
 
       <ConfirmSheet
         isOpen={pending !== undefined}
-        icon={pending?.kind === 'duplicate' ? <IconCopy size={22} /> : <IconSend size={22} />}
+        icon={pending?.kind === 'duplicate' ? <IconCopy size={22} /> : <IconSend className="flip-rtl" size={22} />}
         title={pending?.kind === 'duplicate' ? copy.newPlan : copy.confirmPublishTitle}
         message={
           !request

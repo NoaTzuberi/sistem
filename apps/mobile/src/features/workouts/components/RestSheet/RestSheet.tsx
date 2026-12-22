@@ -1,7 +1,7 @@
 import { fill, useCopy } from '@sistem/shared';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { REST_ADJUST_SEC } from '../../data/sessionConfig';
+import { REST_ADJUST_SEC, REST_MAX_SEC, REST_MIN_SEC } from '../../data/sessionConfig';
 import { formatClock } from '../../data/workoutDisplay';
 import type { RestState } from '../../hooks/useWorkoutSession';
 import { workoutCopy } from '../../copy';
@@ -23,6 +23,10 @@ interface RestSheetProps {
   next: RestNext | null;
   onAdjust: (deltaSec: number) => void;
   onSkip: () => void;
+  /** "Save for this exercise": this length for the exercise's next rests in this workout. */
+  onSaveForExercise: () => void;
+  /** The running length is already the exercise's saved choice (the button says so). */
+  savedForExercise: boolean;
 }
 
 const RING_RADIUS = 52;
@@ -33,12 +37,12 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * The rest, as a dark sheet over the bottom of the player (non-modal: the sets stay usable): the
- * countdown ring, what comes next, −15 / +15 / Skip. It stays mounted so it can slide in (300 ms) and
+ * The rest, as a dark sheet over the bottom of the player (non-modal: the sets stay usable): −15″ / the
+ * countdown ring / +15″ (15″ – 5′), what comes next, "save for this exercise" and Skip. It stays mounted so it can slide in (300 ms) and
  * out (200 ms); while away it is inert. Portaled to <body>: the page-enter transform on <main> would
  * pin a fixed sheet to <main>.
  */
-export function RestSheet({ rest, remainingMs, next, onAdjust, onSkip }: RestSheetProps) {
+export function RestSheet({ rest, remainingMs, next, onAdjust, onSkip, onSaveForExercise, savedForExercise }: RestSheetProps) {
   const copy = useCopy(workoutCopy);
   const eyebrow = useCopy(appCopy).eyebrow;
   const isOpen = rest !== null;
@@ -99,7 +103,16 @@ export function RestSheet({ rest, remainingMs, next, onAdjust, onSkip }: RestShe
         </h2>
         <Eyebrow>{eyebrow.rest}</Eyebrow>
       </div>
-      <div className="wp-rest-main">
+      <div className="wp-rest-dial">
+        <button
+          type="button"
+          className="wp-rest-adjust"
+          aria-label={fill(copy.player.restLessAria, { sec: REST_ADJUST_SEC })}
+          disabled={(shown?.rest.totalSec ?? 0) <= REST_MIN_SEC}
+          onClick={() => onAdjust(-REST_ADJUST_SEC)}
+        >
+          <bdi dir="ltr">−{REST_ADJUST_SEC}″</bdi>
+        </button>
         <div className="wp-rest-ring">
           <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
             <circle className="wp-rest-ring-track" cx="60" cy="60" r={RING_RADIUS} />
@@ -109,23 +122,31 @@ export function RestSheet({ rest, remainingMs, next, onAdjust, onSkip }: RestShe
             {formatClock(Math.ceil((shown?.remainingMs ?? 0) / 1000))}
           </span>
         </div>
-        {shown?.next && (
-          <div className="wp-rest-next">
-            <span>{copy.player.next}</span>
-            <b className="display-name" {...nameScript(shown.next.name)}>
-              {shown.next.name}
-            </b>
-            <p>{shown.next.detail}</p>
-          </div>
-        )}
+        <button
+          type="button"
+          className="wp-rest-adjust"
+          aria-label={fill(copy.player.restMoreAria, { sec: REST_ADJUST_SEC })}
+          disabled={(shown?.rest.totalSec ?? 0) >= REST_MAX_SEC}
+          onClick={() => onAdjust(REST_ADJUST_SEC)}
+        >
+          <bdi dir="ltr">+{REST_ADJUST_SEC}″</bdi>
+        </button>
       </div>
+      {shown?.next && (
+        <div className="wp-rest-next">
+          <span>{copy.player.next}</span>
+          <b className="display-name" {...nameScript(shown.next.name)}>
+            {shown.next.name}
+          </b>
+          <p>{shown.next.detail}</p>
+        </div>
+      )}
       <div className="wp-rest-actions">
-        <button type="button" aria-label={fill(copy.player.restLessAria, { sec: REST_ADJUST_SEC })} onClick={() => onAdjust(-REST_ADJUST_SEC)}>
-          <bdi dir="ltr">−{REST_ADJUST_SEC}</bdi>
-        </button>
-        <button type="button" aria-label={fill(copy.player.restMoreAria, { sec: REST_ADJUST_SEC })} onClick={() => onAdjust(REST_ADJUST_SEC)}>
-          <bdi dir="ltr">+{REST_ADJUST_SEC}</bdi>
-        </button>
+        {shown?.rest.planExerciseId && (
+          <button type="button" className="wp-rest-save" aria-pressed={savedForExercise} onClick={onSaveForExercise}>
+            {savedForExercise ? copy.player.restSaved : copy.player.restSaveForExercise}
+          </button>
+        )}
         <button type="button" className="wp-rest-skip" onClick={onSkip}>
           {copy.session.restSkip}
         </button>

@@ -115,4 +115,10 @@
   --text-it-phase: 56px;               /* עבודה / מנוחה (Karantina) */
   --surface-it-on-stage: color-mix(in srgb, var(--color-on-primary) 20%, transparent);   /* Round buttons + ring track on pink / ink */
   --color-it-rest: var(--color-ink);   /* The rest phase's background (and its theme-color) */
+
+  /* Her own activities (Dec 22): a soft purple tile with a dashed border, the ticket's size. */
+  --activity-tile-surface: var(--tint-purple);
+  --activity-tile-border: color-mix(in srgb, var(--ink-purple) 45%, transparent);
+  --activity-tile-ink: var(--ink-purple);
+  --activity-tile-border-width: 1.5px;
 }

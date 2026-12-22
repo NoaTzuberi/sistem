@@ -300,6 +300,9 @@ export const he = {
     restLessAria: 'פחות {sec} שניות',
     restMoreAria: 'עוד {sec} שניות',
     restDone: 'יאללה, הסט הבא',
+    // Dec 22 — owner's button label; "נשמר" is DRAFT.
+    restSaveForExercise: 'לשמור לתרגיל הזה',
+    restSaved: 'נשמר לתרגיל הזה',
     queue: 'האימון',
     queueSets: '{done} מתוך {total} סטים',
     confirmTitle: 'לסיים עכשיו?',

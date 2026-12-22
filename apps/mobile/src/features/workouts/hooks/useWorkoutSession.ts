@@ -17,6 +17,7 @@ import {
   applyUpdates,
   buildSessionModel,
   carryForward,
+  clampRestSec,
   initialValues,
   restAfter,
   setKey,
@@ -31,6 +32,8 @@ export type SyncState = 'saved' | 'saving' | 'offline';
 export interface RestState {
   endsAt: number;
   totalSec: number;
+  /** The exercise whose set started it: "save for this exercise" applies to it. */
+  planExerciseId: string | null;
 }
 
 export type FinishResult =
@@ -53,7 +56,7 @@ function statusOf(error: unknown): number | undefined {
  * stays the source of truth — when it says the workout is no longer in progress
  * (finished or discarded on another device), the local copy is dropped.
  */
-export function useWorkoutSession(logId: string) {
+export function useWorkoutSession(logId: string, { restDefaultSec }: { restDefaultSec?: number } = {}) {
   const [session, setSession] = useState<WorkoutSession | null>(null);
   const [values, setValues] = useState<SetValuesByKey>({});
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -61,6 +64,7 @@ export function useWorkoutSession(logId: string) {
   const [syncState, setSyncState] = useState<SyncState>('saved');
   const [rest, setRest] = useState<RestState | null>(null);
   const [finishQueued, setFinishQueued] = useState(false);
+  const [restOverrides, setRestOverrides] = useState<Record<string, number>>({});
 
   // Refs mirror what the async sync loop reads, so it never sees a stale render.
   const cacheRef = useRef<CachedSession | null>(null);
@@ -164,6 +168,8 @@ export function useWorkoutSession(logId: string) {
         touched: base?.touched ?? [],
         restEndsAt: base?.restEndsAt ?? null,
         restTotalSec: base?.restTotalSec ?? null,
+        restPlanExerciseId: base?.restPlanExerciseId ?? null,
+        restOverrides: base?.restOverrides ?? {},
         finishRequested: base?.finishRequested ?? false,
       };
       cacheRef.current = next;
@@ -173,8 +179,9 @@ export function useWorkoutSession(logId: string) {
       setValues(merged);
       setSession(fresh);
       if (next.restEndsAt && next.restTotalSec && next.restEndsAt > Date.now()) {
-        setRest({ endsAt: next.restEndsAt, totalSec: next.restTotalSec });
+        setRest({ endsAt: next.restEndsAt, totalSec: next.restTotalSec, planExerciseId: next.restPlanExerciseId ?? null });
       }
+      setRestOverrides(next.restOverrides ?? {});
       setFinishQueued(next.finishRequested);
     }
 
@@ -291,6 +298,7 @@ export function useWorkoutSession(logId: string) {
       if (cacheRef.current) {
         cacheRef.current.restEndsAt = next?.endsAt ?? null;
         cacheRef.current.restTotalSec = next?.totalSec ?? null;
+        cacheRef.current.restPlanExerciseId = next?.planExerciseId ?? null;
         persist();
       }
     },
@@ -320,21 +328,37 @@ export function useWorkoutSession(logId: string) {
       commit({ [key]: updated, ...carried });
 
       if (completed && startRest) {
-        const restSec = restAfter(currentModel, { ...withSet, ...carried }, key);
-        saveRest(restSec ? { endsAt: Date.now() + restSec * 1000, totalSec: restSec } : null);
+        const restSec = restAfter(currentModel, { ...withSet, ...carried }, key, {
+          overrides: cached.restOverrides,
+          defaultSec: restDefaultSec,
+        });
+        const planExerciseId = currentModel.setByKey.get(key)?.planExerciseId ?? null;
+        saveRest(restSec ? { endsAt: Date.now() + restSec * 1000, totalSec: restSec, planExerciseId } : null);
       }
     },
-    [commit, saveRest],
+    [commit, saveRest, restDefaultSec],
   );
 
+  /** −15 / +15 in the rest sheet: the rest's length stays inside 15 s – 5 min; the end time moves with it. */
   const adjustRest = useCallback(
     (deltaSec: number) => {
       if (!rest) return;
-      const endsAt = Math.max(Date.now(), rest.endsAt + deltaSec * 1000);
-      saveRest({ endsAt, totalSec: Math.max(1, rest.totalSec + deltaSec) });
+      const totalSec = clampRestSec(rest.totalSec + deltaSec);
+      const endsAt = Math.max(Date.now(), rest.endsAt + (totalSec - rest.totalSec) * 1000);
+      saveRest({ ...rest, endsAt, totalSec });
     },
     [rest, saveRest],
   );
+
+  /** "Save for this exercise": the running rest's length becomes this exercise's rest for the rest of the workout. */
+  const saveRestForExercise = useCallback(() => {
+    const cached = cacheRef.current;
+    if (!rest?.planExerciseId || !cached) return;
+    const next = { ...(cached.restOverrides ?? {}), [rest.planExerciseId]: rest.totalSec };
+    cached.restOverrides = next;
+    persist();
+    setRestOverrides(next);
+  }, [rest, persist]);
 
   const endRest = useCallback(() => saveRest(null), [saveRest]);
 
@@ -436,11 +460,14 @@ export function useWorkoutSession(logId: string) {
     ended,
     syncState,
     rest,
+    /** "Save for this exercise" choices of this workout (seconds per plan exercise id). */
+    restOverrides,
     finishQueued,
     editSet,
     addSet,
     setCompleted,
     adjustRest,
+    saveRestForExercise,
     endRest,
     finish,
     discard,

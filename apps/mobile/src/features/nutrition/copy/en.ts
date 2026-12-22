@@ -34,6 +34,7 @@ export const en: CopyShape<typeof he> = {
   doneToday: 'Done for today',
   overGoal: '{n} over',
   whatCanI: 'What can I have?',
+  perPortionCap: 'Up to {kcal} kcal per portion', // DRAFT
   protein: {
     line: '{grams} g protein a day',
     infoLabel: 'What is the protein goal?',

@@ -1,0 +1,4 @@
+/* Icons never mirror (real things, not directions). */
+.activity-icon {
+  flex: none;
+}

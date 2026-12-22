@@ -7,6 +7,11 @@ export const WEIGHT_STEP_KG = 0.5;
 export const REPS_STEP = 1;
 export const DURATION_STEP_SEC = 5;
 export const REST_ADJUST_SEC = 15;
+/** Rest when neither the coach nor she chose one (owner, 2026-12-22; the server's REST_DEFAULT_SEC). */
+export const REST_DEFAULT_SEC = 45;
+/** Her rest choices (rest sheet ±15 and the Settings default): 15 s – 5 min (the server's REST_LIMITS). */
+export const REST_MIN_SEC = 15;
+export const REST_MAX_SEC = 300;
 
 /** "+ Extra set" stops here — the server's MAX_SETS_PER_EXERCISE (planned + added). */
 export const MAX_SETS_PER_EXERCISE = 20;

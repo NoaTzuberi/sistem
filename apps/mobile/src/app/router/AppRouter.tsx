@@ -44,6 +44,7 @@ import { ProgressPhotosPage } from '../../features/profile/pages/ProgressPhotosP
 import { ProgressPhotosDayPage } from '../../features/profile/pages/ProgressPhotosDayPage/ProgressPhotosDayPage';
 import { PhotoComparePage } from '../../features/profile/pages/PhotoComparePage/PhotoComparePage';
 import { SettingsPage } from '../../features/profile/pages/SettingsPage/SettingsPage';
+import { MyActivitiesPage } from '../../features/activities/pages/MyActivitiesPage/MyActivitiesPage';
 import { QuestionnairePage } from '../../features/profile/pages/QuestionnairePage/QuestionnairePage';
 import { AchievementsPage } from '../../features/achievements/pages/AchievementsPage/AchievementsPage';
 import { AchievementCelebration } from '../../features/achievements/components/AchievementCelebration/AchievementCelebration';
@@ -108,6 +109,7 @@ function AppRoutes({ location }: { location: Location }) {
             <Route path={ROUTES.PROFILE_PHOTOS_DAY} element={<ProgressPhotosDayPage />} />
             <Route path={ROUTES.PROFILE_PHOTOS_COMPARE} element={<PhotoComparePage />} />
             <Route path={ROUTES.SETTINGS} element={<SettingsPage />} />
+            <Route path={ROUTES.MY_ACTIVITIES} element={<MyActivitiesPage />} />
             <Route path={ROUTES.PROFILE_QUESTIONNAIRE} element={<QuestionnairePage />} />
             <Route path={ROUTES.PROFILE_ACHIEVEMENTS} element={<AchievementsPage />} />
             <Route path={ROUTES.WORKOUTS} element={<WorkoutsPage />} />

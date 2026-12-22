@@ -92,10 +92,9 @@
 }
 
 .wp-header-counts {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 6px;
-  font-size: 11px;
+  margin: 6px 0 0;
+  font-size: var(--text-xs);
+  text-align: center;
   color: var(--color-on-stage-muted);
 }
 

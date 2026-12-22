@@ -1,4 +1,4 @@
-import { IconChevronLeft, IconCreditCard } from '@tabler/icons-react';
+import { IconChevronRight, IconCreditCard } from '@tabler/icons-react';
 import { fill, useCopy, useLoad } from '@sistem/shared';
 import { getPayment } from '../../../../services/coach/coachService';
 import { openExternal } from '../../../../services/external/openExternal';
@@ -35,7 +35,7 @@ export function PaymentsRow() {
         settings && (
           <span className="cp-trail">
             {copy.edit}
-            <IconChevronLeft className="flip-rtl" size={16} aria-hidden="true" />
+            <IconChevronRight className="flip-rtl" size={16} aria-hidden="true" />
           </span>
         )
       }

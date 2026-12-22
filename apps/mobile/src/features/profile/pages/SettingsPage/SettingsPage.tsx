@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { IconChevronLeft, IconClock, IconPhone, IconRuler2, IconScale, IconUserHeart } from '@tabler/icons-react';
+import { IconCalendarRepeat, IconChevronRight, IconClock, IconPhone, IconRuler2, IconScale, IconUserHeart } from '@tabler/icons-react';
 import { LANGUAGES, fill, isolateAuto, sharedCopy, unitLabel, useCopy } from '@sistem/shared';
 import { AppShell } from '../../../../components/layout/AppShell/AppShell';
 import { Eyebrow } from '../../../../components/common/Eyebrow/Eyebrow';
@@ -21,9 +21,13 @@ import { useEndMyCoaching } from '../../hooks/useEndMyCoaching';
 import { DeleteAccountButton } from '../../../account/components/DeleteAccountButton/DeleteAccountButton';
 import { useLanguagePreference } from '../../hooks/useLanguagePreference';
 import { useUnitPreferences } from '../../hooks/useUnitPreferences';
+import { useRestDefault } from '../../hooks/useRestDefault';
+import { RestDefaultStepper } from '../../components/RestDefaultStepper/RestDefaultStepper';
 import { usePhoneSetting } from '../../hooks/usePhoneSetting';
 import { PhoneSheet } from '../../components/PhoneSheet/PhoneSheet';
 import { profileCopy } from '../../copy';
+import { activitiesCopy } from '../../../activities/copy';
+import { useNavigate } from 'react-router-dom';
 import './SettingsPage.css';
 
 const WEIGHT_UNITS = ['kg', 'lb'] as const;
@@ -63,6 +67,9 @@ export function SettingsPage() {
   const coachText = useCopy(coachCopy);
   const { user } = useAuth();
   const units = useUnitPreferences();
+  const restDefault = useRestDefault();
+  const activityText = useCopy(activitiesCopy);
+  const navigate = useNavigate();
   const language = useLanguagePreference();
   const logout = useLogout();
   const busy = units.isSaving || language.isSaving;
@@ -117,6 +124,36 @@ export function SettingsPage() {
             )}
           </section>
 
+          <section className="st-section" aria-labelledby="st-training">
+            <SectionTitle eyebrow={copy.eyebrow.training} id="st-training">
+              {copy.trainingTitle}
+            </SectionTitle>
+            <div className="st-card">
+              <SettingsRow icon={<IconClock size={18} />} label={copy.restDefault} labelId="st-rest-label">
+                <RestDefaultStepper
+                  seconds={restDefault.seconds}
+                  canLower={restDefault.canLower}
+                  canRaise={restDefault.canRaise}
+                  onStep={(direction) => void restDefault.step(direction)}
+                  labelledBy="st-rest-label"
+                />
+              </SettingsRow>
+              <button type="button" className="st-row st-row-button" onClick={() => navigate(ROUTES.MY_ACTIVITIES)}>
+                <span className="st-row-icon" aria-hidden="true">
+                  <IconCalendarRepeat size={18} />
+                </span>
+                <span className="st-row-label">{activityText.myListRow}</span>
+                <IconChevronRight className="st-row-chevron flip-rtl" size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <p className="st-hint">{copy.restDefaultHint}</p>
+            {restDefault.failed && (
+              <p className="st-error" role="alert">
+                {copy.restDefaultSaveError}
+              </p>
+            )}
+          </section>
+
           <section className="st-section" aria-labelledby="st-language">
             <SectionTitle eyebrow={copy.eyebrow.language} id="st-language">
               {copy.languageTitle}
@@ -152,7 +189,7 @@ export function SettingsPage() {
                   <bdi className="st-row-label" dir="auto">
                     {coaching.coachName}
                   </bdi>
-                  <IconChevronLeft className="st-row-chevron flip-rtl" size={18} aria-hidden="true" />
+                  <IconChevronRight className="st-row-chevron flip-rtl" size={18} aria-hidden="true" />
                 </button>
               </div>
             </section>
@@ -184,7 +221,7 @@ export function SettingsPage() {
                 <bdi className="st-value" dir={phone.phone ? 'ltr' : 'auto'}>
                   {phone.phone ?? copy.phone.none}
                 </bdi>
-                <IconChevronLeft className="st-row-chevron flip-rtl" size={18} aria-hidden="true" />
+                <IconChevronRight className="st-row-chevron flip-rtl" size={18} aria-hidden="true" />
               </button>
               <SettingsRow icon={<IconClock size={18} />} label={copy.timezone} labelId="st-timezone-label">
                 <bdi className="st-value" dir="ltr">

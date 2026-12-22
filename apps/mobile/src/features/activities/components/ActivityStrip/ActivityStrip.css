@@ -1,0 +1,58 @@
+/* Full-bleed like the workout tickets' row (WorkoutTicketCarousel.css). */
+.activity-strip {
+  display: grid;
+  grid-auto-columns: var(--ticket-width);
+  grid-auto-flow: column;
+  gap: 10px;
+  margin: 0;
+  margin-inline: calc(-1 * (var(--home-gutter) + var(--safe-inline-start))) calc(-1 * (var(--home-gutter) + var(--safe-inline-end)));
+  padding-block: var(--space-1) 10px;
+  padding-inline: calc(var(--home-gutter) + var(--safe-inline-start)) calc(var(--home-gutter) + var(--safe-inline-end));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: calc(var(--home-gutter) + var(--safe-inline-start)) calc(var(--home-gutter) + var(--safe-inline-end));
+  scroll-snap-type: x mandatory;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.activity-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.activity-strip-item {
+  scroll-snap-align: start;
+}
+
+.activity-strip-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--ticket-height);
+  border: var(--activity-tile-border-width) dashed var(--activity-tile-border);
+  border-radius: var(--radius-ticket);
+  background-color: transparent;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--activity-tile-ink);
+  transition: transform var(--transition-press) var(--ease-press);
+}
+
+.activity-strip-add:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .activity-strip-add:hover {
+    background-color: var(--activity-tile-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-strip-add:active {
+    transform: none;
+  }
+}

@@ -13,6 +13,13 @@ export const he = {
   weightUnit: 'משקל',
   lengthUnit: 'מידות',
   unitsSaveError: 'לא הצלחנו לשנות את היחידות. נסי שוב.',
+  // Default rest (Dec 22): the row label is the owner's; the rest is DRAFT.
+  trainingTitle: 'אימון',
+  restDefault: 'זמן מנוחה ברירת מחדל',
+  restDefaultHint: 'כשהמאמנת לא קבעה זמן מנוחה לתרגיל.',
+  restDefaultLess: 'פחות {sec} שניות',
+  restDefaultMore: 'עוד {sec} שניות',
+  restDefaultSaveError: 'לא הצלחנו לשמור את זמן המנוחה. נסי שוב.',
   timezone: 'אזור זמן',
   // Her optional phone (DRAFT, 2026-11-12).
   phone: {
@@ -174,6 +181,7 @@ export const he = {
       nutrition_preferences: 'NUTRITION',
     },
     units: 'UNITS',
+    training: 'TRAINING',
     language: 'LANGUAGE',
     account: 'ACCOUNT',
     version: 'SISTEM · V{version}',

@@ -222,6 +222,8 @@ export function NutritionScreen({ userId }: { userId: string }) {
                       onOpenFoods={() => sheet.open(group)}
                       popKey={pops[group]}
                       footer={group === 'protein' && plan.proteinGramsTarget ? <ProteinGoal grams={plan.proteinGramsTarget} /> : undefined}
+                      // An older cached plan has no portionKcal: no numbers.
+                      kcalPerPortion={plan.portionKcal?.[group] ?? null}
                     />
                   ))}
                 </ul>

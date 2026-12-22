@@ -9,6 +9,10 @@ import { LastWorkouts } from '../LastWorkouts/LastWorkouts';
 import { TraineePlan } from '../TraineePlan/TraineePlan';
 import { TraineeHighlights } from '../TraineeHighlights/TraineeHighlights';
 import { WorkoutLogList } from '../WorkoutLogList/WorkoutLogList';
+import { useTraineeActivities } from '../../../activities/hooks/useTraineeActivities';
+import { ActivityStrip } from '../../../activities/components/ActivityStrip/ActivityStrip';
+import { sharedCopy } from '@sistem/shared';
+import './TraineeWorkouts.css';
 
 const LOG_PAGE = 10;
 
@@ -27,6 +31,9 @@ export function TraineeWorkouts({ trainee, onPlansChanged, plansVersion, onOpenE
   const edit = useCopy(coachCopy).edit;
   const workouts = useTraineeWorkouts(trainee.id);
   const cardio = (workouts.data ?? []).filter((entry) => entry.kind === 'cardio');
+  // Her own activities (Dec 22): read-only, labelled as hers.
+  const activities = useTraineeActivities(trainee.id);
+  const activityText = useCopy(sharedCopy).activities;
 
   return (
     <>
@@ -41,6 +48,13 @@ export function TraineeWorkouts({ trainee, onPlansChanged, plansVersion, onOpenE
       >
         <TraineePlan trainee={trainee} onPlansChanged={onPlansChanged} refreshKey={plansVersion} />
       </CoachSection>
+
+      {(activities.data?.occurrences.length ?? 0) > 0 && (
+        <CoachSection title={activityText.extraTitle}>
+          <p className="coach-activities-note">{activityText.addedByTrainee}</p>
+          <ActivityStrip occurrences={activities.data!.occurrences} label={activityText.extraTitle} />
+        </CoachSection>
+      )}
 
       <CoachSection title={copy.workoutLog}>
         <WorkoutLogList traineeId={trainee.id} pageSize={LOG_PAGE} moreLabel={copy.moreWorkouts} />

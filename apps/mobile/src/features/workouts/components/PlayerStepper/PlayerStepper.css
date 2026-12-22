@@ -1,6 +1,8 @@
-/* A white 48px pill with a hairline; its row decides the ground (current / done). */
+/* A white 48px pill with a hairline; its row decides the ground (current / done). A grid with two fixed button
+   columns, so the value is centered exactly between − and + at every width (and stays put when they hide). */
 .wp-stepper {
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--wp-step-button, 36px) minmax(0, 1fr) var(--wp-step-button, 36px);
   align-items: center;
   min-width: 0;
   height: 48px;
@@ -13,11 +15,10 @@
 .wp-stepper-button {
   position: relative;
   display: flex;
-  flex: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: var(--wp-step-button, 36px);
+  height: var(--wp-step-button, 36px);
   border-radius: var(--radius-round);
   background-color: var(--color-fill-soft);
   font-size: var(--text-lg);
@@ -44,9 +45,14 @@
   opacity: var(--opacity-disabled-strong);
 }
 
-/* Barlow numbers; the "BW" / "–" placeholder smaller and faint. */
+/* Barlow numbers; the "BW" / "–" placeholder smaller and faint. Centered — this selector outranks the global
+   Hebrew rule that puts typed numbers at the end (globals.css), which pushed them off-center. */
+:root[dir] .wp-stepper input.wp-stepper-input {
+  direction: ltr;
+  text-align: center;
+}
+
 .wp-stepper-input {
-  flex: 1;
   width: 100%;
   min-width: 0;
   height: 100%;
@@ -60,15 +66,6 @@
   text-align: center;
   color: var(--color-ink);
   outline: none;
-}
-
-/* The weight: never narrower than 4 digits + a decimal ("102.5"), in the number's own font. */
-.wp-stepper-decimal {
-  min-width: min-content;
-}
-
-.wp-stepper-decimal .wp-stepper-input {
-  min-width: 5ch;
 }
 
 .wp-stepper-input[data-long] {
@@ -87,14 +84,14 @@
   box-shadow: var(--ring-field);
 }
 
-/* Done: no pill, no buttons — the logged values stay where they were. */
+/* Done: no pill, no buttons — the logged values stay where they were (the buttons keep their columns). */
 .wp-stepper-locked {
   background-color: transparent;
   box-shadow: none;
 }
 
 .wp-stepper-locked .wp-stepper-button {
-  display: none;
+  visibility: hidden;
 }
 
 .wp-stepper-locked:focus-within {
@@ -105,11 +102,6 @@
 @media (max-width: 400px) {
   .wp-stepper {
     padding: 0 2px;
-  }
-
-  .wp-stepper-button {
-    width: 30px;
-    height: 30px;
   }
 
   .wp-stepper-button::after {

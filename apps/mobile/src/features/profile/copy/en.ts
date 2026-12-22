@@ -12,6 +12,12 @@ export const en: CopyShape<typeof he> = {
   weightUnit: 'Weight',
   lengthUnit: 'Measurements',
   unitsSaveError: "Couldn't change your units. Try again.",
+  trainingTitle: 'Training',
+  restDefault: 'Default rest time',
+  restDefaultHint: "When your coach didn't set a rest time for an exercise.",
+  restDefaultLess: '{sec} seconds less',
+  restDefaultMore: '{sec} seconds more',
+  restDefaultSaveError: "Couldn't save your rest time. Try again.",
   timezone: 'Time zone',
   // Her optional phone (DRAFT, 2026-11-12).
   phone: {
@@ -162,6 +168,7 @@ export const en: CopyShape<typeof he> = {
       nutrition_preferences: 'NUTRITION',
     },
     units: 'UNITS',
+    training: 'TRAINING',
     language: 'LANGUAGE',
     account: 'ACCOUNT',
     version: 'SISTEM · V{version}',

@@ -144,17 +144,12 @@
 }
 
 /* The play triangle sits a hair right of center to look centered (it points right in both languages). */
-.sts-icon-play {
-  /* physical: the play glyph's optical center */
-  translate: 1px 0;
-}
-
 .sts-icon-check {
   opacity: 0;
   transform: scale(0.5);
 }
 
-.sts[data-state='done'] .sts-icon-play {
+.sts[data-state='done'] .sts-icon-arrow {
   opacity: 0;
   transform: scale(0.5);
 }

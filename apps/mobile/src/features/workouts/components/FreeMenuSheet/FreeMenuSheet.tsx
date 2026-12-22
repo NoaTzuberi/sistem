@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { IconBarbell, IconRun, IconStopwatch } from '@tabler/icons-react';
+import { IconBarbell, IconCalendarRepeat, IconRun, IconStopwatch } from '@tabler/icons-react';
+import { activitiesCopy } from '../../../activities/copy';
 import { useCopy } from '@sistem/shared';
 import { BottomSheet } from '../../../../components/common/BottomSheet/BottomSheet';
 import type { FreeMenuOption } from '../../hooks/useFreeMenu';
@@ -12,13 +13,15 @@ interface FreeMenuSheetProps {
   onPick: (option: FreeMenuOption) => void;
 }
 
-/** "אימון חופשי": a soft grouped list (as the photo source sheet) — free strength, interval timer, free run. */
+/** "אימון חופשי": a soft grouped list (as the photo source sheet) — free strength, interval timer, free run, her own activity. */
 export function FreeMenuSheet({ isOpen, onClose, onPick }: FreeMenuSheetProps) {
   const copy = useCopy(workoutCopy);
+  const activityText = useCopy(activitiesCopy);
   const options: { id: FreeMenuOption; label: string; icon: ReactNode }[] = [
     { id: 'strength', label: copy.freeMenu.strength, icon: <IconBarbell size={18} /> },
     { id: 'timer', label: copy.freeMenu.timer, icon: <IconStopwatch size={18} /> },
     { id: 'run', label: copy.freeMenu.run, icon: <IconRun size={18} /> },
+    { id: 'activity', label: activityText.freeMenuOption, icon: <IconCalendarRepeat size={18} /> },
   ];
 
   return (

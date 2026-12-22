@@ -1,0 +1,32 @@
+.weekday-chips {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.weekday-chip {
+  min-height: var(--touch-target-min);
+  border-radius: var(--radius-round);
+  background-color: var(--color-fill-soft);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+  transition:
+    transform var(--transition-press) var(--ease-press),
+    background-color var(--transition-fast) ease;
+}
+
+.weekday-chip[aria-pressed='true'] {
+  background-color: var(--activity-tile-ink);
+  color: var(--color-on-primary);
+}
+
+.weekday-chip:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weekday-chip:active {
+    transform: none;
+  }
+}

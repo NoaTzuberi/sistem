@@ -291,6 +291,8 @@ export const en: CopyShape<typeof he> = {
     restLessAria: '{sec} seconds less',
     restMoreAria: '{sec} seconds more',
     restDone: "Let's go, next set",
+    restSaveForExercise: 'Save for this exercise',
+    restSaved: 'Saved for this exercise',
     queue: 'The workout',
     queueSets: '{done} of {total} sets',
     confirmTitle: 'Finish now?',

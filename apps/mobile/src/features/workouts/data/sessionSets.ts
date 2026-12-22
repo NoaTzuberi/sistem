@@ -1,5 +1,5 @@
 import type { PlanExercise, ResolvedPlanSet, SetType, WorkoutLogSetUpdate, WorkoutSession } from '@sistem/types';
-import { WEIGHT_STEP_KG } from './sessionConfig';
+import { REST_DEFAULT_SEC, REST_MAX_SEC, REST_MIN_SEC, WEIGHT_STEP_KG } from './sessionConfig';
 
 // The session screen's model of a workout, built from the server's log (pre-filled
 // sets) and the planned workout (targets, notes, supersets). The sets themselves are
@@ -213,12 +213,20 @@ export function countDone(model: SessionModel, values: SetValuesByKey): number {
   return model.flow.filter((set) => values[set.key]?.completed).length;
 }
 
+/** Her rest choices for this workout and her default (Settings); see restAfter. */
+export interface RestChoices {
+  /** "Save for this exercise" in the rest sheet: seconds per plan exercise id, this workout only. */
+  overrides?: Readonly<Record<string, number>>;
+  /** Her default when the coach set none (AuthUser.restDefaultSec); missing = REST_DEFAULT_SEC. */
+  defaultSec?: number;
+}
+
 /**
- * Rest after this set was marked done: its planned rest, except between the exercises
- * of a superset round (only after the last one of the round) and after the very last
- * open set of the workout. null = no rest.
+ * Rest after this set was marked done, except between the exercises of a superset round (only after the last one
+ * of the round) and after the very last open set of the workout (null = no rest). Which length (owner, 2026-12-22):
+ * her saved choice for this exercise in this workout → the coach's rest → her default → 45 s. A coach's 0 = no rest.
  */
-export function restAfter(model: SessionModel, values: SetValuesByKey, key: string): number | null {
+export function restAfter(model: SessionModel, values: SetValuesByKey, key: string, choices: RestChoices = {}): number | null {
   const set = model.setByKey.get(key);
   if (!set || !nextOpenSet(model, values)) return null;
 
@@ -228,9 +236,29 @@ export function restAfter(model: SessionModel, values: SetValuesByKey, key: stri
     const last = inRound[inRound.length - 1];
     if (last.plan.id !== set.planExerciseId) return null;
   }
+  const override = choices.overrides?.[set.planExerciseId];
+  if (override !== undefined) return override;
   // An extra set (no planned target) rests like the exercise's last planned set.
-  const restSec = set.target?.restSec ?? exerciseOf(model, set.planExerciseId)?.plan.resolvedSets.at(-1)?.restSec;
-  return restSec && restSec > 0 ? restSec : null;
+  const coachSec = set.target ? set.target.restSec : exerciseOf(model, set.planExerciseId)?.plan.resolvedSets.at(-1)?.restSec;
+  if (coachSec === 0) return null;
+  if (coachSec) return coachSec;
+  return choices.defaultSec ?? REST_DEFAULT_SEC;
+}
+
+/** A rest length she picked, kept inside 15 s – 5 min. */
+export function clampRestSec(seconds: number): number {
+  return Math.min(REST_MAX_SEC, Math.max(REST_MIN_SEC, Math.round(seconds)));
+}
+
+/**
+ * The top bar: one segment per exercise (a superset counts once, like the "exercise N of M" counter), filled by
+ * the share of its sets that are done (2 of 4 = half).
+ */
+export function blockProgress(model: SessionModel, values: SetValuesByKey): { id: string; done: number; total: number }[] {
+  return model.blocks.map((block) => {
+    const sets = block.exercises.flatMap((exercise) => exercise.sets);
+    return { id: block.id, done: sets.filter((set) => values[set.key]?.completed).length, total: sets.length };
+  });
 }
 
 export function exerciseOf(model: SessionModel, planExerciseId: string): SessionExercise | undefined {

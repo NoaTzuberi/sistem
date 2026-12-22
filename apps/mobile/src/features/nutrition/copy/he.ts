@@ -38,6 +38,8 @@ export const he = {
   doneToday: 'השלמת להיום',
   overGoal: '{n} מעבר',
   whatCanI: 'מה אפשר?',
+  // Owner's wording (Dec 22): only when the coach turned on "calories per portion".
+  perPortionCap: 'עד {kcal} קלוריות למנה',
   // The coach's daily protein goal (owner, 2026-10-28) — DRAFT wording for the owner.
   protein: {
     // {grams} is drawn as "~120" (the sign stays in front of the number in Hebrew too).

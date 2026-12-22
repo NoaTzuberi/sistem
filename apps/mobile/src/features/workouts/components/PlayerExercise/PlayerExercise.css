@@ -83,6 +83,27 @@
 }
 
 /* A superset's exercises: a hairline between them. */
+/* THE set columns (number | kg | reps | ✓), shared by the header labels and every set row so the labels sit over
+   the value centers. Fixed lengths only — a content-sized column (min-content) would differ between the label row
+   and the stepper rows. The kg minimum fits two round buttons + "102.5". */
+.wp-card {
+  --wp-step-button: 36px;
+  --wp-check-width: 52px;
+  --wp-set-gap: var(--space-2);
+  --wp-set-columns: 34px minmax(calc(2 * var(--wp-step-button) + 60px), 1.3fr) minmax(calc(2 * var(--wp-step-button) + 36px), 1fr)
+    var(--wp-check-width);
+}
+
+@media (max-width: 400px) {
+  .wp-card {
+    --wp-step-button: 30px;
+    --wp-check-width: 46px;
+    --wp-set-gap: var(--space-1);
+    --wp-set-columns: 30px minmax(calc(2 * var(--wp-step-button) + 50px), 1.3fr) minmax(calc(2 * var(--wp-step-button) + 30px), 1fr)
+      var(--wp-check-width);
+  }
+}
+
 .wp-card + .wp-card {
   margin-top: var(--space-4);
   padding-top: var(--space-3);
@@ -197,21 +218,13 @@
 
 .wp-card-columns {
   display: grid;
-  /* The kg column never gets narrower than its number (min 4 digits + a decimal — Dec 22); reps share the rest. */
-  grid-template-columns: 34px minmax(min-content, 1.3fr) minmax(0, 1fr) 52px;
-  gap: var(--space-2);
+  grid-template-columns: var(--wp-set-columns);
+  gap: var(--wp-set-gap);
   margin-top: 14px;
   padding: 0 2px 6px;
   font-size: 11px;
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
-}
-
-@media (max-width: 400px) {
-  .wp-card-columns {
-    grid-template-columns: 30px minmax(min-content, 1.3fr) minmax(0, 1fr) 46px;
-    gap: var(--space-1);
-  }
 }
 
 .wp-card-columns span:nth-child(2),

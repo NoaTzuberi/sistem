@@ -36,6 +36,8 @@ import { MonthCalendar } from '../MonthCalendar/MonthCalendar';
 import { HistoryFilters } from '../HistoryFilters/HistoryFilters';
 import { WorkoutLogGroup } from '../WorkoutLogGroup/WorkoutLogGroup';
 import { workoutCopy } from '../../copy';
+import { ActivitiesSection } from '../../../activities/components/ActivitiesSection/ActivitiesSection';
+import { useActivityWeek } from '../../../activities/hooks/useActivityWeek';
 import './WorkoutsScreen.css';
 import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
@@ -65,7 +67,10 @@ export function WorkoutsScreen() {
   const starter = useStartWorkout();
   const [preview, setPreview] = useState<{ planned: PlannedWorkout; isNextWeek: boolean } | null>(null);
   // "+ free workout" opens the menu (strength / interval timer / free run); strength-only actions open the sheet.
-  const freeMenu = useFreeMenu();
+  // Her own activities (Dec 22): the week's tiles, and the add sheet the free-workout menu can open.
+  const activities = useActivityWeek();
+  const [activityAddRequest, setActivityAddRequest] = useState(0);
+  const freeMenu = useFreeMenu({ onActivity: () => setActivityAddRequest((count) => count + 1) });
   const openFree = freeMenu.openStrength;
   // Self-guided = no live coaching: no "waiting for your coach" lines, her own tools instead.
   const selfGuided = useAuth().user?.coachingStatus == null;
@@ -152,7 +157,12 @@ export function WorkoutsScreen() {
           {weekPlan.plan?.block ? (
             <BlockWeekStage weekStartDate={weekPlan.weekStartDate} block={weekPlan.plan.block} />
           ) : (
-            <WeekHeader weekStartDate={weekPlan.weekStartDate} workouts={weekPlan.workouts} doneCount={weekPlan.doneCount} />
+            <WeekHeader
+              weekStartDate={weekPlan.weekStartDate}
+              workouts={weekPlan.workouts}
+              doneCount={weekPlan.doneCount}
+              activeDays={activities.week?.activeDays ?? null}
+            />
           )}
           {weekPlan.plan && <PlanCoachMessage plan={weekPlan.plan} coachName={coachName} />}
 
@@ -197,6 +207,9 @@ export function WorkoutsScreen() {
               />
             </>
           )}
+
+          {/* Her own activities — with or without a coach plan (Dec 22). */}
+          <ActivitiesSection activities={activities} addRequest={activityAddRequest} />
 
           {/* Her own runs (built by her, no plan) — for every trainee; the one action when there are none. */}
           {ownCardio.isLoaded && (

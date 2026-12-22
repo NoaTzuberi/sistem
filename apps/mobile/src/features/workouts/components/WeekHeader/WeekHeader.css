@@ -41,3 +41,10 @@
 .week-header-pip-done {
   background-color: var(--workout-color);
 }
+
+/* "3 active days" (workouts + her own activities, Dec 22). */
+.week-header-active {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--activity-tile-ink);
+}

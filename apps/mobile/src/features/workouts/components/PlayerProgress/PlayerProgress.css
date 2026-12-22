@@ -1,37 +1,34 @@
-/* Reads in the reading direction: the first exercise sits at the start (right in Hebrew). */
+/* Reads in the reading direction: the first exercise sits at the start (right in Hebrew); each segment fills from
+   its start too. */
 .wp-progress {
   display: flex;
-  gap: 3px;
+  gap: 4px;
   margin-top: 12px;
 }
 
-.wp-progress-group {
-  display: flex;
-  flex: var(--wp-sets) 1 0;
-  gap: 2px;
+/* On the pink stage: white 30% tracks, the done share in solid white. */
+.wp-progress-segment {
+  position: relative;
+  flex: 1 1 0;
   min-width: 0;
-}
-
-.wp-progress-set {
-  flex: 1;
   height: 5px;
+  overflow: hidden;
   border-radius: 3px;
-  background-color: var(--surface-on-stage);
-  transition: background-color var(--transition-base) ease;
-}
-
-/* On the pink stage: faint white bars, the current exercise a step brighter, done = solid white. */
-.wp-progress-group-current .wp-progress-set {
   background-color: var(--color-stage-rule);
 }
 
-.wp-progress-set-done,
-.wp-progress-group-current .wp-progress-set-done {
+.wp-progress-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--wp-fill, 0) * 100%);
+  border-radius: inherit;
   background-color: var(--color-on-stage);
+  transition: inline-size var(--transition-base) var(--ease-press);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wp-progress-set {
+  .wp-progress-fill {
     transition: none;
   }
 }

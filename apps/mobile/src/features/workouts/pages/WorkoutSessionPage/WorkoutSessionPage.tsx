@@ -14,7 +14,8 @@ import { useWakeLock } from '../../../../hooks/useWakeLock';
 import { useToast } from '../../../../hooks/useToast';
 import { ROUTES, workoutLogPath, workoutSummaryPath } from '../../../../app/config/routes';
 import { ALL_DONE_OFFER_DELAY_MS, SYNC_RETRY_MS, VIBRATE_REST_OVER_MS } from '../../data/sessionConfig';
-import { countDone, exerciseOf, firstOpenSetIn, nextOpenSet, nextOpenSetAfter } from '../../data/sessionSets';
+import { blockProgress, countDone, exerciseOf, firstOpenSetIn, nextOpenSet, nextOpenSetAfter } from '../../data/sessionSets';
+import { useAuth } from '../../../../services/auth/AuthContext';
 import type { SessionModel, SessionSet, SetValuesByKey } from '../../data/sessionSets';
 import { formatClock } from '../../data/workoutDisplay';
 import { workoutCopy } from '../../copy';
@@ -81,8 +82,9 @@ export function WorkoutSessionPage() {
   const location = useLocation();
   // Only a fresh start (useStartWorkout) shows the tip; read once, so a reload or a resume doesn't.
   const [showTip] = useState(() => (location.state as { justStarted?: boolean } | null)?.justStarted === true);
-  const { session, model, values, loadError, ended, syncState, rest, finishQueued, editSet, addSet, setCompleted, adjustRest, endRest, finish, discard, addExercise } =
-    useWorkoutSession(logId);
+  const { user } = useAuth();
+  const { session, model, values, loadError, ended, syncState, rest, restOverrides, finishQueued, editSet, addSet, setCompleted, adjustRest, saveRestForExercise, endRest, finish, discard, addExercise } =
+    useWorkoutSession(logId, { restDefaultSec: user?.restDefaultSec });
   // A free workout (hers, no plan): exercises are added during the session.
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const { toastMessage, showToast } = useToast();
@@ -139,6 +141,8 @@ export function WorkoutSessionPage() {
       })) ?? [],
     [model, values],
   );
+  // The top bar: one segment per exercise, filled by its share of done sets (Dec 22).
+  const progress = useMemo(() => (model ? blockProgress(model, values) : []), [model, values]);
 
   useEffect(() => {
     if (showTip) navigate(location.pathname, { replace: true, state: null });
@@ -269,11 +273,9 @@ export function WorkoutSessionPage() {
           workoutTitle={session.log.workoutTitle}
           startedAt={session.log.startedAt}
           serverOffsetMs={serverOffsetMs}
-          groups={groups}
+          progress={progress}
           currentGroupId={openId}
           exerciseNumber={openIndex + 1}
-          doneSets={doneSets}
-          totalSets={totalSets}
           onEnd={handleFinishClick}
           onMenu={() => setDialog('menu')}
         />
@@ -339,9 +341,6 @@ export function WorkoutSessionPage() {
         <div className="wp-footer">
           <button type="button" className="wp-finish" onClick={handleFinishClick} disabled={isFinishing} aria-busy={isFinishing || undefined}>
             {copy.session.finish}
-            <small dir="ltr">
-              {doneSets}/{totalSets}
-            </small>
           </button>
         </div>,
         document.body,
@@ -359,7 +358,15 @@ export function WorkoutSessionPage() {
         />
       )}
 
-      <RestSheet rest={rest && restRemainingMs !== null && restRemainingMs > 0 ? rest : null} remainingMs={restRemainingMs} next={restNext} onAdjust={adjustRest} onSkip={endRest} />
+      <RestSheet
+        rest={rest && restRemainingMs !== null && restRemainingMs > 0 ? rest : null}
+        remainingMs={restRemainingMs}
+        next={restNext}
+        onAdjust={adjustRest}
+        onSkip={endRest}
+        onSaveForExercise={saveRestForExercise}
+        savedForExercise={rest?.planExerciseId ? restOverrides[rest.planExerciseId] === rest.totalSec : false}
+      />
       <Toast message={toastMessage} />
 
       {interval.run && (
