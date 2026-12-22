@@ -8,6 +8,7 @@ import { PlanEditor } from '../../components/PlanEditor/PlanEditor';
 import './PlanBuilderPage.css';
 import { planBuilderCopy } from '../../copy';
 import type { SplitOnlyRequest } from '../../types';
+import { SplashScreen } from '../../../../components/common/SplashScreen/SplashScreen';
 
 /** Loads the plan and its trainee, then hands them to the editor. */
 export function PlanBuilderPage() {
@@ -31,7 +32,7 @@ export function PlanBuilderPage() {
     return (
       <div className="plan-builder-state">
         <Link to={traineePath(traineeId, 'plans')}>{copy.backToTrainee}</Link>
-        {isLoading && <p>{shared.common.loading}</p>}
+        {isLoading && <SplashScreen />}
         {error && (
           <p role="alert">
             {error} <PillButton size="sm" onClick={reload}>{shared.common.retry}</PillButton>
@@ -47,6 +48,7 @@ export function PlanBuilderPage() {
       key={data.plan.id}
       traineeId={traineeId}
       traineeName={data.trainee.name}
+      traineeAnswers={data.trainee.onboarding?.answers ?? null}
       currentWeekStart={data.trainee.currentWeekStart}
       initialPlan={data.plan}
       loadAiDraftId={loadAiDraftId}

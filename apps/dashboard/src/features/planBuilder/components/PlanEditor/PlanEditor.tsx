@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import type { AiPlanExercise, AiSplitOption, AiTrainingRecommendation, CoachPlan, ExerciseFacts, PlanIssue, TrainingSlot } from '@sistem/types';
+import type { AiPlanExercise, AiSplitOption, AiTrainingRecommendation, CoachPlan, ExerciseFacts, PlanIssue, TrainingSlot, OnboardingAnswers } from '@sistem/types';
 import { DUPLICATE_WEEK_STATE, traineePath } from '../../../../app/config/routes';
 import type { ActionMenuItem } from '../../../../components/common/ActionMenu/ActionMenu';
 import { Toast } from '../../../../components/common/Toast/Toast';
@@ -30,6 +30,9 @@ import { StartCards } from '../StartCards/StartCards';
 import { WorkoutCard } from '../WorkoutCard/WorkoutCard';
 import { WorkoutTabs } from '../WorkoutTabs/WorkoutTabs';
 import { CardioWorkoutCard } from '../CardioWorkoutCard/CardioWorkoutCard';
+import { ExternalWorkoutCard } from '../ExternalWorkoutCard/ExternalWorkoutCard';
+import { TraineeHighlights } from '../TraineeHighlights/TraineeHighlights';
+import { workoutLetter } from '../../data/workoutLetters';
 import { usePlanWorkouts } from '../../hooks/usePlanWorkouts';
 import { useLatestAiDraft } from '../../../aiDraft/hooks/useLatestAiDraft';
 import { applyAiDraft, draftWorkoutsFromSplit } from '../../../aiDraft/aiDraftToPlan';
@@ -44,6 +47,8 @@ import { planBuilderCopy } from '../../copy';
 interface PlanEditorProps {
   traineeId: string;
   traineeName: string;
+  /** Her questionnaire answers: the "דגשים" card at the top (Dec 22). */
+  traineeAnswers: OnboardingAnswers | null;
   /** The trainee's current week, from the server — labels this plan 'This week' / 'Next week'. */
   currentWeekStart: string;
   initialPlan: CoachPlan;
@@ -53,7 +58,7 @@ interface PlanEditorProps {
   splitOnly?: SplitOnlyRequest;
 }
 
-export function PlanEditor({ traineeId, traineeName, currentWeekStart, initialPlan, loadAiDraftId, splitOnly }: PlanEditorProps) {
+export function PlanEditor({ traineeId, traineeName, traineeAnswers, currentWeekStart, initialPlan, loadAiDraftId, splitOnly }: PlanEditorProps) {
   const language = useLanguage();
   const aiText = useCopy(aiDraftCopy);
   const copy = useCopy(planBuilderCopy);
@@ -86,7 +91,7 @@ export function PlanEditor({ traineeId, traineeName, currentWeekStart, initialPl
   const planWorkouts = usePlanWorkouts({
     workouts,
     setWorkouts,
-    placeholderTitle: (n) => fill(copy.workoutPlaceholder, { n }),
+    placeholderTitle: (n) => workoutLetter(n - 1),
     onDuplicated: (source) => showToast(fill(copy.toastDuplicated, { name: source.title.trim() || copy.untitledWorkout })),
     onRemoved: (workout, restore) =>
       offerUndo({
@@ -303,6 +308,8 @@ export function PlanEditor({ traineeId, traineeName, currentWeekStart, initialPl
         publishLabel={block ? fill(blockText.publishAll, { count: block.lengthWeeks }) : undefined}
       />
 
+      <TraineeHighlights answers={traineeAnswers} />
+
       {block && (
         <>
           <BlockRibbon weeks={planBlock.weeks} selectedWeek={block.week} fill={planBlock.ribbonFill} onSelect={planBlock.goToWeek} />
@@ -353,10 +360,24 @@ export function PlanEditor({ traineeId, traineeName, currentWeekStart, initialPl
             onSelect={(key) => planWorkouts.select(workouts.find((workout) => workout.key === key))}
             onAddStrength={planWorkouts.addStrength}
             onAddCardio={planWorkouts.addCardio}
+            onAddExternal={planWorkouts.addExternal}
           />
           <div ref={planWorkouts.panelRef} className={planWorkouts.leavingKey ? 'plan-workout-panel plan-workout-panel-leaving' : 'plan-workout-panel'} id={panelId} role="tabpanel" aria-labelledby={workoutTabId(selected.key)}>
             {/* Keyed by workout: another workout starts with its rows closed. A cardio workout has its own body. */}
-            {selected.kind === 'cardio' ? (
+            {selected.kind === 'external' ? (
+              <ExternalWorkoutCard
+                key={selected.key}
+                workout={selected}
+                index={selectedIndex}
+                count={workouts.length}
+                autoFocusTitle={selected.key === planWorkouts.addedKey}
+                issues={weekIssues.filter((issue) => issue.workoutIndex === selectedIndex)}
+                onChange={(next) => setWorkouts((current) => current.map((other) => (other.key === next.key ? next : other)))}
+                onMove={(direction) => setWorkouts((current) => moveItem(current, selectedIndex, selectedIndex + direction))}
+                onDuplicate={() => planWorkouts.duplicate(selectedIndex)}
+                onRemove={() => planWorkouts.remove(selected)}
+              />
+            ) : selected.kind === 'cardio' ? (
               <CardioWorkoutCard
                 key={selected.key}
                 workout={selected}
@@ -406,6 +427,7 @@ export function PlanEditor({ traineeId, traineeName, currentWeekStart, initialPl
 
       <label className="plan-notes">
         <span className="plan-notes-label">{copy.planNotes}</span>
+        <span className="plan-notes-hint">{copy.planNotesHint}</span>
         <textarea
           className="plan-notes-input"
           rows={2}

@@ -7,6 +7,7 @@ import { CoachSection } from '../CoachSection/CoachSection';
 import { DeskNote } from '../DeskNote/DeskNote';
 import { LastWorkouts } from '../LastWorkouts/LastWorkouts';
 import { TraineePlan } from '../TraineePlan/TraineePlan';
+import { TraineeHighlights } from '../TraineeHighlights/TraineeHighlights';
 import { WorkoutLogList } from '../WorkoutLogList/WorkoutLogList';
 
 const LOG_PAGE = 10;
@@ -29,6 +30,7 @@ export function TraineeWorkouts({ trainee, onPlansChanged, plansVersion, onOpenE
 
   return (
     <>
+      <TraineeHighlights answers={trainee.onboarding?.answers} />
       <CoachSection
         title={copy.actions.plan}
         action={

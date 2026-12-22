@@ -7,6 +7,7 @@ export * from './planDisplay';
 export * from './workoutLogDisplay';
 export * from './traineeStatus';
 export * from './onboardingSections';
+export * from './traineeHighlights';
 export * from './coachNotifications';
 export * from './coachTodo';
 export * from './units';

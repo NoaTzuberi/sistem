@@ -56,6 +56,14 @@
 .plan-notes-label {
   padding-inline-start: 4px;
   font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+/* Says where this note shows, so it is never mistaken for the open workout's note. */
+.plan-notes-hint {
+  padding-inline-start: 4px;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
 

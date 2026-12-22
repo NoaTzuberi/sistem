@@ -1,3 +1,4 @@
+import type { OnboardingAnswers } from '@sistem/types';
 import type { ReactNode } from 'react';
 import { IconArrowsExchange, IconArrowsLeftRight, IconCopy, IconDeviceDesktop } from '@tabler/icons-react';
 import { addDaysToDate, fill, humanizeId, sharedCopy, useCopy, useLanguage, weekdayName } from '@sistem/shared';
@@ -8,6 +9,7 @@ import type { SwapOption, usePlanQuickEdit } from '../../hooks/usePlanQuickEdit'
 import { CoachSheet } from '../CoachSheet/CoachSheet';
 import { SheetButton, SheetButtonRow } from '../SheetButton/SheetButton';
 import './PlanQuickEditSheet.css';
+import { TraineeHighlights } from '../TraineeHighlights/TraineeHighlights';
 
 const DAYS = [0, 1, 2, 3, 4, 5, 6];
 
@@ -54,7 +56,8 @@ function SwapList({ title, options, onPick, disabled }: { title: string; options
 }
 
 /** "עריכה קלה" (docs/design/coach-app.html): the workout, then move / swap / duplicate / build in the dashboard. */
-export function PlanQuickEditSheet({ edit }: { edit: ReturnType<typeof usePlanQuickEdit> }) {
+/** `answers`: her questionnaire — the "דגשים" card stays on top while she edits (Dec 22). */
+export function PlanQuickEditSheet({ edit, answers }: { edit: ReturnType<typeof usePlanQuickEdit>; answers?: OnboardingAnswers | null }) {
   const coach = useCopy(coachCopy);
   const copy = coach.edit;
   const shared = useCopy(sharedCopy);
@@ -85,6 +88,7 @@ export function PlanQuickEditSheet({ edit }: { edit: ReturnType<typeof usePlanQu
   return (
     <CoachSheet isOpen={edit.isOpen} onClose={edit.close} title={title} subtitle={subtitle}>
       {edit.loadError && <StateMessage onRetry={() => void edit.open(workout?.id)}>{coach.plansLoadError}</StateMessage>}
+      <TraineeHighlights answers={answers} />
 
       {step === 'options' && edit.plans && (
         <>
