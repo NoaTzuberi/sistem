@@ -26,7 +26,8 @@
     "reset:nutrition": "tsx src/features/nutrition/scripts/resetNutrition.ts",
     "migrate:food-bank": "tsx src/features/nutrition/scripts/migrateFoodBank.ts",
     "cleanup:empty-drafts": "tsx src/features/plans/scripts/cleanupEmptyDrafts.ts",
-    "status:food-bank": "tsx src/features/nutrition/scripts/foodBankStatus.ts"
+    "status:food-bank": "tsx src/features/nutrition/scripts/foodBankStatus.ts",
+    "import:workout-bank": "tsx src/features/workoutBank/scripts/importWorkoutBank.ts"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

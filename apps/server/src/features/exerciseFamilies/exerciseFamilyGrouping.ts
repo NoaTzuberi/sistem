@@ -24,7 +24,7 @@ const SOURCE_PREFIX_PATTERN = new RegExp(
   'i',
 );
 
-function stripSourcePrefixes(name: string): string {
+export function stripSourcePrefixes(name: string): string {
   let current = name;
   // Some titles carry two ("UNS Banded …" after "30 …").
   for (let i = 0; i < 2; i += 1) current = current.replace(SOURCE_PREFIX_PATTERN, '');
