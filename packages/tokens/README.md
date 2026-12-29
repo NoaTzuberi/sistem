@@ -13,7 +13,7 @@ base/                 raw values
   layout.css          breakpoints, touch target, sidebar / drawer / dock, safe areas (+ RTL)
 semantic/             what a value means: surfaces.css, text.css, states.css
 components/           tokens owned by one shared component: controls, sheets, slide
-domains/              one screen family each: auth, onboarding, first-run, home, workouts, exercises,
+domains/              one screen family each: auth, onboarding, first-run, home, workouts, exercises, workoutBank,
                       cardio, nutrition, body, achievements, profile, coach, dashboard;
                       activity-colors = the per-color scopes of her own workouts (both apps)
 brand/                logo files

@@ -1,0 +1,65 @@
+/* Domain · workout bank (Dec 29, docs/design/coach-workout-bank.html) — the bank page, its detail sheet and a
+   bank workout in the plan builder. One tone per workout type: --fill (the icon tile, the chosen chip), --tint
+   (soft backgrounds, the card's top), --ink (text on the tint). Identity colors, never statuses; no green.
+   White sits only on a fill. */
+
+:root {
+  /* Type tones (the type chips, card tiles, the detail hero, a builder tab). */
+  --bank-lower-fill: var(--color-primary);
+  --bank-lower-tint: var(--tint-pink);
+  --bank-lower-ink: var(--ink-pink);
+  --bank-upper-fill: var(--solid-purple);
+  --bank-upper-tint: var(--tint-purple);
+  --bank-upper-ink: var(--ink-purple);
+  --bank-full-fill: var(--solid-blue);       /* the sky blue is too light for a white icon */
+  --bank-full-tint: var(--tint-blue);
+  --bank-full-ink: var(--ink-blue);
+  --bank-glutes-fill: #c23bc0;               /* Orchid — the glute workouts (new identity color) */
+  --bank-glutes-tint: #fbe6f8;
+  --bank-glutes-ink: #8e1f8c;                /* 7:1 on its tint */
+  --bank-core-fill: var(--color-workout-3);  /* Orange — its fill is always #ff7a00 */
+  --bank-core-tint: #ffebd6;
+  --bank-core-ink: var(--ink-orange);
+  --bank-aerobic-fill: var(--color-workout-5); /* Cherry */
+  --bank-aerobic-tint: #fbe2ea;
+  --bank-aerobic-ink: var(--color-workout-5);
+  /* Location tiles: all = pink, gym = ink, home = orange. */
+  --bank-gym-fill: var(--color-ink);
+  --bank-gym-tint: #efecf1;
+  --bank-gym-ink: var(--color-ink);
+  /* The circuit card (EMOM / AMRAP) is always purple; the warm-up card always orange. */
+  --bank-circuit-tint: #f2ecff;
+  --bank-warmup-tint: #fff1e4;
+
+  /* Surfaces and lines of the bank screens. */
+  --bank-soft: #f5f3f6;                      /* A tag, a value box, an equipment chip */
+  --bank-surface: #f6f4f7;                   /* An exercise card inside the white sheet */
+  --bank-line: #efebf1;                      /* Card footers, row dividers */
+  --bank-own-track: #efecf1;                 /* The Sistem / mine switch's track */
+  --bank-handle: #c9c2cd;                    /* The drag handle */
+  --bank-dashed: #ddd5e1;                    /* "הוספת תרגיל" */
+  --bank-dashed-pink: #e6a4c4;               /* "+ אימון" */
+  --bank-switch-off: #e4e0e6;
+  --shadow-bank-card: 0 8px 20px color-mix(in srgb, var(--color-primary-deep) 6%, transparent);
+  --shadow-bank-lift: 0 16px 30px color-mix(in srgb, var(--color-primary-deep) 12%, transparent);
+  --shadow-bank-soft: 0 4px 12px color-mix(in srgb, var(--color-primary-deep) 5%, transparent);
+  --shadow-bank-cta: 0 10px 22px color-mix(in srgb, var(--color-primary) 26%, transparent);
+
+  /* Sizes (the prototype's). */
+  --radius-bank-card: 24px;
+  --radius-bank-tile: 22px;
+  --radius-bank-icon: 16px;
+  --radius-bank-chip: 10px;
+  --size-bank-icon: 48px;
+  --size-bank-hero-icon: 56px;
+  --text-bank-title: 52px;                   /* Karantina: the page title */
+  --text-bank-card-title: 30px;              /* Karantina: a card's title */
+  --text-bank-sheet-title: 40px;             /* Karantina: the detail hero */
+  --text-bank-number: 22px;                  /* Barlow: a card's exercises / minutes */
+  --text-bank-stat: 26px;                    /* Barlow: a hero stat */
+  --text-bank-location: 24px;                /* Karantina: a location tile's name */
+  --text-bank-workout-name: 34px;            /* Karantina: the builder's name field */
+  --size-builder-values: 280px;              /* The builder row's three value boxes (desktop) */
+  --duration-bank-card-in: 400ms;
+  --stagger-bank-card: 40ms;
+}

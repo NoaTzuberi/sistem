@@ -65,6 +65,7 @@
   );
 
   --border-width-thin: 1px;     /* Dividers, inputs, cards */
+  --border-width-dashed: 1.5px; /* A dashed "add" outline (workout bank: "+ אימון", "הוספת תרגיל") */
   --border-width-medium: 2px;   /* Focus rings, selected states */
   --border-width-thick: 3px;    /* The bracket buttons, accents */
   --border-width-heavy: 4px;    /* Emphasis bars */

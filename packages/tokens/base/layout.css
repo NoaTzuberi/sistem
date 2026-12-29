@@ -22,6 +22,7 @@
   --sidebar-width: 248px;            /* Dashboard sidebar: open, icon rail, off-canvas */
   --sidebar-width-rail:90px;
   --sidebar-width-sheet: 272px;
+  --space-top-line-rows: 18px;      /* Dashboard under 860px: the logo bar ↔ where she is (the page name below it) */
   --drawer-width: 460px;
   --tab-bar-height: 64px;
   /* The floating ink dock (replaces the tab bar): 54px items + 6px padding, above the home indicator. */
