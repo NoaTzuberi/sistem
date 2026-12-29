@@ -12,6 +12,12 @@
  *     needsReview, the workouts as Sistem DRAFTS — the admin publishes them — and the home tags)
  *
  *   … -- --apply --replace-drafts --allow-remote   (rebuilds the import's workouts that are still drafts)
+ *   … -- --apply --publish --allow-remote          (the new workouts are created PUBLISHED: every coach sees them;
+ *                                                    the admin can still put one back to draft in the dashboard)
+ *
+ * The dry run prints the counts an --apply would make (workouts to create / already there, exercises to create).
+ * Idempotent: only workouts whose bankKey is not in the database are created (a second run creates nothing);
+ * coaches' own templates are never touched.
  *
  * Production only with BOTH `--env-file .env.prod` and `--allow-remote`. Re-running adds only what is missing.
  * The review list (unsure names: the sheet's name → the exercise chosen → the others) is written next to the
@@ -28,7 +34,7 @@ import { assertSetupDatabase, describeDatabaseUrl } from '../../users/scripts/de
 import { readXlsx } from '../import/xlsxReader';
 import { estimateMinutes, parseWorkbookSheets, type ParsedWorkout } from '../import/workoutBankSheets';
 import { matchName, prepareLibrary, type LibraryExercise, type MatchResult } from '../import/workoutBankMatch';
-import { applyWorkoutBankImport, type ApplyResult } from '../import/workoutBankApply';
+import { applyWorkoutBankImport, planWorkoutBankImport, type ApplyResult, type ImportPlan } from '../import/workoutBankApply';
 
 const DEFAULT_DIR = path.resolve(__dirname, '../../../../../../docs/reference/workout-bank');
 const REPORT_FILE = path.resolve(__dirname, '../../../../data/processed/workout-bank-dry-run.json');
@@ -110,6 +116,8 @@ async function main() {
   const matches = new Map<string, MatchResult & { usedIn: string[]; he?: string }>();
   const hebrewOnly = new Map<string, string[]>();
   let applied: ApplyResult | null = null;
+  let planned: ImportPlan | null = null;
+  const options = { replaceDrafts: argv.includes('--replace-drafts'), publish: argv.includes('--publish') };
   if (!argv.includes('--no-db')) {
     assertNotProduction(argv);
     assertSetupDatabase(argv.includes('--allow-remote'));
@@ -134,7 +142,8 @@ async function main() {
           }
         }
       }
-      if (apply) applied = await applyWorkoutBankImport(workouts, matches, argv.includes('--replace-drafts'));
+      if (apply) applied = await applyWorkoutBankImport(workouts, matches, options);
+      else planned = await planWorkoutBankImport(workouts, matches, options);
     } finally {
       await mongoose.disconnect();
     }
@@ -202,10 +211,18 @@ async function main() {
   ];
   writeFileSync(REVIEW_FILE, lines.join('\n'));
   console.log(`Review list: ${path.relative(process.cwd(), REVIEW_FILE)} (${unsure.length} names).`);
+  if (planned) {
+    console.log(
+      `WOULD CREATE (dry run) — workouts: ${planned.toCreate.length} as ${options.publish ? 'PUBLISHED' : 'drafts'}` +
+        `${planned.draftsReplaced ? ` (${planned.draftsReplaced} drafts rebuilt)` : ''}, ${planned.kept} already there; ` +
+        `exercises: ${planned.exercisesToCreate.length} to create (needsReview). Nothing was written.`,
+    );
+  }
   if (applied) {
     console.log(
-      `APPLIED — exercises: ${applied.exercisesCreated} created, ${applied.exercisesKept} already there; ` +
-        `workouts: ${applied.templatesCreated} created as drafts, ${applied.templatesKept} already there; ${applied.exercisesTagged} exercises got home tags.`,
+      `APPLIED — workouts: ${applied.templatesCreated} created as ${applied.status === 'published' ? 'PUBLISHED' : 'drafts'}` +
+        `${applied.draftsReplaced ? ` (${applied.draftsReplaced} drafts rebuilt)` : ''}, ${applied.templatesKept} already there; ` +
+        `exercises: ${applied.exercisesCreated} created, ${applied.exercisesKept} already there; ${applied.exercisesTagged} exercises got home tags.`,
     );
   }
 }

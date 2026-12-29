@@ -7,6 +7,7 @@ import { Template } from '../../templates/template.model';
 import { Plan } from '../../plans/plan.model';
 import { currentWeekStart } from '../../plans/planWeek';
 import { buildTemplate, splitTitle } from '../import/workoutBankBuild';
+import { applyWorkoutBankImport, planWorkoutBankImport } from '../import/workoutBankApply';
 import { parseExerciseName } from '../import/workoutBankCells';
 import type { ParsedWorkout } from '../import/workoutBankSheets';
 import type { Equipment } from '../../exercises/exercise.constants';
@@ -282,5 +283,53 @@ describe('workout bank — API', () => {
     expect(exercise).toMatchObject({ label: 'הרמות אגן חד-רגליות', perSide: 'leg' });
     expect(exercise.alternatives).toBeUndefined();
     expect(hers.body.plan.workouts[0].bankTemplateId).toBeUndefined();
+  });
+
+  it('the import with --publish creates published workouts + missing exercises once; a re-run changes nothing; coach templates stay', async () => {
+    const own = await api.request('POST', '/coach/workout-bank', { token: coach.token, body: { workout: workoutPayload() } });
+    const parsedHome: ParsedWorkout = {
+      key: 'f.xlsx|home|w1',
+      title: "פלג גוף תחתון – דגש ישבן א'",
+      source: { file: 'f.xlsx', sheet: 'home', firstRow: 15, lastRow: 16 },
+      location: 'home',
+      homeEquipment: 'none',
+      subcategory: 'glutes',
+      focus: ['glutes'],
+      level: 'any',
+      equipment: ['none'],
+      warnings: [],
+      rows: [
+        { row: 15, name: parseExerciseName('גשר (Single-Leg Glute Bridge)'), sets: { min: 4, max: 4, unit: 'sets' }, target: { kind: 'reps', min: 12, max: 15, unit: 'reps' }, rest: { minSec: 60, maxSec: 90 }, optional: false, raw: {} },
+        { row: 16, name: parseExerciseName('צדפה (Clamshell)'), sets: { min: 3, max: 3, unit: 'sets' }, target: { kind: 'reps', min: 15, max: 20, unit: 'reps' }, rest: { minSec: 60, maxSec: 60 }, optional: false, raw: {} },
+      ],
+    };
+    const matches = new Map([
+      ['Single-Leg Glute Bridge', { query: 'Single-Leg Glute Bridge', status: 'matched' as const, best: { id: bridge, name: 'Single-Leg Glute Bridge', score: 1 }, candidates: [] }],
+      ['Clamshell', { query: 'Clamshell', status: 'create' as const, candidates: [] }],
+    ]);
+
+    const plan = await planWorkoutBankImport([parsedHome], matches, { publish: true });
+    expect(plan.toCreate).toHaveLength(1);
+    expect(plan.exercisesToCreate).toEqual(['Clamshell']);
+
+    const first = await applyWorkoutBankImport([parsedHome], matches, { publish: true });
+    expect(first).toMatchObject({ templatesCreated: 1, exercisesCreated: 1, status: 'published' });
+    const stored = await Template.findOne({ bankKey: 'sheet:f.xlsx|home|w1' }).lean();
+    expect(stored?.status).toBe('published');
+    const clamshell = await Exercise.findOne({ name: 'Clamshell' }).lean();
+    expect(clamshell).toMatchObject({ needsReview: true });
+    expect(clamshell?.tags?.sort()).toEqual(['bodyweight', 'home_friendly']);
+    expect((await Exercise.findById(bridge).lean())?.tags?.sort()).toEqual(['bodyweight', 'home_friendly']);
+    // Coaches see it at once.
+    expect((await api.request('GET', '/coach/workout-bank', { token: coach.token })).body.counts.system).toBe(1);
+
+    const second = await applyWorkoutBankImport([parsedHome], matches, { publish: true });
+    expect(second).toMatchObject({ templatesCreated: 0, templatesKept: 1, exercisesCreated: 0, exercisesTagged: 0 });
+    expect(await Template.countDocuments({ scope: 'system' })).toBe(1);
+    expect(await Exercise.countDocuments({ name: 'Clamshell' })).toBe(1);
+    // Her own template is untouched (also with --replace-drafts: only system drafts are rebuilt).
+    await applyWorkoutBankImport([parsedHome], matches, { publish: true, replaceDrafts: true });
+    expect(await Template.exists({ _id: own.body.template.id })).toBeTruthy();
+    expect((await Template.findOne({ bankKey: 'sheet:f.xlsx|home|w1' }).lean())?._id).toEqual(stored?._id);
   });
 });
