@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
+import { ROUTES } from '../../../app/config/routes';
 import { useCopy } from '@sistem/shared';
 import { appCopy } from '../../../copy';
 import { NotificationBell } from '../../../features/notifications/components/NotificationBell/NotificationBell';
 import { traineesCopy } from '../../../features/trainees/copy';
 import { paletteShortcutLabel } from '../../../hooks/usePaletteHotkey';
 import { Icon } from '../../common/Icon/Icon';
+import { Logo } from '../../common/Logo/Logo';
 import { RoundButton } from '../../common/RoundButton/RoundButton';
 import './TopLine.css';
 
@@ -23,17 +25,20 @@ interface TopLineProps {
   onNewPlan: () => void;
 }
 
-/** Above every page: where she is, search (⌘K), notifications and "new plan". */
+/**
+ * Above every page: where she is, search (⌘K), notifications and "new plan". Under 860px (no sidebar)
+ * the logo and the menu get their own bar, and where she is sits below it.
+ */
 export function TopLine({ pageName, pageTo, detail, showMenu, isMenuOpen, onOpenMenu, onOpenSearch, onNewPlan }: TopLineProps) {
   const copy = useCopy(appCopy);
   const trainees = useCopy(traineesCopy);
 
   return (
-    <div className="top-line">
+    <div className={showMenu ? 'top-line top-line-compact' : 'top-line'}>
       {showMenu && (
-        <RoundButton label={copy.shell.menu} aria-expanded={isMenuOpen} aria-controls="app-sidebar" onClick={onOpenMenu}>
-          <Icon name="menu" />
-        </RoundButton>
+        <Link className="top-line-logo" to={ROUTES.HOME}>
+          <Logo className="top-line-logo-img" variant="onBrand" />
+        </Link>
       )}
       <p className="top-line-crumb">
         {/* The brand name stays as it is in every language. i18n-ignore */}
@@ -59,6 +64,7 @@ export function TopLine({ pageName, pageTo, detail, showMenu, isMenuOpen, onOpen
           </>
         )}
       </p>
+      <div className="top-line-actions">
       <button className="top-line-search" type="button" aria-label={copy.shell.search} onClick={onOpenSearch}>
         <Icon name="search" size="sm" />
         <span className="top-line-search-text">{copy.shell.search}</span>
@@ -69,6 +75,12 @@ export function TopLine({ pageName, pageTo, detail, showMenu, isMenuOpen, onOpen
         <Icon name="plus" size="sm" />
         <span className="top-line-cta-text">{trainees.newPlan}</span>
       </button>
+      {showMenu && (
+        <RoundButton label={copy.shell.menu} aria-expanded={isMenuOpen} aria-controls="app-sidebar" onClick={onOpenMenu}>
+          <Icon name="menu" />
+        </RoundButton>
+      )}
+      </div>
     </div>
   );
 }
