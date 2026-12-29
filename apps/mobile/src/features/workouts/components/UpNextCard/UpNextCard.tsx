@@ -77,7 +77,7 @@ export function UpNextCard({ next, onStart, onPreview, isStarting, error, onFree
                 {index + 1}
               </span>
               <bdi className="up-next-exercise-name" dir="ltr">
-                {exercise.exercise?.name ?? '—'}
+                {exercise.label ?? exercise.exercise?.name ?? '—'}
               </bdi>
               <span className="up-next-exercise-target">{describeSetsShort(exercise.resolvedSets, language)}</span>
             </li>

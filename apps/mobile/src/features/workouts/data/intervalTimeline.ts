@@ -67,7 +67,7 @@ export function buildBlockPhases(block: SessionBlock, values: SetValuesByKey): I
       if (!set || values[set.key]?.completed) continue;
       const workSec = values[set.key]?.durationSec ?? set.target?.durationSec ?? 0;
       if (workSec <= 0) continue;
-      const label = exercise.plan.exercise?.name ?? 'Exercise';
+      const label = exercise.plan.label ?? exercise.plan.exercise?.name ?? 'Exercise';
       phases.push({ kind: 'work', durationSec: workSec, label, round: round + 1, rounds, setKey: set.key });
       const restSec = set.target?.restSec ?? 0;
       if (restSec > 0) phases.push({ kind: 'rest', durationSec: restSec, label: '', round: round + 1, rounds });

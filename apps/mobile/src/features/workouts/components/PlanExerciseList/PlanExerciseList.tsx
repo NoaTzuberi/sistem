@@ -18,7 +18,7 @@ export function PlanExerciseList({ exercises }: PlanExerciseListProps) {
         <li key={exercise.id} className="plan-exercise">
           <span className="plan-exercise-name">
             {/* Exercise names are the imported English facts for now (known issue). */}
-            <bdi>{exercise.exercise?.name ?? shared.log.exercise}</bdi>
+            <bdi>{exercise.label ?? exercise.exercise?.name ?? shared.log.exercise}</bdi>
             {exercise.supersetGroup && (
               <span className="plan-exercise-superset-label">
                 {' · '}

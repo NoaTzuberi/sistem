@@ -20,7 +20,7 @@ function ExerciseRow({ exercise, number }: { exercise: PlanExercise; number: num
       </span>
       <span className="wk-ex-text">
         {/* Exercise names are the imported English facts for now (known issue). */}
-        <bdi className="wk-ex-name">{exercise.exercise?.name ?? shared.log.exercise}</bdi>
+        <bdi className="wk-ex-name">{exercise.label ?? exercise.exercise?.name ?? shared.log.exercise}</bdi>
         {interval && <span className="wk-ex-sub">{interval}</span>}
         {/* The rest in the player's short form (1′, 45″). */}
         {describeTargets(exercise.resolvedSets, language, formatRest).map((line) => (

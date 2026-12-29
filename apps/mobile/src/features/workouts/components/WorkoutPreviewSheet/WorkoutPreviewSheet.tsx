@@ -77,7 +77,7 @@ export function WorkoutPreviewSheet({ planned, isNextWeek, onClose, onStart, onV
                   </span>
                   <span className="preview-sheet-text">
                     <bdi className="preview-sheet-name" dir="ltr">
-                      {exercise.exercise?.name ?? '—'}
+                      {exercise.label ?? exercise.exercise?.name ?? '—'}
                     </bdi>
                     {weight && <span className="preview-sheet-weight">{weight}</span>}
                   </span>
