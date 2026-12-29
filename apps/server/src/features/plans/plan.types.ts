@@ -1,5 +1,5 @@
 import type { Types } from 'mongoose';
-import type { CardioMetric, CardioSport, PerSide, PlanProgression, PlanStatus, RepsUnit, SetType, WorkoutKind } from '@sistem/types';
+import type { BankSubcategory, CardioMetric, CardioSport, PerSide, PlanProgression, PlanStatus, RepsUnit, SetType, WorkoutKind } from '@sistem/types';
 import type { CardioStepFields } from '../cardio/cardio.types';
 
 // Units: weights kg, durations and rest seconds.
@@ -61,8 +61,9 @@ export interface PlanWorkoutFields {
   kind?: WorkoutKind;
   /** A cardio workout's blocks (it has no exercises). */
   cardio?: PlanCardioFields;
-  /** Coach-only: the bank workout it was copied from ("מבנק האימונים"). */
+  /** Coach-only: the bank workout it was copied from ("מבנק האימונים"), and its type (the tab's icon). */
   bankTemplateId?: Types.ObjectId;
+  bankSubcategory?: BankSubcategory;
   exercises: (PlanExerciseFields & { _id: Types.ObjectId })[];
 }
 

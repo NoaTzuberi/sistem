@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
-import type { PerSide, PlanProgression, RepsUnit, SetType, TrainingConfig } from '@sistem/types';
+import type { BankSubcategory, PerSide, PlanProgression, RepsUnit, SetType, TrainingConfig } from '@sistem/types';
+import { BANK_SUBCATEGORY_IDS } from '../workoutBank/workoutBank.constants';
 import { msg, type ServerMessage } from '../../i18n';
 import {
   SET_TYPE_IDS,
@@ -86,8 +87,9 @@ export interface PlanWorkoutInputFields {
   /** Set only for cardio (missing = strength). */
   kind?: 'cardio' | 'external';
   cardio?: PlanCardioFields;
-  /** The bank workout it was copied from (coach-only). */
+  /** The bank workout it was copied from (coach-only), and its type. */
   bankTemplateId?: string;
+  bankSubcategory?: BankSubcategory;
   exercises: PlanExerciseInputFields[];
 }
 
@@ -411,6 +413,11 @@ export function parseSavePlanPayload(body: unknown): ParseResult<SavePlanInput> 
       if (typeof raw.bankTemplateId === 'string' && mongoose.isValidObjectId(raw.bankTemplateId)) bankTemplateId = raw.bankTemplateId;
       else problems.push(msg('plan_bank_field_invalid'));
     }
+    let bankSubcategory: BankSubcategory | undefined;
+    if (!isMissing(raw.bankSubcategory)) {
+      if ((BANK_SUBCATEGORY_IDS as readonly unknown[]).includes(raw.bankSubcategory)) bankSubcategory = raw.bankSubcategory as BankSubcategory;
+      else problems.push(msg('plan_bank_field_invalid'));
+    }
     if (rawExercises.length > MAX_WORKOUT_EXERCISES) {
       problems.push(msg('plan_too_many_exercises', { max: MAX_WORKOUT_EXERCISES }));
     }
@@ -435,6 +442,7 @@ export function parseSavePlanPayload(body: unknown): ParseResult<SavePlanInput> 
       ...(isCardio && cardio ? { kind: 'cardio' as const, cardio } : {}),
       ...(isExternal ? { kind: 'external' as const } : {}),
       ...(bankTemplateId && !isCardio && !isExternal ? { bankTemplateId } : {}),
+      ...(bankSubcategory && !isCardio && !isExternal ? { bankSubcategory } : {}),
       exercises,
     });
   });

@@ -20,6 +20,8 @@ export * from './textSearch';
 export * from './planIssues';
 export * from './trainingDisplay';
 export * from './bankDisplay';
+export * from './bodyIcons';
+export * from './bodyIconMap';
 export * from './activityDisplay';
 export * from './activityLook';
 export * from './trainingSlots';

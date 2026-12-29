@@ -11,6 +11,7 @@ import {
   REPS_UNIT_IDS,
   MAX_EXERCISE_LABEL_LENGTH,
 } from './plan.constants';
+import { BANK_SUBCATEGORY_IDS } from '../workoutBank/workoutBank.constants';
 import { deriveSetCount, validatePlanExerciseTargets } from './planSets';
 import { translate } from '../../i18n';
 import { CARDIO_METRIC_IDS, CARDIO_SPORT_IDS } from '../cardio/cardio.constants';
@@ -114,5 +115,6 @@ export const planWorkoutSchema = new Schema<PlanWorkoutFields>({
   cardio: { type: planCardioSchema, default: undefined },
   // Coach-only: the bank workout it was copied from.
   bankTemplateId: { type: Schema.Types.ObjectId, ref: 'Template', default: undefined },
+  bankSubcategory: { type: String, enum: BANK_SUBCATEGORY_IDS, default: undefined },
   exercises: { type: [planExerciseSchema], default: [] },
 });

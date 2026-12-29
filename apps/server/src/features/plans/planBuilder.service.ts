@@ -63,6 +63,7 @@ async function toCoachPlans(plans: LeanPlan[]): Promise<CoachPlan[]> {
           ...(source?.workoutType ? { workoutType: source.workoutType } : {}),
           ...(source?.hiddenSlotIds?.length ? { hiddenSlotIds: [...source.hiddenSlotIds] } : {}),
           ...(source?.bankTemplateId ? { bankTemplateId: String(source.bankTemplateId) } : {}),
+          ...(source?.bankSubcategory ? { bankSubcategory: source.bankSubcategory } : {}),
           exercises: workout.exercises.map((exercise) => {
             const { slotId, progression, alternatives } = exercisesById.get(exercise.id) ?? {};
             return {

@@ -415,8 +415,9 @@ export interface PlanWorkout {
   /** Missing = strength. A cardio workout has no exercises; its blocks are in `cardio`. */
   kind?: WorkoutKind;
   cardio?: PlanCardio;
-  /** Coach-only: the bank workout it was copied from. */
+  /** Coach-only: the bank workout it was copied from, and its type (the builder tab's icon). */
   bankTemplateId?: string;
+  bankSubcategory?: BankSubcategory;
   exercises: PlanExercise[];
 }
 
@@ -642,6 +643,7 @@ export interface PlanWorkoutInput {
   cardio?: PlanCardio;
   /** The bank workout it was copied from (coach-only chip); null / omitted = none. */
   bankTemplateId?: string | null;
+  bankSubcategory?: BankSubcategory;
   exercises: PlanExerciseInput[];
 }
 

@@ -60,6 +60,11 @@
   --text-bank-location: 24px;                /* Karantina: a location tile's name */
   --text-bank-workout-name: 34px;            /* Karantina: the builder's name field */
   --size-builder-values: 280px;              /* The builder row's three value boxes (desktop) */
+  /* Body-region icons (docs/design/body-icons.html: 38px in a 56px tile, 22px in a 32px one). */
+  --size-body-icon-sm: 20px;                 /* a 28px type-chip tile */
+  --size-body-icon-md: 24px;                 /* a 36px builder tab tile */
+  --size-body-icon-lg: 32px;                 /* a 48px card / builder header tile */
+  --size-body-icon-xl: 38px;                 /* the 56px detail hero tile */
   --duration-bank-card-in: 400ms;
   --stagger-bank-card: 40ms;
 }

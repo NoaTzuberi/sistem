@@ -141,7 +141,7 @@ export async function getBankTemplate(id: string, viewer: BankViewer): Promise<B
 }
 
 function storedWorkout(input: PlanWorkoutInputFields, title: string) {
-  const { id: _id, exercises, dayOfWeek: _day, bankTemplateId: _bank, ...workout } = input;
+  const { id: _id, exercises, dayOfWeek: _day, bankTemplateId: _bank, bankSubcategory: _type, ...workout } = input;
   return {
     ...workout,
     title,
