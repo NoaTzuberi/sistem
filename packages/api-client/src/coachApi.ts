@@ -78,7 +78,7 @@ export class PlanRequestError extends Error {
   }
 }
 
-function toPlanRequestError(error: unknown, fallback: string): PlanRequestError {
+export function toPlanRequestError(error: unknown, fallback: string): PlanRequestError {
   const response = axios.isAxiosError(error) ? error.response : undefined;
   const data: { issues?: unknown; code?: unknown; planId?: unknown; weeks?: unknown } | undefined = response?.data;
   return new PlanRequestError(extractErrorMessage(error, fallback), Array.isArray(data?.issues) ? (data.issues as PlanIssue[]) : [], {

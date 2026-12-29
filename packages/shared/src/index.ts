@@ -19,6 +19,7 @@ export * from './nutritionDisplay';
 export * from './textSearch';
 export * from './planIssues';
 export * from './trainingDisplay';
+export * from './bankDisplay';
 export * from './activityDisplay';
 export * from './activityLook';
 export * from './trainingSlots';

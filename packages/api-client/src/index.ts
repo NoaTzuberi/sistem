@@ -22,3 +22,5 @@ export { restoreStoredSession, resetSessionRestoreForTests } from './sessionRest
 export type { SessionRestoreDeps, SessionRestoreResult } from './sessionRestore';
 export { createActivitiesApi, createCoachActivitiesApi } from './activitiesApi';
 export type { ActivitiesApi } from './activitiesApi';
+export { createWorkoutBankApi } from './workoutBankApi';
+export type { WorkoutBankApi } from './workoutBankApi';
