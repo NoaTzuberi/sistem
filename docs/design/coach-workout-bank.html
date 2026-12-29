@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem — בנק אימונים</title>
+<meta name="claude:search" content="Interactive prototype of a workout bank for a women's coaching dashboard: a filterable library of ready workouts, a workout detail sheet with exercises, sets and alternatives, and a plan builder showing a workout copied from the bank. Desktop and phone views, Hebrew right-to-left, pink brand with colorful category tiles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#E9E5EC,#1a161c);--pageInk:light-dark(#141116,#f3eef5);--ink:#141116;--ink2:#4a4450;--muted:#8a8290;--soft:#F5F3F6;--surf:#F6F4F7;--line:#EFEBF1;--pink:#FF006E;--cherry:#A50047;--ease:cubic-bezier(.23,1,.32,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--pageInk);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.k{font-family:Karantina,Rubik,sans-serif;font-weight:700;line-height:.95}
+.n{font-family:"Barlow Condensed",Rubik,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1240px;margin:0 auto;padding:28px 16px 4px}
+.top h1{font-size:clamp(40px,6vw,60px);margin:0}
+.top p{margin:6px 0 0;color:light-dark(#4a4450,#c9c1cf);max-width:70ch}
+.tabs{max-width:1240px;margin:14px auto 0;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{height:42px;padding:0 18px;border-radius:21px;background:light-dark(#fff,#2a242d);font-weight:600;font-size:15px}
+.tabs button.on{background:var(--pink);color:#fff}
+.stage{max-width:1240px;margin:0 auto;padding:22px 16px 48px;display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+.lab{font-size:13px;font-weight:600;color:light-dark(#4a4450,#c9c1cf);margin:0 0 8px}
+.fr{background:var(--surf);color:var(--ink);overflow:hidden;position:relative;container-type:inline-size;box-shadow:0 30px 60px rgba(60,0,30,.16)}
+.stage>div:first-child{width:min(1040px,100%)}
+.desk{width:100%;height:720px;border-radius:22px;box-shadow:0 30px 60px rgba(60,0,30,.16),0 0 0 1px rgba(0,0,0,.06)}
+.phone{width:375px;height:760px;border-radius:44px;box-shadow:0 30px 60px rgba(60,0,30,.18),0 0 0 10px #141116}
+.scr{position:absolute;inset:0;overflow:auto}
+.press{transition:transform 140ms var(--ease),box-shadow 200ms var(--ease)}
+.press:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.lift:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(60,0,30,.12)}}
+.ic{display:grid;place-items:center;flex:none;color:#fff}
+.ic svg{width:54%;height:54%}
+.pri{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:24px;background:var(--pink);color:#fff;font-weight:700;box-shadow:0 10px 22px rgba(255,0,110,.26)}
+.pri svg{width:18px;height:18px}
+/* app chrome */
+.side{position:absolute;inset-block:0;right:0;width:220px;padding:22px 16px;background:#fff;border-inline-end:1px solid var(--line);display:none}
+.logo{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;background:var(--pink);color:#fff;font-weight:800;font-style:italic;letter-spacing:.5px;font-size:15px}
+.nav{margin-top:26px;display:flex;flex-direction:column;gap:2px}
+.nav small{font-size:11.5px;color:var(--muted);margin:12px 10px 4px}
+.nav a{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:12px;font-size:14.5px;color:var(--ink2);text-decoration:none}
+.nav a svg{width:18px;height:18px}
+.nav a.on{background:#FFE3EE;color:var(--cherry);font-weight:600}
+.main{padding:18px 16px 40px}
+.mbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.burger{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.06)}
+@container (min-width:800px){.side{display:block}.main{margin-inline-start:220px;padding:28px 32px 40px}.mbar{display:none}}
+</style>
+
+<header class="top">
+  <h1 class="k">בנק אימונים — כיוון חדש</h1>
+  <p>אבטיפוס לחיץ של שלושת המסכים, בגרסת מחשב וטלפון. בכל מסך יש פחות טקסט, מרווחים גדולים יותר, ומסננים צבעוניים בבירור. האימונים לדוגמה לקוחים מהגיליונות של יעל.</p>
+</header>
+<nav class="tabs" id="tabs">
+  <button class="on" data-t="bank">1 · בנק האימונים</button>
+  <button data-t="detail">2 · פרטי אימון</button>
+  <button data-t="builder">3 · אימון בבונה התוכניות</button>
+</nav>
+
+<!-- ============ 1. BANK ============ -->
+<style>
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hd h2{font-size:52px;margin:0}
+.hd p{margin:6px 0 0;font-size:14.5px;color:var(--muted)}
+.own{display:inline-grid;grid-template-columns:1fr 1fr;background:#EFECF1;border-radius:16px;padding:4px;margin-top:18px}
+.own button{height:38px;padding:0 18px;border-radius:12px;font-weight:600;font-size:14.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.own button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.own i{font-style:normal;font-size:12px;background:var(--soft);border-radius:8px;padding:0 6px}
+.search{display:flex;align-items:center;gap:10px;height:50px;border-radius:25px;background:#fff;padding:0 18px;color:var(--muted);font-size:15px;box-shadow:0 4px 12px rgba(60,0,30,.05);flex:1;max-width:420px}
+.search svg{width:18px;height:18px;color:var(--ink2)}
+.tools{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.fbtn{height:50px;padding:0 18px;border-radius:25px;background:#fff;font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(60,0,30,.05)}
+.fbtn svg{width:18px;height:18px}
+.fbtn b{background:var(--pink);color:#fff;font-size:12px;border-radius:9px;padding:0 7px}
+/* location tiles */
+.loc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.lt{position:relative;border-radius:22px;padding:14px;min-height:96px;text-align:start;display:flex;flex-direction:column;justify-content:space-between;background:#fff;box-shadow:inset 0 0 0 0 var(--c);transition:box-shadow 180ms var(--ease),background-color 180ms var(--ease),transform 140ms var(--ease)}
+.lt .ic{width:38px;height:38px;border-radius:12px;background:var(--t);color:var(--c)}
+.lt b{font-size:24px}
+.lt small{position:absolute;top:14px;left:14px;font-size:13px;color:var(--muted)}
+.lt.on{background:var(--t);box-shadow:inset 0 0 0 2px var(--c)}
+.lt.on .ic{background:var(--c);color:#fff}
+.sub2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sub2 button{height:40px;padding:0 16px;border-radius:20px;background:#fff;font-weight:600;font-size:14px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+.sub2 button svg{width:16px;height:16px}
+.sub2 button.on{background:#FF7A00;color:#fff}
+/* type row */
+.types{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:16px;padding-bottom:2px}
+.types::-webkit-scrollbar{display:none}
+.ty{flex:none;height:44px;padding:0 16px 0 10px;border-radius:22px;background:#fff;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;color:var(--ink2);transition:background-color 160ms var(--ease),color 160ms var(--ease)}
+.ty .ic{width:28px;height:28px;border-radius:9px;background:var(--t);color:var(--c)}
+.ty.on{background:var(--c);color:#fff}
+.ty.on .ic{background:rgba(255,255,255,.22);color:#fff}
+.count{margin:22px 0 12px;font-size:14px;color:var(--muted)}
+/* cards */
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@container (min-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{border-radius:24px;background:#fff;padding:18px;text-align:start;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 20px rgba(60,0,30,.06);position:relative;overflow:hidden;animation:in .4s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:86px;background:linear-gradient(180deg,var(--t),#fff)}
+.card>*{position:relative}
+.crow{display:flex;align-items:center;gap:12px}
+.card .ic{width:48px;height:48px;border-radius:16px;background:var(--c);box-shadow:0 8px 16px color-mix(in srgb,var(--c) 30%,transparent)}
+.kick{font-size:12.5px;font-weight:600;color:var(--d)}
+.card h3{font-size:30px;margin:2px 0 0}
+.meta{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--ink2)}
+.meta span{display:inline-flex;align-items:baseline;gap:4px}
+.meta .n{font-size:22px;color:var(--ink)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12.5px;font-weight:600;border-radius:10px;padding:4px 10px;background:var(--soft);color:var(--ink2)}
+.tag.c{background:var(--t);color:var(--d)}
+.eq{display:flex;gap:6px;margin-inline-start:auto}
+.eq span{width:30px;height:30px;border-radius:10px;background:var(--soft);display:grid;place-items:center;color:var(--ink2)}
+.eq svg{width:16px;height:16px}
+.cfoot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.loctag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.loctag svg{width:15px;height:15px}
+</style>
+<section class="stage" data-s="bank">
+  <div><div class="lab">מחשב</div><div class="fr desk"><div class="scr" id="bankD"></div></div></div>
+  <div><div class="lab">טלפון</div><div class="fr phone"><div class="scr" id="bankM"></div></div></div>
+</section>
+
+<!-- ============ 2. DETAIL ============ -->
+<style>
+.dt{background:#fff;min-height:100%}
+.dhero{padding:20px 20px 18px;background:linear-gradient(170deg,var(--t),#fff 92%);position:relative}
+.dx{position:absolute;top:16px;left:16px;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.06)}
+.dx svg{width:18px;height:18px}
+.dhero .ic{width:56px;height:56px;border-radius:18px;background:var(--c);box-shadow:0 10px 20px color-mix(in srgb,var(--c) 30%,transparent)}
+.dhero h3{font-size:40px;margin:12px 0 4px}
+.dhero p{margin:0;font-size:14.5px;color:var(--ink2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.st{background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 12px rgba(60,0,30,.05)}
+.st .n{font-size:26px;display:block;line-height:1}
+.st small{font-size:12px;color:var(--muted)}
+.dbody{padding:16px 20px 120px}
+.warm{display:flex;align-items:center;gap:12px;border-radius:20px;background:#FFF1E4;padding:12px 14px;margin-bottom:18px}
+.warm .ic{width:40px;height:40px;border-radius:13px;background:#FF7A00}
+.warm b{display:block;font-size:15px}
+.warm small{font-size:12.5px;color:#C75A00}
+.sw{margin-inline-start:auto;width:50px;height:30px;border-radius:15px;background:#E4E0E6;position:relative;transition:background-color 200ms var(--ease)}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.15);transition:transform 220ms var(--ease)}
+.sw.on{background:var(--pink)}
+.sw.on::after{transform:translateX(-20px)}
+.sec{font-size:13px;font-weight:600;color:var(--ink2);margin:6px 0 10px}
+.ex{display:flex;gap:12px;padding:14px;border-radius:20px;background:var(--surf);margin-bottom:10px}
+.num{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:16px;flex:none;color:var(--d);box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.ex b{display:block;font-size:16px;line-height:1.35}
+.ex .en{font-size:12.5px;color:var(--muted);direction:ltr;text-align:right}
+.rx{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rx span{display:inline-flex;align-items:baseline;gap:4px;height:30px;padding:0 10px;border-radius:10px;background:#fff;font-size:12.5px;color:var(--ink2);align-items:center}
+.rx .n{font-size:17px;color:var(--ink)}
+.alt{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--d);background:var(--t);border-radius:10px;padding:4px 10px}
+.alt svg{width:13px;height:13px}
+.tip{margin-top:8px;font-size:13px;color:var(--ink2);display:flex;gap:6px}
+.tip svg{width:15px;height:15px;flex:none;margin-top:2px;color:var(--muted)}
+.circ{border-radius:22px;background:#F2ECFF;padding:14px;margin-bottom:10px}
+.circ header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.circ header .ic{width:38px;height:38px;border-radius:12px;background:#7C4DFF}
+.circ header b{font-size:22px;color:#5B2FD6}
+.circ header small{display:block;font-size:12.5px;color:#5B2FD6}
+.stn{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;margin-top:6px;font-size:14.5px}
+.stn .num{width:26px;height:26px;font-size:14px;background:#F2ECFF;color:#5B2FD6;box-shadow:none}
+.dfoot{position:absolute;inset:auto 0 0;padding:14px 20px 20px;background:linear-gradient(transparent,#fff 26%);display:flex;gap:10px}
+.dfoot .pri{flex:1.6;height:54px;border-radius:27px}
+.ghost{flex:1;height:54px;border-radius:27px;background:var(--soft);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ghost svg{width:18px;height:18px}
+@container (min-width:800px){.dwrap{display:grid;grid-template-columns:400px 1fr;height:100%}.dwrap .dimmed{background:linear-gradient(rgba(20,17,22,.32),rgba(20,17,22,.32)),repeating-linear-gradient(90deg,#fff 0 220px,#F6F4F7 220px 240px)}.dt{height:100%;overflow:auto;position:relative}.dfoot{position:sticky;bottom:0}}
+</style>
+<section class="stage" data-s="detail" hidden>
+  <div><div class="lab">מחשב · חלונית בצד</div><div class="fr desk"><div class="scr" id="detD"></div></div></div>
+  <div><div class="lab">טלפון</div><div class="fr phone"><div class="scr" id="detM"></div></div></div>
+</section>
+
+<!-- ============ 3. BUILDER ============ -->
+<style>
+.bh h2{font-size:46px;margin:0}
+.bh .wk{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px;margin-top:4px}
+.chip{font-size:12.5px;font-weight:600;border-radius:10px;padding:3px 10px;background:#fff;color:var(--ink2)}
+.wtabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:18px 0 14px;padding:2px}
+.wtabs::-webkit-scrollbar{display:none}
+.wt{flex:none;display:flex;align-items:center;gap:10px;height:56px;padding:0 16px 0 10px;border-radius:18px;background:#fff;text-align:start;box-shadow:0 4px 12px rgba(60,0,30,.05)}
+.wt .lt2{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--t);color:var(--d)}
+.wt b{display:block;font-size:14.5px;line-height:1.2}
+.wt small{font-size:12px;color:var(--muted)}
+.wt.on{background:var(--t);box-shadow:inset 0 0 0 2px var(--c)}
+.wt.on .lt2{background:var(--c);color:#fff}
+.wt.add{background:none;border:1.5px dashed #E6A4C4;color:var(--pink);font-weight:700;box-shadow:none;padding:0 18px}
+.wcard{background:#fff;border-radius:24px;box-shadow:0 8px 20px rgba(60,0,30,.06);overflow:hidden}
+.whead{padding:18px 18px 14px;background:linear-gradient(180deg,var(--t),#fff);display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.whead .ic{width:48px;height:48px;border-radius:16px;background:var(--c)}
+.wname{flex:1;min-width:200px}
+.wname input{width:100%;font:700 34px/1 Karantina,Rubik,sans-serif;border:0;background:#fff;border-radius:14px;padding:10px 12px;color:var(--ink)}
+.wmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.src{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#5B2FD6;background:#EFE7FF;border-radius:10px;padding:4px 10px}
+.src svg{width:14px;height:14px}
+.wact{display:flex;gap:8px}
+.icb{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--ink2);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.icb svg{width:18px;height:18px}
+.colh{display:none;grid-template-columns:28px 1fr 280px 40px;gap:12px;padding:10px 18px;font-size:12px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}
+.colh .pr{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.erow{display:grid;grid-template-columns:28px 1fr 40px;grid-template-areas:"h n m" "p p p";gap:10px 12px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:center}
+.erow:last-of-type{border-bottom:0}
+.hdl{grid-area:h;color:#c9c2cd;display:grid;place-items:center}
+.hdl svg{width:18px;height:18px}
+.en2{grid-area:n}
+.en2 b{display:block;font-size:15.5px;line-height:1.35}
+.en2 small{font-size:12.5px;color:var(--muted)}
+.en2 .alt{margin-top:6px}
+.prs{grid-area:p;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pbox{background:var(--soft);border-radius:14px;padding:6px 8px;text-align:center}
+.pbox small{display:block;font-size:11px;color:var(--muted)}
+.pbox .n{font-size:20px;white-space:nowrap}
+.more{grid-area:m}
+@container (min-width:800px){.colh{display:grid}.erow{grid-template-columns:28px 1fr 280px 40px;grid-template-areas:"h n p m"}.prs{grid-template-columns:repeat(3,1fr)}.pbox small{display:none}}
+.addx{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 18px 18px;height:48px;border-radius:16px;border:1.5px dashed #ddd5e1;color:var(--ink2);font-weight:600}
+.addx svg{width:18px;height:18px}
+.saveb{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:20px;background:#fff;font-weight:600;font-size:13.5px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.saveb svg{width:16px;height:16px}
+</style>
+<section class="stage" data-s="builder" hidden>
+  <div><div class="lab">מחשב</div><div class="fr desk"><div class="scr" id="bldD"></div></div></div>
+  <div><div class="lab">טלפון</div><div class="fr phone"><div class="scr" id="bldM"></div></div></div>
+</section>
+
+<script>
+{
+const C={lower:['#FF006E','#FFE3EE','#C80058'],upper:['#7C4DFF','#EFE7FF','#5B2FD6'],full:['#0094FF','#E1F1FF','#0070C9'],glutes:['#C23BC0','#FBE6F8','#8E1F8C'],core:['#FF7A00','#FFEBD6','#C75A00'],aero:['#A50047','#FBE2EA','#A50047'],gym:['#141116','#EFECF1','#141116'],home:['#FF7A00','#FFEBD6','#C75A00'],all:['#FF006E','#FFE3EE','#C80058']};
+const v=k=>`--c:${C[k][0]};--t:${C[k][1]};--d:${C[k][2]}`;
+const P={
+ db:'<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
+ leg:'<path d="M9 3v8l-3 10M15 3v8l3 10M9 11h6"/>',
+ arm:'<path d="M5 19c0-6 3-9 7-9 2 0 3-2 3-4M15 6l3-2M12 10c3 0 6 2 7 6"/>',
+ body:'<circle cx="12" cy="4.5" r="2"/><path d="M5 9l7-1 7 1M12 8v6M8 22l4-8 4 8"/>',
+ glute:'<path d="M5 8c0 8 3 12 7 12s7-4 7-12M12 10v10"/>',
+ core:'<rect x="7" y="4" width="10" height="16" rx="5"/><path d="M12 4v16M7 10h10M7 14h10"/>',
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ gym:'<path d="M3 10v4M21 10v4M6 7v10M18 7v10M6 12h12"/>',
+ home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+ grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ swap:'<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+ copy:'<rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ fire:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 3 0-2 0-4 0-6z"/>',
+ drag:'<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',
+ dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+ mark:'<path d="M6 4h12v17l-6-4-6 4z"/>',
+ band:'<path d="M5 18c4-12 10-12 14 0"/>',bench:'<path d="M3 12h18M6 12v6M18 12v6M8 12V8h8v4"/>',bar:'<path d="M2 12h20M5 8v8M19 8v8"/>',cable:'<path d="M12 3v12M8 19h8l-4-4z"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M21 20c0-2-1-4-3-5"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/>',bank:'<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'
+};
+const s=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
+const TY=[['all','הכול','grid'],['lower','פלג גוף תחתון','leg'],['upper','פלג גוף עליון','arm'],['full','פול באדי','body'],['glutes','ישבן','glute'],['core','בטן','core'],['aero','אירובי','bolt']];
+const W=[
+ {t:'פלג גוף תחתון א׳',k:'lower',kick:'אופציה 1',loc:'gym',ex:5,min:30,lvl:'מתחילות',tags:['דגש ישבן'],eq:['bar','cable']},
+ {t:'פלג גוף תחתון ב׳',k:'lower',kick:'אופציה 2',loc:'gym',ex:6,min:40,lvl:'מתקדמות',tags:['דגש ישבן'],eq:['bar','bench']},
+ {t:'פולי עליון ולחיצה שטוחה',k:'upper',kick:'גרסה A',loc:'gym',ex:10,min:50,lvl:'כל רמה',tags:['גב וחזה'],eq:['cable','db','bench']},
+ {t:'פול באדי א׳',k:'full',kick:'יציבות ושליטה',loc:'home',home:'בלי ציוד',ex:6,min:35,lvl:'כל רמה',tags:['משקל גוף'],eq:[]},
+ {t:'ישבן א׳ – פשיטה והרחקה',k:'glutes',kick:'5 תרגילים',loc:'home',home:'ציוד ביתי',ex:5,min:35,lvl:'כל רמה',tags:['גומיות','TRX'],eq:['band','db']},
+ {t:'EMOM עצימות',k:'aero',kick:'24 דק׳ · 6 סבבים',loc:'home',home:'ציוד ביתי',ex:4,min:24,lvl:'כל רמה',tags:['אירובי'],eq:['db','band']},
+];
+const card=(w,i)=>`<button class="card press lift" style="${v(w.k)};animation-delay:${i*40}ms">
+ <div class="crow"><span class="ic">${s(TY.find(x=>x[0]===w.k)[2])}</span><div><div class="kick">${w.kick}</div><h3 class="k">${w.t}</h3></div></div>
+ <div class="meta"><span><b class="n">${w.ex}</b>תרגילים</span><span><b class="n">${w.min}</b>דק׳</span></div>
+ <div class="tags"><span class="tag c">${w.lvl}</span>${w.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+ <div class="cfoot"><span class="loctag">${s(w.loc)}${w.loc==='gym'?'חדר כושר':'בית · '+w.home}</span><span class="eq">${w.eq.map(e=>`<span>${s(e)}</span>`).join('')}</span></div>
+</button>`;
+const side=(on)=>`<aside class="side"><span class="logo">SISTEM</span><div class="nav"><a>${s('grid')}סקירה</a><small>מתאמנות</small><a class="${on==='t'?'on':''}">${s('users')}כל המתאמנות</a><small>אימונים</small><a>${s('book')}ספריית תרגילים</a><a class="${on==='b'?'on':''}">${s('bank')}בנק אימונים</a><small>תזונה</small><a>${s('list')}רשימת מזון</a></div></aside>`;
+const mbar=`<div class="mbar"><span class="logo">SISTEM</span><button class="burger">${s('menu')}</button></div>`;
+const st={own:0,loc:'all',home:'',ty:'all'};
+function bank(el){
+ const list=W.filter(w=>(st.loc==='all'||w.loc===st.loc)&&(st.ty==='all'||w.k===st.ty)&&(!st.home||w.home===st.home));
+ el.innerHTML=side('b')+`<div class="main">${mbar}
+ <div class="hd"><div><h2 class="k">בנק אימונים</h2><p>אימונים מוכנים להוספה לתוכנית — ואפשר לערוך כל אחד.</p></div><button class="pri press">${s('plus')}הוספת אימון חדש</button></div>
+ <div class="own" data-g="own"><button class="${st.own?'':'on'}" data-v="0">של Sistem <i>33</i></button><button class="${st.own?'on':''}" data-v="1">שלי <i>0</i></button></div>
+ <div class="loc">${[['all','הכול','grid',33],['gym','חדר כושר','gym',11],['home','בית','home',22]].map(l=>`<button class="lt press ${st.loc===l[0]?'on':''}" data-loc="${l[0]}" style="${v(l[0]==='all'?'all':l[0])}"><span class="ic">${s(l[2])}</span><b class="k">${l[1]}</b><small class="n">${l[3]}</small></button>`).join('')}</div>
+ ${st.loc==='home'?`<div class="sub2">${['בלי ציוד','ציוד ביתי'].map(h=>`<button class="press ${st.home===h?'on':''}" data-home="${h}">${s(h==='בלי ציוד'?'body':'band')}${h==='בלי ציוד'?'בלי ציוד · משקל גוף':'עם ציוד ביתי'}</button>`).join('')}</div>`:''}
+ <div class="types">${TY.map(t=>`<button class="ty press ${st.ty===t[0]?'on':''}" data-ty="${t[0]}" style="${v(t[0])}"><span class="ic">${s(t[2])}</span>${t[1]}</button>`).join('')}</div>
+ <div class="tools"><div class="search">${s('search')}חיפוש אימון או תרגיל</div><button class="fbtn press">${s('filter')}רמה ומשך</button></div>
+ <div class="count">${list.length} אימונים</div>
+ <div class="grid">${list.map(card).join('')||'<p style="color:var(--muted)">אין אימונים בסינון הזה.</p>'}</div></div>`;
+}
+const EX=[
+ {he:'הרמות אגן חד-רגליות על הרצפה',en:'Single-Leg Glute Bridge',sets:4,reps:'12–15',side:1,rest:'60–90',tip:'עצירה של 2 שניות למעלה'},
+ {he:'הרחקת ירך בשכיבה על הצד',en:'Side-Lying Hip Abduction',sets:3,reps:'15–20',side:1,rest:'60',alt:'צדפה (Clamshell)',tip:'השהיה של 2 שניות בפתיחה'},
+ {he:'דדליפט רומני רגל אחת',en:'Single-Leg RDL',sets:3,reps:'10–12',side:1,rest:'60–90',tip:'ירידה איטית, אגן מרובע'},
+];
+let warm=0;
+function detail(el,wide){
+ const body=`<div class="dt" style="${v('glutes')}">
+  <div class="dhero"><button class="dx">${s('x')}</button><span class="ic">${s('glute')}</span>
+   <h3 class="k">ישבן א׳ – פשיטה והרחקה</h3><p>בית · בלי ציוד · כל רמה</p>
+   <div class="stats"><div class="st"><b class="n">5</b><small>תרגילים</small></div><div class="st"><b class="n">35</b><small>דקות</small></div><div class="st"><b class="n">17</b><small>סטים</small></div></div></div>
+  <div class="dbody">
+   <div class="warm"><span class="ic">${s('fire')}</span><div><b>חימום דינמי לפני האימון</b><small>6 דק׳ · 6 תנועות של דקה</small></div><button class="sw ${warm?'on':''}" data-warm aria-label="הוספת חימום"></button></div>
+   <div class="sec">התרגילים</div>
+   ${EX.map((e,i)=>`<div class="ex"><span class="num n">${i+1}</span><div style="flex:1"><b>${e.he}</b><div class="en">${e.en}</div>
+    <div class="rx"><span><b class="n">${e.sets}</b>סטים</span><span><b class="n">${e.reps}</b>${e.side?'לכל צד':'חזרות'}</span><span>מנוחה <b class="n">${e.rest}″</b></span></div>
+    ${e.alt?`<span class="alt">${s('swap')}או: ${e.alt}</span>`:''}
+    <div class="tip">${s('info')}${e.tip}</div></div></div>`).join('')}
+   <div class="sec" style="margin-top:16px">דוגמה לבלוק מעגל</div>
+   <div class="circ"><header><span class="ic">${s('bolt')}</span><div><b class="k">EMOM · 6 סבבים</b><small>40″ עבודה · 20″ מנוחה</small></div></header>
+    ${['סקוואט-לחיצה','חתירה מהירה','לאנג׳ לאחור','פלאנק ג׳אקס'].map((x,i)=>`<div class="stn"><span class="num n">${i+1}</span>${x}</div>`).join('')}</div>
+  </div>
+  <div class="dfoot"><button class="pri press">${s('plus')}הוספה לאימון</button><button class="ghost press">${s('copy')}שכפול ועריכה</button></div>
+ </div>`;
+ el.innerHTML=wide?`<div class="dwrap"><div style="position:relative;overflow:hidden">${body}</div><div class="dimmed"></div></div>`:body;
+}
+const WT=[['A','פלג גוף תחתון','ראשון','lower'],['B','פלג גוף עליון','שלישי','upper'],['C','ישבן א׳','חמישי','glutes']];
+let wsel=2;
+function builder(el){
+ const w=WT[wsel];
+ el.innerHTML=side('t')+`<div class="main">${mbar}
+ <div class="bh"><h2 class="k">נועה לוי</h2><div class="wk">שבוע 27.12–2.1 <span class="chip">טיוטה</span></div></div>
+ <div class="wtabs">${WT.map((x,i)=>`<button class="wt press ${i===wsel?'on':''}" data-w="${i}" style="${v(x[3])}"><span class="lt2 k">${x[0]}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')}<button class="wt add press">+ אימון</button></div>
+ <div class="wcard" style="${v(w[3])}">
+  <div class="whead"><span class="ic">${s(w[3]==='lower'?'leg':w[3]==='upper'?'arm':'glute')}</span>
+   <div class="wname"><input value="${w[1]==='ישבן א׳'?'ישבן א׳ – פשיטה והרחקה':w[1]}" aria-label="שם האימון"><div class="wmeta"><span class="chip">יום ${w[2]}</span><span class="src">${s('copy')}מבנק האימונים</span></div></div>
+   <div class="wact"><button class="saveb press">${s('mark')}שמירה לבנק שלי</button><button class="icb">${s('dots')}</button></div></div>
+  <div class="colh"><span></span><span>תרגיל</span><span class="pr"><span>סטים</span><span>חזרות</span><span>מנוחה</span></span><span></span></div>
+  ${EX.map((e,i)=>`<div class="erow"><span class="hdl">${s('drag')}</span><div class="en2"><b>${e.he}</b><small>${e.en}</small>${e.alt?`<div><span class="alt">${s('swap')}החלפה: ${e.alt}</span></div>`:''}</div>
+   <div class="prs"><div class="pbox"><small>סטים</small><b class="n">${e.sets}</b></div><div class="pbox"><small>${e.side?'לכל צד':'חזרות'}</small><b class="n">${e.reps}</b></div><div class="pbox"><small>מנוחה</small><b class="n">${e.rest}″</b></div></div>
+   <button class="icb more">${s('dots')}</button></div>`).join('')}
+  <button class="addx press">${s('plus')}הוספת תרגיל</button>
+ </div></div>`;
+}
+const draw=()=>{bank(bankD);bank(bankM);detail(detD,1);detail(detM,0);builder(bldD);builder(bldM)};
+const bankD=document.getElementById('bankD'),bankM=document.getElementById('bankM'),detD=document.getElementById('detD'),detM=document.getElementById('detM'),bldD=document.getElementById('bldD'),bldM=document.getElementById('bldM');
+draw();
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b===t));document.querySelectorAll('.stage').forEach(x=>x.hidden=x.dataset.s!==t.dataset.t);return}
+ if(t.dataset.loc){st.loc=t.dataset.loc;st.home='';draw();return}
+ if(t.dataset.home){st.home=st.home===t.dataset.home?'':t.dataset.home;draw();return}
+ if(t.dataset.ty){st.ty=t.dataset.ty;draw();return}
+ if(t.parentElement?.dataset.g==='own'){st.own=+t.dataset.v;draw();return}
+ if('warm' in t.dataset){warm^=1;draw();return}
+ if(t.dataset.w){wsel=+t.dataset.w;draw();return}
+});
+}
+</script>
+</body>
+</html>
