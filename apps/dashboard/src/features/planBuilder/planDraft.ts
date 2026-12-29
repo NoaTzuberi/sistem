@@ -1,9 +1,10 @@
 import { fill, rematchSlots, withoutHiddenSlots } from '@sistem/shared';
 import { planBuilderCopy } from './copy';
 import { workoutLetter } from './data/workoutLetters';
-import type { CoachPlan, ExerciseFacts, PlanExerciseInput, SavePlanPayload, SetType, WorkoutTypeConfig } from '@sistem/types';
+import type { BankTemplate, CoachPlan, ExerciseFacts, PlanExercise, PlanExerciseInput, PlanWorkout, PlanWorkoutInput, SavePlanPayload, SetType, WorkoutTypeConfig } from '@sistem/types';
 import type { DraftExercise, DraftKeys, DraftSetTarget, DraftTargets, DraftWorkout, PlanDraft } from './types';
 import { DEFAULT_REPS, DEFAULT_SETS } from './data/planDefaults';
+import { WORKOUT_TITLE_MAX } from './hooks/useWorkoutTitle';
 import { DEFAULT_CARDIO_SPORT, copySteps, presetSteps } from '../cardio/data/cardioPresets';
 
 // Pure functions over the editable plan. No rule about what a valid plan is lives
@@ -13,42 +14,104 @@ export function newKey(): string {
   return crypto.randomUUID();
 }
 
+export function draftExerciseFrom(exercise: PlanExercise): DraftExercise {
+  return {
+    key: newKey(),
+    id: exercise.id,
+    exerciseId: exercise.exerciseId,
+    facts: exercise.exercise,
+    mode: exercise.durationSec !== undefined && exercise.reps === undefined ? 'time' : 'reps',
+    sets: exercise.sets,
+    reps: exercise.reps,
+    repsMax: exercise.repsMax,
+    durationSec: exercise.durationSec,
+    targetWeight: exercise.targetWeight,
+    restSec: exercise.restSec,
+    notes: exercise.notes ?? '',
+    supersetGroup: exercise.supersetGroup ?? '',
+    setTargets: exercise.setTargets?.map((target) => ({ key: newKey(), ...target })) ?? null,
+    interval: exercise.interval ?? false,
+    slotId: exercise.slotId,
+    progression: exercise.progression,
+    label: exercise.label,
+    setsMin: exercise.setsMin,
+    restMaxSec: exercise.restMaxSec,
+    durationMaxSec: exercise.durationMaxSec,
+    repsUnit: exercise.repsUnit,
+    perSide: exercise.perSide,
+    targetNote: exercise.targetNote,
+    alternatives: exercise.alternatives?.map((alternative) => ({ exerciseId: alternative.exerciseId, label: alternative.label, facts: alternative.exercise })),
+  };
+}
+
+export function draftWorkoutFrom(workout: PlanWorkout): DraftWorkout {
+  return {
+    key: newKey(),
+    id: workout.id,
+    title: workout.title,
+    dayOfWeek: workout.dayOfWeek,
+    notes: workout.notes ?? '',
+    workoutType: workout.workoutType,
+    hiddenSlotIds: workout.hiddenSlotIds,
+    bankTemplateId: workout.bankTemplateId,
+    ...(workout.kind === 'cardio' && workout.cardio ? { kind: 'cardio' as const, cardio: workout.cardio } : {}),
+    ...(workout.kind === 'external' ? { kind: 'external' as const } : {}),
+    exercises: workout.exercises.map(draftExerciseFrom),
+  };
+}
+
 export function draftFromPlan(plan: CoachPlan): PlanDraft {
   return {
     notes: plan.notes ?? '',
     aiRecommendationId: plan.aiRecommendationId,
     splitId: plan.splitId,
-    workouts: plan.workouts.map((workout) => ({
-      key: newKey(),
-      id: workout.id,
-      title: workout.title,
-      dayOfWeek: workout.dayOfWeek,
-      notes: workout.notes ?? '',
-      workoutType: workout.workoutType,
-      hiddenSlotIds: workout.hiddenSlotIds,
-      ...(workout.kind === 'cardio' && workout.cardio ? { kind: 'cardio' as const, cardio: workout.cardio } : {}),
-      ...(workout.kind === 'external' ? { kind: 'external' as const } : {}),
-      exercises: workout.exercises.map((exercise) => ({
-        key: newKey(),
-        id: exercise.id,
-        exerciseId: exercise.exerciseId,
-        facts: exercise.exercise,
-        mode: exercise.durationSec !== undefined && exercise.reps === undefined ? 'time' : 'reps',
-        sets: exercise.sets,
-        reps: exercise.reps,
-        repsMax: exercise.repsMax,
-        durationSec: exercise.durationSec,
-        targetWeight: exercise.targetWeight,
-        restSec: exercise.restSec,
-        notes: exercise.notes ?? '',
-        supersetGroup: exercise.supersetGroup ?? '',
-        setTargets: exercise.setTargets?.map((target) => ({ key: newKey(), ...target })) ?? null,
-        interval: exercise.interval ?? false,
-        slotId: exercise.slotId,
-        progression: exercise.progression,
-      })),
-    })),
+    workouts: plan.workouts.map(draftWorkoutFrom),
   };
+}
+
+/**
+ * A bank workout copied into the plan as a new workout (no ids — the server stores it as new). With the
+ * warm-up, its stations come first, as their own circuit (a letter the workout does not use yet).
+ */
+export function bankWorkoutToDraft(template: BankTemplate, withWarmup: boolean): DraftWorkout {
+  const workout = draftWorkoutFrom(template.workout);
+  const fresh = (exercise: DraftExercise): DraftExercise => ({ ...exercise, id: undefined, key: newKey() });
+  let warmup: DraftExercise[] = [];
+  if (withWarmup && template.warmup) {
+    const used = new Set(workout.exercises.map((exercise) => exercise.supersetGroup));
+    const letter = ['W', 'WU', 'Z'].find((candidate) => !used.has(candidate)) ?? 'W';
+    warmup = draftWorkoutFrom(template.warmup.workout).exercises.map((exercise) => fresh({ ...exercise, supersetGroup: letter }));
+  }
+  return {
+    ...workout,
+    id: undefined,
+    title: planTitleFor(template),
+    dayOfWeek: undefined,
+    bankTemplateId: template.id,
+    exercises: [...warmup, ...workout.exercises.map(fresh)],
+  };
+}
+
+/**
+ * A plan workout's name is at most 40 characters (owner, 2026-10-28); a bank name can be longer. The full name
+ * when it fits; else the part after her "גרסה B:" start when that fits; else the full name (the builder then
+ * shows the length issue and she shortens it herself).
+ */
+export function planTitleFor(template: Pick<BankTemplate, 'title' | 'kicker'>): string {
+  if (template.title.length <= WORKOUT_TITLE_MAX) return template.title;
+  const prefix = template.kicker ? `${template.kicker}:` : null;
+  const rest = prefix && template.title.startsWith(prefix) ? template.title.slice(prefix.length).trim() : null;
+  return rest && rest.length <= WORKOUT_TITLE_MAX ? rest : template.title;
+}
+
+/** One tap: the alternative becomes the exercise and the exercise one of its alternatives (targets, tip and slot stay). */
+export function swapToAlternative(exercise: DraftExercise, alternativeIndex: number): DraftExercise {
+  const alternative = exercise.alternatives?.[alternativeIndex];
+  if (!alternative) return exercise;
+  const previous = { exerciseId: exercise.exerciseId, label: exercise.label, facts: exercise.facts };
+  const alternatives = [...(exercise.alternatives ?? [])];
+  alternatives[alternativeIndex] = previous;
+  return { ...exercise, exerciseId: alternative.exerciseId, facts: alternative.facts, label: alternative.label, alternatives };
 }
 
 function exerciseToInput(exercise: DraftExercise): PlanExerciseInput {
@@ -60,6 +123,11 @@ function exerciseToInput(exercise: DraftExercise): PlanExerciseInput {
     interval: exercise.interval || undefined,
     slotId: exercise.slotId,
     progression: exercise.progression,
+    label: exercise.label,
+    repsUnit: exercise.repsUnit,
+    perSide: exercise.perSide,
+    targetNote: exercise.targetNote,
+    alternatives: exercise.alternatives?.map(({ exerciseId, label }) => ({ exerciseId, label })),
   };
 
   if (exercise.setTargets) {
@@ -85,7 +153,19 @@ function exerciseToInput(exercise: DraftExercise): PlanExerciseInput {
     durationSec: exercise.mode === 'time' ? exercise.durationSec : undefined,
     targetWeight: exercise.targetWeight,
     restSec: exercise.restSec,
+    // A range keeps its top only while it is still above the low end she may have edited.
+    setsMin: exercise.setsMin !== undefined && exercise.sets !== undefined && exercise.setsMin < exercise.sets ? exercise.setsMin : undefined,
+    restMaxSec: exercise.restMaxSec !== undefined && exercise.restSec !== undefined && exercise.restMaxSec > exercise.restSec ? exercise.restMaxSec : undefined,
+    durationMaxSec:
+      exercise.mode === 'time' && exercise.durationMaxSec !== undefined && exercise.durationSec !== undefined && exercise.durationMaxSec > exercise.durationSec
+        ? exercise.durationMaxSec
+        : undefined,
   };
+}
+
+/** One workout as the save payload has it (also "שמירה לבנק שלי"). */
+export function workoutToInput(workout: DraftWorkout, index: number): PlanWorkoutInput {
+  return toPayload({ notes: '', workouts: [workout] }).workouts.map((input) => ({ ...input, title: workout.title.trim() || workoutLetter(index) }))[0];
 }
 
 export function toPayload(draft: PlanDraft): SavePlanPayload {
@@ -103,6 +183,7 @@ export function toPayload(draft: PlanDraft): SavePlanPayload {
       ...(workout.workoutType && workout.hiddenSlotIds?.length ? { hiddenSlotIds: workout.hiddenSlotIds } : {}),
       ...(workout.kind === 'cardio' && workout.cardio ? { kind: 'cardio' as const, cardio: workout.cardio } : {}),
       ...(workout.kind === 'external' ? { kind: 'external' as const } : {}),
+      ...(workout.bankTemplateId && !workout.kind ? { bankTemplateId: workout.bankTemplateId } : {}),
       exercises: workout.kind === 'external' ? [] : workout.exercises.map(exerciseToInput),
     })),
   };

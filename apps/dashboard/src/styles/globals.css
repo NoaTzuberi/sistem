@@ -82,30 +82,35 @@ button {
   --workout-color: var(--color-workout-1);
   --workout-color-soft: var(--color-workout-1-soft);
   --workout-text: var(--color-workout-1-text);
+  --workout-on: var(--color-on-primary); /* text / icon on its fill (Dec 29: the builder's tabs and header) */
   }
 
 .workout-color-2 {
   --workout-color: var(--color-workout-2);
   --workout-color-soft: var(--color-workout-2-soft);
   --workout-text: var(--color-workout-2-text);
+  --workout-on: var(--color-on-primary); /* text / icon on its fill (Dec 29: the builder's tabs and header) */
   }
 
 .workout-color-3 {
   --workout-color: var(--color-workout-3);
   --workout-color-soft: var(--color-workout-3-soft);
   --workout-text: var(--color-workout-3-text);
+  --workout-on: var(--color-ink); /* text / icon on its fill (Dec 29: the builder's tabs and header) */
   }
 
 .workout-color-4 {
   --workout-color: var(--color-workout-4);
   --workout-color-soft: var(--color-workout-4-soft);
   --workout-text: var(--color-workout-4-text);
+  --workout-on: var(--color-ink); /* text / icon on its fill (Dec 29: the builder's tabs and header) */
   }
 
 .workout-color-5 {
   --workout-color: var(--color-workout-5);
   --workout-color-soft: var(--color-workout-5-soft);
   --workout-text: var(--color-workout-5-text);
+  --workout-on: var(--color-on-primary); /* text / icon on its fill (Dec 29: the builder's tabs and header) */
   }
 
 /* The plan builder's tabs + selected workout: the WEEK's color in a multi-week plan (the plan editor

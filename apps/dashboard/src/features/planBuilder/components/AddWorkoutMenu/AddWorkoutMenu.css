@@ -99,3 +99,9 @@
     animation: none;
   }
 }
+
+/* The workout bank: its pink. */
+.awm-icon-bank {
+  background-color: var(--bank-lower-tint);
+  color: var(--bank-lower-ink);
+}

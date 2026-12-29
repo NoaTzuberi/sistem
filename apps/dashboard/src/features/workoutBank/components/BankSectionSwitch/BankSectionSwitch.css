@@ -1,0 +1,54 @@
+.bank-sections {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 18px;
+  padding: 4px;
+  border-radius: 16px;
+  background-color: var(--bank-own-track);
+}
+
+.bank-section {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  transition:
+    background-color var(--transition-fast) ease,
+    color var(--transition-fast) ease,
+    transform var(--transition-press) var(--ease-press);
+}
+
+.bank-section[aria-pressed='true'] {
+  color: var(--color-text);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-bank-soft);
+}
+
+.bank-section:active {
+  transform: scale(0.97);
+}
+
+.bank-section:focus-visible {
+  outline: var(--border-width-medium) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.bank-section-count {
+  padding: 0 6px;
+  border-radius: 8px;
+  background-color: var(--bank-soft);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bank-section {
+    transition: none;
+  }
+}

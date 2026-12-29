@@ -20,6 +20,9 @@ interface WorkoutTabsProps {
   onAddStrength: () => void;
   onAddCardio: () => void;
   onAddExternal: () => void;
+  onAddFromBank: () => void;
+  /** Each workout's color class (its own identity color; the week's in a multi-week plan). */
+  colorClassFor: (index: number) => string;
 }
 
 /**
@@ -27,7 +30,7 @@ interface WorkoutTabsProps {
  * cardio workout adds a small pulse icon and its minutes); the selected one is tinted. Switching is
  * instant — it is used all the time. A workout's day is only a label here; it is chosen inside it.
  */
-export function WorkoutTabs({ workouts, selectedKey, issueKeys, panelId, onSelect, onAddStrength, onAddCardio, onAddExternal }: WorkoutTabsProps) {
+export function WorkoutTabs({ workouts, selectedKey, issueKeys, panelId, onSelect, onAddStrength, onAddCardio, onAddExternal, onAddFromBank, colorClassFor }: WorkoutTabsProps) {
   const language = useLanguage();
   const copy = useCopy(planBuilderCopy);
   const handleKeyDown = useTabListKeys();
@@ -48,7 +51,7 @@ export function WorkoutTabs({ workouts, selectedKey, issueKeys, panelId, onSelec
             <button
               key={workout.key}
               id={workoutTabId(workout.key)}
-              className="workout-tab workout-color-week"
+              className={`workout-tab ${colorClassFor(index)}`}
               type="button"
               role="tab"
               data-selects=""
@@ -73,7 +76,7 @@ export function WorkoutTabs({ workouts, selectedKey, issueKeys, panelId, onSelec
           );
         })}
       </div>
-      <AddWorkoutMenu onAddStrength={onAddStrength} onAddCardio={onAddCardio} onAddExternal={onAddExternal} />
+      <AddWorkoutMenu onAddStrength={onAddStrength} onAddCardio={onAddCardio} onAddExternal={onAddExternal} onAddFromBank={onAddFromBank} />
     </div>
   );
 }

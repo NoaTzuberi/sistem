@@ -17,6 +17,10 @@ export const ROUTES = {
   TRAINEE_NUTRITION: '/trainees/:traineeId/nutrition',
   // Phase 12b: the exercise library by family — review patterns, families, primaries.
   EXERCISES: '/exercises',
+  // The workout bank (Dec 29): Sistem's ready workouts + hers; a new / own one opens in its editor.
+  WORKOUT_BANK: '/workout-bank',
+  WORKOUT_BANK_NEW: '/workout-bank/new',
+  WORKOUT_BANK_EDIT: '/workout-bank/:templateId/edit',
   // Her settings: what her trainees see about her (payment links).
   SETTINGS: '/settings',
   // Accounts: the admin's coach list, and the one-time "set password" link a new coach opens.
@@ -62,4 +66,8 @@ export function planPath(traineeId: string, planId: string): string {
 
 export function nutritionBuilderPath(traineeId: string): string {
   return `${ROUTES.TRAINEES}/${traineeId}/nutrition`;
+}
+
+export function bankEditPath(templateId: string): string {
+  return `/workout-bank/${templateId}/edit`;
 }

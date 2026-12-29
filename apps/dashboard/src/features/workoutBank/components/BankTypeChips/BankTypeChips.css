@@ -1,0 +1,68 @@
+.bank-types {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.bank-types::-webkit-scrollbar {
+  display: none;
+}
+
+.bank-type {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding-inline: 10px 16px;
+  border-radius: 22px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink-raised);
+  background-color: var(--color-card);
+  transition:
+    background-color var(--transition-fast) ease,
+    color var(--transition-fast) ease,
+    transform var(--transition-press) var(--ease-press);
+}
+
+.bank-type[aria-pressed='true'] {
+  color: var(--bank-on);
+  background-color: var(--bank-c);
+}
+
+.bank-type:active {
+  transform: scale(0.97);
+}
+
+.bank-type:focus-visible {
+  outline: var(--border-width-medium) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.bank-type-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  /* An icon on the tint takes the tone's ink (the fill is too light on its own tint). */
+  color: var(--bank-d);
+  background-color: var(--bank-t);
+}
+
+/* On the chosen chip the tile turns a lighter shade of the fill. */
+.bank-type[aria-pressed='true'] .bank-type-icon {
+  color: var(--bank-on);
+  background-color: color-mix(in srgb, var(--bank-on) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bank-type {
+    transition: none;
+  }
+}

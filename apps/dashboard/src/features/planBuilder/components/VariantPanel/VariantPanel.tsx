@@ -36,7 +36,8 @@ export function VariantPanel({ traineeId, facts, onSwap }: VariantPanelProps) {
   const copy = useCopy(planBuilderCopy);
   const familyId = facts.familyId!;
   const load = useCallback(
-    () => Promise.all([getExerciseFamily(familyId, traineeId), getFamilyHistory(traineeId, familyId)]),
+    // A bank workout has no trainee: the family only, no history.
+    () => Promise.all([getExerciseFamily(familyId, traineeId || undefined), traineeId ? getFamilyHistory(traineeId, familyId) : Promise.resolve(null)]),
     [familyId, traineeId],
   );
   const { data, error, isLoading } = useLoad(load, planBuilderCopy[getActiveLanguage()].variantsLoadError);
@@ -83,8 +84,8 @@ export function VariantPanel({ traineeId, facts, onSwap }: VariantPanelProps) {
         </details>
       )}
 
-      <p className="variant-panel-heading">{copy.history}</p>
-      {history.variants.length === 0 ? (
+      {history && <p className="variant-panel-heading">{copy.history}</p>}
+      {!history ? null : history.variants.length === 0 ? (
         <p className="variant-panel-muted">{copy.historyNone}</p>
       ) : (
         <ul className="variant-panel-list">

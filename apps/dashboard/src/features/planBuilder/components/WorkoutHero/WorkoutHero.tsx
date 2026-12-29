@@ -35,6 +35,8 @@ interface WorkoutHeroProps {
   onTypeChange?: (typeId: string) => void;
   /** The three big numbers; omitted = a strength workout's (exercises / sets / minutes). */
   stats?: HeroStat[];
+  /** "שמירה לבנק שלי" (strength workouts). */
+  onSaveToBank?: () => void;
 }
 
 export interface HeroStat {
@@ -47,7 +49,7 @@ export interface HeroStat {
  * The top of the selected workout: a soft cloud in the workout's own color, with its title, its
  * day / type / note chips, and the workout in three big numbers.
  */
-export function WorkoutHero({ workout, config, type, letter, defaultTitle, autoFocusTitle, coveredGroups, menuItems, onDelete, deleteLabel, onChange, onTypeChange, stats }: WorkoutHeroProps) {
+export function WorkoutHero({ workout, config, type, letter, defaultTitle, autoFocusTitle, coveredGroups, menuItems, onDelete, deleteLabel, onChange, onTypeChange, stats, onSaveToBank }: WorkoutHeroProps) {
   const language = useLanguage();
   const copy = useCopy(planBuilderCopy);
   // THIS workout's note, always in view inside the workout (Dec 22: a note behind a chip, next to the
@@ -60,14 +62,17 @@ export function WorkoutHero({ workout, config, type, letter, defaultTitle, autoF
       <div className="workout-hero-cloud" aria-hidden="true" />
 
       <div className="workout-hero-top">
-        {letter ? (
-          <span className="workout-hero-letter" aria-hidden="true">
-            {letter}
-          </span>
-        ) : (
-          <span className="workout-hero-dot" aria-hidden="true" />
-        )}
+        {/* The workout's icon tile in its color (its letter is on its tab). */}
+        <span className="workout-hero-icon" aria-hidden="true" data-letter={letter}>
+          <Icon name={workout.kind === 'cardio' ? 'pulse' : workout.kind === 'external' ? 'calendar' : 'dumbbell'} />
+        </span>
         <WorkoutNameField workout={workout} defaultTitle={defaultTitle} autoFocus={autoFocusTitle} onCommit={(title) => onChange({ ...workout, title })} />
+        {onSaveToBank && (
+          <button className="workout-hero-save" type="button" onClick={onSaveToBank}>
+            <Icon name="bookmark" size="sm" />
+            <span className="workout-hero-save-text">{copy.bank.saveToBank}</span>
+          </button>
+        )}
         <button className="workout-hero-delete" type="button" aria-label={deleteLabel} title={deleteLabel} onClick={onDelete}>
           <Icon name="close" className="workout-hero-delete-icon" />
         </button>
@@ -90,6 +95,12 @@ export function WorkoutHero({ workout, config, type, letter, defaultTitle, autoF
             ))}
           </select>
         </label>
+        {workout.bankTemplateId && (
+          <span className="hero-chip hero-chip-bank">
+            <Icon name="copy" size="sm" />
+            {copy.bank.fromBank}
+          </span>
+        )}
         {onTypeChange && (
           <label className="hero-chip hero-chip-select">
             <span className="visually-hidden">{copy.workoutType}</span>

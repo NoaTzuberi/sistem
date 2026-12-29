@@ -1,0 +1,187 @@
+.bank-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  overflow: hidden;
+  border-radius: var(--radius-bank-card);
+  text-align: start;
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-bank-card);
+  isolation: isolate;
+  animation: bank-card-in var(--duration-bank-card-in) var(--ease-drawer) both;
+  transition:
+    transform var(--transition-press) var(--ease-press),
+    box-shadow var(--transition-fast) ease;
+}
+
+/* The type's tint fading into white at the top. */
+.bank-card::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  z-index: -1;
+  height: 86px;
+  background: linear-gradient(180deg, var(--bank-t), var(--color-card));
+}
+
+/* A short stagger for the first cards (the rest come in together). */
+.bank-card:nth-child(2) { animation-delay: var(--stagger-bank-card); }
+.bank-card:nth-child(3) { animation-delay: calc(2 * var(--stagger-bank-card)); }
+.bank-card:nth-child(4) { animation-delay: calc(3 * var(--stagger-bank-card)); }
+.bank-card:nth-child(5) { animation-delay: calc(4 * var(--stagger-bank-card)); }
+.bank-card:nth-child(n + 6) { animation-delay: calc(5 * var(--stagger-bank-card)); }
+
+@keyframes bank-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.bank-card:active {
+  transform: scale(0.97);
+}
+
+.bank-card:focus-visible {
+  outline: var(--border-width-medium) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bank-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-bank-lift);
+  }
+
+  .bank-card:hover:active {
+    transform: scale(0.97);
+  }
+}
+
+.bank-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bank-card-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-bank-icon);
+  height: var(--size-bank-icon);
+  border-radius: var(--radius-bank-icon);
+  color: var(--bank-on);
+  background-color: var(--bank-c);
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--bank-c) 30%, transparent);
+}
+
+.bank-card-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bank-card-kicker {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--bank-d);
+}
+
+.bank-card-title {
+  margin-top: 2px;
+  font-family: var(--font-display-he);
+  font-size: var(--text-bank-card-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 0.95;
+}
+
+.bank-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--text-sm);
+  color: var(--color-ink-raised);
+}
+
+.bank-card-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.bank-card-number {
+  font-family: var(--font-num);
+  font-size: var(--text-bank-number);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.bank-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bank-card-tag {
+  padding: 4px 10px;
+  border-radius: var(--radius-bank-chip);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink-raised);
+  background-color: var(--bank-soft);
+}
+
+.bank-card-tag-tone {
+  color: var(--bank-d);
+  background-color: var(--bank-t);
+}
+
+.bank-card-tag-draft {
+  color: var(--color-new-plan-draft-ink);
+  background-color: var(--color-new-plan-draft-soft);
+}
+
+.bank-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bank-line);
+}
+
+.bank-card-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink-raised);
+}
+
+.bank-card-equipment {
+  display: flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.bank-card-eq {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-bank-chip);
+  color: var(--color-ink-raised);
+  background-color: var(--bank-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bank-card {
+    animation: none;
+    transition: none;
+  }
+}

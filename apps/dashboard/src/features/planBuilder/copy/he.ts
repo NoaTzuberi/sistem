@@ -147,6 +147,24 @@ export const he = {
   workoutNoteLabel: 'הערה לאימון הזה', // DRAFT
   workoutNoteHint: 'המתאמנת רואה אותה רק באימון הזה', // DRAFT
   // Dec 22: a workout that is only a title (+ day / note), e.g. a studio class. DRAFT wording.
+  // The workout bank in the builder (Dec 29). Prototype wording where it has it; the rest DRAFT.
+  bank: {
+    menuLabel: 'מהבנק',
+    menuHint: 'אימון מוכן — מעתיקים ועורכים',
+    toastAdded: '"{name}" נוסף מבנק האימונים',
+    loadError: 'לא ניתן לטעון את האימון מהבנק.',
+    saveToBank: 'שמירה לבנק שלי',
+    toastSaved: '"{name}" נשמר בבנק שלך',
+    saveError: 'לא ניתן לשמור את האימון בבנק.',
+    fromBank: 'מבנק האימונים',
+    swap: 'החלפה: {name}',
+    swapped: 'הוחלף ל"{name}"',
+    columns: { exercise: 'תרגיל', sets: 'סטים', reps: 'חזרות', rest: 'מנוחה' },
+    addExercise: 'הוספת תרגיל',
+    workoutName: 'שם האימון',
+    dayChip: 'יום {day}',
+    more: 'עוד פעולות',
+  },
   external: {
     menuLabel: 'אימון חיצוני',
     menuHint: 'רק שם, יום והערה. למשל פילאטיס בסטודיו',

@@ -13,12 +13,14 @@ interface StartCardsProps {
   onFromScratch: () => void;
   /** A cardio workout as the week's first workout. */
   onCardio: () => void;
+  /** A ready workout from the workout bank. */
+  onFromBank: () => void;
   /** "From scratch" (the empty week's "+ workout"): the focus lands here when the week's last workout was deleted. */
   addFocusRef?: Ref<HTMLButtonElement>;
 }
 
 /** An empty week: three ways to start, each running the flow that already exists. */
-export function StartCards({ onDuplicateWeek, onAiDraft, onFromScratch, onCardio, addFocusRef }: StartCardsProps) {
+export function StartCards({ onDuplicateWeek, onAiDraft, onFromScratch, onCardio, onFromBank, addFocusRef }: StartCardsProps) {
   const copy = useCopy(planBuilderCopy);
   const trainee = useCopy(traineesCopy);
   const ai = useCopy(aiDraftCopy);
@@ -46,6 +48,13 @@ export function StartCards({ onDuplicateWeek, onAiDraft, onFromScratch, onCardio
         </span>
         <span className="start-card-title">{copy.startScratch}</span>
         <span className="start-card-hint">{copy.startScratchHint}</span>
+      </button>
+      <button className="start-card start-card-bank" type="button" onClick={onFromBank}>
+        <span className="start-card-icon">
+          <Icon name="bank" />
+        </span>
+        <span className="start-card-title">{copy.bank.menuLabel}</span>
+        <span className="start-card-hint">{copy.bank.menuHint}</span>
       </button>
       <button className="start-card start-card-cardio" type="button" onClick={onCardio}>
         <span className="start-card-icon">

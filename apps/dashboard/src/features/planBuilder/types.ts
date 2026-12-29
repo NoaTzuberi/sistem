@@ -1,4 +1,4 @@
-import type { ExerciseFacts, PlanCardio, PlanProgression, SetType } from '@sistem/types';
+import type { ExerciseFacts, PerSide, PlanCardio, PlanProgression, RepsUnit, SetType } from '@sistem/types';
 
 // The plan as it is being edited. Every item has a client `key` (stable across
 // renders, drags and saves); `id` appears once the server has stored the item.
@@ -37,6 +37,23 @@ export interface DraftExercise extends DraftTargets {
   slotId?: string;
   /** Multi-week plans: how it grows when its week is copied forward; undefined = none. */
   progression?: PlanProgression;
+  /** Workout bank: her own name for it (shown instead of the library name, which goes under it). */
+  label?: string;
+  /** Workout bank ranges / units, kept as they came (the fields edit the low end). */
+  setsMin?: number;
+  restMaxSec?: number;
+  durationMaxSec?: number;
+  repsUnit?: RepsUnit;
+  perSide?: PerSide;
+  targetNote?: string;
+  /** Workout bank: exercises she can swap in with one tap. */
+  alternatives?: DraftAlternative[];
+}
+
+export interface DraftAlternative {
+  exerciseId: string;
+  label?: string;
+  facts?: ExerciseFacts;
 }
 
 export interface DraftWorkout {
@@ -55,6 +72,8 @@ export interface DraftWorkout {
    */
   kind?: 'cardio' | 'external';
   cardio?: PlanCardio;
+  /** Copied from this bank workout ("מבנק האימונים"). */
+  bankTemplateId?: string;
   exercises: DraftExercise[];
 }
 
@@ -77,3 +96,9 @@ export interface SplitOnlyRequest {
 
 /** The keys of a draft in payload order — to match a save response back to it. */
 export type DraftKeys = { key: string; exercises: string[] }[];
+
+/** "הוספה לאימון" from the workout bank (router state): the builder adds this bank workout once, on open. */
+export interface BankStart {
+  templateId: string;
+  withWarmup: boolean;
+}

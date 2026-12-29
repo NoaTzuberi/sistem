@@ -1,3 +1,4 @@
+import type { BankStart } from '../../../planBuilder/types';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { CoachTraineeDetail } from '@sistem/types';
@@ -69,13 +70,14 @@ export function TraineePlans({ trainee, plansLoad, wantsNewPlan, onNewPlanHandle
 
   // "New plan" from the top line or the drawer (its AI strip: on "from the AI draft") — and "duplicate last week" from the plan builder —
   // land here with the popover already open.
-  const linkState = useLocation().state as { newPlan?: boolean; duplicate?: boolean; ai?: boolean } | null;
+  const linkState = useLocation().state as { newPlan?: boolean; duplicate?: boolean; ai?: boolean; bankStart?: BankStart } | null;
   const cameForNewPlan = linkState?.newPlan === true;
   const openedFromLink = useRef(false);
   useEffect(() => {
     if (!cameForNewPlan || openedFromLink.current) return;
     openedFromLink.current = true;
-    void openNewPlan({ method: linkState?.ai ? 'ai' : linkState?.duplicate ? 'duplicate' : 'scratch' });
+    // From the workout bank: a plan from scratch (or the week's own plan), then the builder adds that workout.
+    void openNewPlan({ method: linkState?.ai ? 'ai' : linkState?.duplicate ? 'duplicate' : 'scratch', bankStart: linkState?.bankStart });
     // Once, when the page is entered that way.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cameForNewPlan]);

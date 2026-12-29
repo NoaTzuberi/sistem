@@ -21,6 +21,10 @@ interface SideSheetProps {
   children: ReactNode;
   /** Blur the page behind the scrim (the nutrition library's food sheet). */
   blurScrim?: boolean;
+  /** Replaces the plain header (the workout bank's tinted hero); the title stays for screen readers. */
+  hero?: ReactNode;
+  /** A variant of the shell (e.g. full screen on a phone). */
+  className?: string;
 }
 
 /**
@@ -28,7 +32,7 @@ interface SideSheetProps {
  * faster; Esc and the scrim close it; Tab stays inside; the focus goes back to what opened it.
  * While closed it is not in the page at all, so it can never sit over the buttons under it.
  */
-export function SideSheet({ isOpen, onClose, title, subtitle, footer, children, blurScrim = false }: SideSheetProps) {
+export function SideSheet({ isOpen, onClose, title, subtitle, footer, children, blurScrim = false, hero, className }: SideSheetProps) {
   const shared = useCopy(sharedCopy);
   const { isMounted, isShown } = useDrawerTransition(isOpen, CLOSE_MS);
   const panelRef = useRef<HTMLElement>(null);
@@ -83,13 +87,24 @@ export function SideSheet({ isOpen, onClose, title, subtitle, footer, children, 
       <div className={['sheet-scrim', isShown && 'sheet-scrim-shown', blurScrim && 'sheet-scrim-blur'].filter(Boolean).join(' ')} onClick={onClose} />
       <aside
         ref={panelRef}
-        className={isShown ? 'side-sheet side-sheet-shown' : 'side-sheet'}
+        className={['side-sheet', isShown && 'side-sheet-shown', className].filter(Boolean).join(' ')}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         inert={!isOpen}
         onKeyDown={keepFocusInside}
       >
+        {hero ? (
+          <header className="sheet-hero-header">
+            <h2 className="visually-hidden" id={titleId}>
+              {title}
+            </h2>
+            {hero}
+            <RoundButton ref={closeRef} className="sheet-hero-close" label={shared.common.close} onClick={onClose}>
+              <Icon name="close" size="sm" />
+            </RoundButton>
+          </header>
+        ) : (
         <header className="sheet-header">
           <div className="sheet-heading">
             <h2 className="sheet-title" id={titleId}>
@@ -105,6 +120,7 @@ export function SideSheet({ isOpen, onClose, title, subtitle, footer, children, 
             <Icon name="close" size="sm" />
           </RoundButton>
         </header>
+        )}
         <div className="sheet-body">{children}</div>
         {footer && <footer className="sheet-footer">{footer}</footer>}
       </aside>

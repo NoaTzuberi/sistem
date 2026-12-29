@@ -1,0 +1,51 @@
+.bank-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bank-page-title {
+  margin: 0;
+  font-family: var(--font-display-he);
+  font-size: var(--text-bank-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 0.95;
+}
+
+.bank-page-intro {
+  margin: 6px 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.bank-page-new {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 24px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  box-shadow: var(--shadow-bank-cta);
+  transition: transform var(--transition-press) var(--ease-press);
+}
+
+.bank-page-new:active {
+  transform: scale(0.97);
+}
+
+.bank-page-new:focus-visible {
+  outline: var(--border-width-medium) solid var(--color-primary-deep);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bank-page-new {
+    transition: none;
+  }
+}

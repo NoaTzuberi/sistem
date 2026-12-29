@@ -1,6 +1,6 @@
 .start-cards {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -99,4 +99,10 @@
   .start-card {
     transition: none;
   }
+}
+
+/* The workout bank start: the bank's pink on its icon tile. */
+.start-card-bank .start-card-icon {
+  background-color: var(--bank-lower-tint);
+  color: var(--bank-lower-ink);
 }

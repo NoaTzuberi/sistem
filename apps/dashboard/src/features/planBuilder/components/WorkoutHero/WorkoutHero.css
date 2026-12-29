@@ -16,10 +16,10 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-block-start: var(--border-width-heavy) solid var(--workout-color);
   border-start-start-radius: var(--radius-panel);
   border-start-end-radius: var(--radius-panel);
-  background-color: color-mix(in srgb, var(--workout-color-soft) 55%, var(--color-card));
+  /* The workout's tint fading into the card (the workout bank prototype, Dec 29). */
+  background: linear-gradient(180deg, var(--workout-color-soft), var(--color-card));
 }
 
 /* Everything else sits on the cloud. */
@@ -35,9 +35,52 @@
   gap: 12px;
 }
 
-/* The badge, × and ⋯ line up with the middle of the 52px name field (its chips hang below it). */
-.workout-hero-top > :not(.workout-name) {
+/* The ×, ⋯ and save line up with the middle of the 52px name field (its chips hang below it). */
+.workout-hero-top > :not(.workout-name, .workout-hero-icon) {
   margin-block-start: 12px;
+}
+
+/* Its icon tile, filled with its color. */
+.workout-hero-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-bank-icon);
+  height: var(--size-bank-icon);
+  margin-block-start: 2px;
+  border-radius: var(--radius-bank-icon);
+  color: var(--workout-on); /* contrast-ignore: owner — white on the exact pink / purple, ink on orange / blue (2026-11-10) */
+  background-color: var(--workout-color);
+}
+
+/* "שמירה לבנק שלי": a white pill. */
+.workout-hero-save {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-bank-soft);
+  transition: transform var(--transition-press) var(--ease-press);
+}
+
+.workout-hero-top > .workout-hero-save {
+  margin-block-start: 6px;
+}
+
+.workout-hero-save:active {
+  transform: scale(0.97);
+}
+
+.workout-hero-save:focus-visible {
+  outline: var(--border-width-medium) solid var(--workout-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .workout-hero-top > .action-menu {
@@ -117,25 +160,33 @@
   outline-offset: var(--focus-ring-offset);
 }
 
-/* Row 2: compact chips, lined up under the title (past the dot). */
+/* Row 2: compact chips, lined up under the name (past the icon tile). */
 .workout-hero-chips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding-inline-start: 24px;
+  gap: 6px;
+  padding-inline-start: calc(var(--size-bank-icon) + 12px);
 }
 
 .hero-chip {
   position: relative;
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 32px;
-  border-radius: var(--radius-round);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text);
-  background-color: var(--surface-on-workout);
+  border-radius: var(--radius-bank-chip);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink-raised);
+  background-color: var(--color-card);
+}
+
+/* "מבנק האימונים": the bank workout it was copied from. */
+.hero-chip-bank {
+  padding: 0 10px;
+  color: var(--ink-purple);
+  background-color: var(--tint-purple);
 }
 
 .hero-chip:focus-within {
@@ -286,6 +337,24 @@
     padding: 18px 16px 16px;
   }
 
+  .workout-hero-top {
+    flex-wrap: wrap;
+  }
+
+  .workout-hero-chips {
+    padding-inline-start: 0;
+  }
+
+  .workout-hero-save-text {
+    display: none;
+  }
+
+  .workout-hero-save {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
 
   .hero-stats {
     justify-content: space-between;
@@ -301,7 +370,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-chip-button,
-  .workout-hero-delete {
+  .workout-hero-delete,
+  .workout-hero-save {
     transition: none;
   }
 }

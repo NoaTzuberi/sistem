@@ -1,0 +1,50 @@
+/* The workout bank's tones (domains/workoutBank.css): --bank-c fill, --bank-t tint, --bank-d ink on the
+   tint, --bank-on text / icon on the fill (orange takes ink — white is too faint on it). */
+[data-bank-tone] {
+  --bank-on: var(--color-on-primary);
+}
+
+[data-bank-tone='lower'],
+[data-bank-tone='all'] {
+  --bank-c: var(--bank-lower-fill);
+  --bank-t: var(--bank-lower-tint);
+  --bank-d: var(--bank-lower-ink);
+}
+
+[data-bank-tone='upper'] {
+  --bank-c: var(--bank-upper-fill);
+  --bank-t: var(--bank-upper-tint);
+  --bank-d: var(--bank-upper-ink);
+}
+
+[data-bank-tone='full'] {
+  --bank-c: var(--bank-full-fill);
+  --bank-t: var(--bank-full-tint);
+  --bank-d: var(--bank-full-ink);
+}
+
+[data-bank-tone='glutes'] {
+  --bank-c: var(--bank-glutes-fill);
+  --bank-t: var(--bank-glutes-tint);
+  --bank-d: var(--bank-glutes-ink);
+}
+
+[data-bank-tone='core'],
+[data-bank-tone='home'] {
+  --bank-c: var(--bank-core-fill);
+  --bank-t: var(--bank-core-tint);
+  --bank-d: var(--bank-core-ink);
+  --bank-on: var(--color-ink);
+}
+
+[data-bank-tone='aerobic'] {
+  --bank-c: var(--bank-aerobic-fill);
+  --bank-t: var(--bank-aerobic-tint);
+  --bank-d: var(--bank-aerobic-ink);
+}
+
+[data-bank-tone='gym'] {
+  --bank-c: var(--bank-gym-fill);
+  --bank-t: var(--bank-gym-tint);
+  --bank-d: var(--bank-gym-ink);
+}

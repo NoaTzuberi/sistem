@@ -1,0 +1,114 @@
+/* The grid follows the content width (1 / 2 / 3 columns), not the window. */
+.bank-browser {
+  container-type: inline-size;
+}
+
+.bank-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.bank-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+  max-width: 420px;
+  height: 50px;
+  padding: 0 18px;
+  border-radius: 25px;
+  color: var(--color-ink-raised);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-bank-soft);
+}
+
+.bank-search:focus-within {
+  outline: var(--border-width-medium) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.bank-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  background: transparent;
+  outline: none;
+}
+
+.bank-search-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.bank-filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 18px;
+  border-radius: 25px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-bank-soft);
+  transition: transform var(--transition-press) var(--ease-press);
+}
+
+.bank-filter-button:active {
+  transform: scale(0.97);
+}
+
+.bank-filter-button:focus-visible {
+  outline: var(--border-width-medium) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.bank-filter-badge {
+  padding: 0 7px;
+  border-radius: 9px;
+  font-size: var(--text-xs);
+  color: var(--color-on-primary);
+  background-color: var(--color-primary-deep);
+}
+
+.bank-count {
+  margin: 22px 0 12px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.bank-empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.bank-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@container (min-width: 560px) {
+  .bank-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 1000px) {
+  .bank-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bank-filter-button {
+    transition: none;
+  }
+}

@@ -55,7 +55,7 @@ export function useExerciseLibrary(traineeId: string, slot?: LibrarySlotFilter) 
           search: debouncedSearch || undefined,
           patterns: pattern || undefined,
           levels: difficulty || undefined,
-          traineeId,
+          traineeId: traineeId || undefined,
           workoutType,
           slotId,
           equipmentOnly,

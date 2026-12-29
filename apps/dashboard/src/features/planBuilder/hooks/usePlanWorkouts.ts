@@ -144,6 +144,12 @@ export function usePlanWorkouts({ workouts, setWorkouts, placeholderTitle, onDup
     selectedIndex,
     panelRef,
     select,
+    /** A ready workout (from the bank), added at the end and opened. */
+    addWorkout(workout: DraftWorkout) {
+      // Already named: opened without putting the cursor in its name.
+      setWorkouts((current) => [...current, workout]);
+      select(workout, { scroll: true });
+    },
     /** A new free strength workout, without a day yet. */
     addStrength: () => add(newWorkout(placeholderTitle(workouts.length + 1))),
     /** A new cardio workout of this week (the default preset), without a day yet. */

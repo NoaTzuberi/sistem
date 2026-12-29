@@ -1,0 +1,118 @@
+.bank-locations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.bank-location {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 96px;
+  padding: 14px;
+  border-radius: var(--radius-bank-tile);
+  text-align: start;
+  background-color: var(--color-card);
+  box-shadow: inset 0 0 0 0 var(--bank-c);
+  transition:
+    box-shadow var(--transition-fast) ease,
+    background-color var(--transition-fast) ease,
+    transform var(--transition-press) var(--ease-press);
+}
+
+.bank-location[aria-pressed='true'] {
+  background-color: var(--bank-t);
+  box-shadow: inset 0 0 0 var(--border-width-medium) var(--bank-c);
+}
+
+.bank-location:active {
+  transform: scale(0.97);
+}
+
+.bank-location:focus-visible,
+.bank-home-option:focus-visible {
+  outline: var(--border-width-medium) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.bank-location-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  /* An icon on the tint takes the tone's ink (the fill is too light on its own tint). */
+  color: var(--bank-d);
+  background-color: var(--bank-t);
+  transition:
+    background-color var(--transition-fast) ease,
+    color var(--transition-fast) ease;
+}
+
+.bank-location[aria-pressed='true'] .bank-location-icon {
+  color: var(--bank-on);
+  background-color: var(--bank-c);
+}
+
+.bank-location-name {
+  font-family: var(--font-display-he);
+  font-size: var(--text-bank-location);
+  font-weight: var(--font-weight-bold);
+  line-height: 0.95;
+}
+
+.bank-location-count {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-end: 14px;
+  font-family: var(--font-num);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
+}
+
+/* Home: no equipment / home gear. The chosen one = the orange tint with its ring (no white on orange). */
+.bank-home-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.bank-home-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-ink-raised);
+  background-color: var(--color-card);
+  transition:
+    background-color var(--transition-fast) ease,
+    box-shadow var(--transition-fast) ease,
+    transform var(--transition-press) var(--ease-press);
+}
+
+.bank-home-option[aria-pressed='true'] {
+  color: var(--bank-core-ink);
+  background-color: var(--bank-core-tint);
+  box-shadow: inset 0 0 0 var(--border-width-medium) var(--bank-core-fill);
+}
+
+.bank-home-option:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bank-location,
+  .bank-location-icon,
+  .bank-home-option {
+    transition: none;
+  }
+}

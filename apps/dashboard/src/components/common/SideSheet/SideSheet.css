@@ -58,6 +58,17 @@
   padding: 22px 22px 0;
 }
 
+.sheet-hero-header {
+  position: relative;
+  flex: none;
+}
+
+.sheet-hero-close {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
+}
+
 .sheet-heading {
   flex: 1;
   min-width: 0;

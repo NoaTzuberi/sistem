@@ -7,6 +7,8 @@ import type { DraftExercise, DraftWorkout } from '../../types';
 import type { ProgressChip } from '../../data/blockWeeks';
 import { workoutLetter } from '../../data/workoutLetters';
 import { ExerciseRow } from '../ExerciseRow/ExerciseRow';
+import { Icon } from '../../../../components/common/Icon/Icon';
+import { useRowDrag } from '../../hooks/useRowDrag';
 import { SlotSection } from '../SlotSection/SlotSection';
 import { WorkoutHero } from '../WorkoutHero/WorkoutHero';
 import './WorkoutCard.css';
@@ -36,6 +38,8 @@ interface WorkoutCardProps {
   onExerciseRemoved: (name: string) => void;
   /** Open the exercise library for this workout — for one slot ("+ Add" on it), or for all exercises. */
   onAddExercise: (slot?: TrainingSlot) => void;
+  /** "שמירה לבנק שלי". */
+  onSaveToBank?: () => void;
   /** Multi-week plans: each exercise's change vs the week before, and whether its rule shows. */
   block?: { chipFor: (exercise: DraftExercise, exerciseIndex: number) => ProgressChip | null; showRule: boolean };
 }
@@ -60,6 +64,7 @@ export function WorkoutCard({
   onRemove,
   onExerciseRemoved,
   onAddExercise,
+  onSaveToBank,
   block,
 }: WorkoutCardProps) {
   const language = useLanguage();
@@ -71,6 +76,7 @@ export function WorkoutCard({
   const type = findWorkoutType(config, workout.workoutType);
   // The one open card.
   const [expandedKey, setExpandedKey] = useState<string>();
+  const dragRow = useRowDrag((from, to) => setExercises(moveItem(exercises, from, to)));
 
   // A typed workout keeps its exercises grouped by slot.
   function setExercises(next: DraftExercise[]) {
@@ -125,6 +131,7 @@ export function WorkoutCard({
         onIntervalChange={(interval) => setExercises(setIntervalFlag(exercises, exercise.key, interval))}
         onMove={(direction) => setExercises(moveItem(exercises, exerciseIndex, exerciseIndex + direction))}
         onRemove={() => handleRemoveExercise(exercise)}
+        drag={dragRow(exerciseIndex)}
         block={block ? { chip: block.chipFor(exercise, exerciseIndex), showRule: block.showRule } : undefined}
       />
     );
@@ -159,6 +166,7 @@ export function WorkoutCard({
           { id: 'delete', label: copy.deleteWorkout, danger: true, onSelect: onRemove },
         ]}
         onDelete={onRemove}
+        onSaveToBank={onSaveToBank}
         deleteLabel={fill(copy.deleteWorkoutNamed, { name: title })}
         onChange={onChange}
         onTypeChange={handleTypeChange}
@@ -212,15 +220,28 @@ export function WorkoutCard({
             )}
           </>
         ) : (
-          // A free workout has no slots: one plain group.
-          <SlotSection name={copy.statExercises} count={exercises.length}>
-            {exercises.map((exercise, exerciseIndex) => renderRow(exercise, exerciseIndex))}
-          </SlotSection>
+          // A free workout has no slots: the column headers once, then its rows.
+          <div className="workout-rows">
+            {exercises.length > 0 && (
+              <div className="workout-columns" aria-hidden="true">
+                <span />
+                <span>{copy.bank.columns.exercise}</span>
+                <span className="workout-columns-values">
+                  <span>{copy.bank.columns.sets}</span>
+                  <span>{copy.bank.columns.reps}</span>
+                  <span>{copy.bank.columns.rest}</span>
+                </span>
+                <span />
+              </div>
+            )}
+            <ul className="workout-row-list">{exercises.map((exercise, exerciseIndex) => renderRow(exercise, exerciseIndex))}</ul>
+          </div>
         )}
 
         {/* Any exercise, whatever its slot: a typed workout puts it in the first slot it fits, else "Other". */}
         <button className="workout-add" type="button" onClick={() => onAddExercise()}>
-          {copy.addExercise}
+          <Icon name="plus" size="sm" />
+          {copy.bank.addExercise}
         </button>
       </div>
     </section>

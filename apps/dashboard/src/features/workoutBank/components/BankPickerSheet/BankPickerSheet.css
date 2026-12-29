@@ -1,0 +1,13 @@
+/* Wide enough for two columns of cards; the whole screen on a phone. */
+.bank-picker-sheet {
+  --drawer-width: 880px;
+  background-color: var(--color-subscreen-page);
+}
+
+@media (max-width: 560px) {
+  :root .bank-picker-sheet {
+    inset: 0;
+    width: 100%;
+    border-radius: 0;
+  }
+}

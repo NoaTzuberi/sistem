@@ -18,7 +18,7 @@ import { usePlanSendNote } from '../../../sendDefaults/hooks/usePlanSendNote';
 import { SendNoteSection } from '../../../sendDefaults/components/SendNoteSection/SendNoteSection';
 import { workoutColorClass } from '../../data/workoutColors';
 import { workoutTabId } from '../../data/workoutTabs';
-import { addExerciseToWorkout, moveItem } from '../../planDraft';
+import { addExerciseToWorkout, bankWorkoutToDraft, moveItem, workoutToInput } from '../../planDraft';
 import type { DraftWorkout } from '../../types';
 import { BuilderHeader } from '../BuilderHeader/BuilderHeader';
 import { BlockRibbon } from '../BlockRibbon/BlockRibbon';
@@ -37,7 +37,10 @@ import { usePlanWorkouts } from '../../hooks/usePlanWorkouts';
 import { useLatestAiDraft } from '../../../aiDraft/hooks/useLatestAiDraft';
 import { applyAiDraft, draftWorkoutsFromSplit } from '../../../aiDraft/aiDraftToPlan';
 import { useTrainingConfig } from '../../../trainingConfig/useTrainingConfig';
-import type { SplitOnlyRequest } from '../../types';
+import type { BankStart, SplitOnlyRequest } from '../../types';
+import type { BankTemplate } from '@sistem/types';
+import { BankPickerSheet } from '../../../workoutBank/components/BankPickerSheet/BankPickerSheet';
+import { getBankTemplate, saveToBank } from '../../../../services/workoutBank/workoutBankService';
 import { AiDraftSheet } from '../../../aiDraft/components/AiDraftSheet/AiDraftSheet';
 import { aiDraftCopy } from '../../../aiDraft/copy';
 import { traineesCopy } from '../../../trainees/copy';
@@ -56,9 +59,11 @@ interface PlanEditorProps {
   loadAiDraftId?: string;
   /** Phase 12b "Use split only": empty typed workouts of that split, the AI's picks as slot suggestions. */
   splitOnly?: SplitOnlyRequest;
+  /** "הוספה לאימון" from the workout bank page: added once, as a new workout of this week. */
+  bankStart?: BankStart;
 }
 
-export function PlanEditor({ traineeId, traineeName, traineeAnswers, currentWeekStart, initialPlan, loadAiDraftId, splitOnly }: PlanEditorProps) {
+export function PlanEditor({ traineeId, traineeName, traineeAnswers, currentWeekStart, initialPlan, loadAiDraftId, splitOnly, bankStart }: PlanEditorProps) {
   const language = useLanguage();
   const aiText = useCopy(aiDraftCopy);
   const copy = useCopy(planBuilderCopy);
@@ -76,7 +81,7 @@ export function PlanEditor({ traineeId, traineeName, traineeAnswers, currentWeek
   const [isDeleteDraftAsked, setIsDeleteDraftAsked] = useState(false);
   const config = useTrainingConfig();
   // The two side sheets. At most one is open; closed, neither is in the page.
-  const [openSheet, setOpenSheet] = useState<'library' | 'ai' | null>(null);
+  const [openSheet, setOpenSheet] = useState<'library' | 'ai' | 'bank' | null>(null);
   // The slot the library was opened for ("+ Add" on a slot); undefined = any exercise.
   const [librarySlot, setLibrarySlot] = useState<TrainingSlot>();
   const { toastMessage, showToast } = useToast();
@@ -136,6 +141,9 @@ export function PlanEditor({ traineeId, traineeName, traineeAnswers, currentWeek
     () => new Set(weekIssues.flatMap((issue) => (issue.workoutIndex !== undefined && workouts[issue.workoutIndex] ? [workouts[issue.workoutIndex].key] : []))),
     [weekIssues, workouts],
   );
+
+  // Each workout in its own identity color (the prototype's tabs); a multi-week plan keeps the week's color.
+  const colorClassFor = (index: number) => (block ? 'workout-color-week' : workoutColorClass(index));
 
   function setWorkouts(update: (current: DraftWorkout[]) => DraftWorkout[]) {
     updateDraft((current) => ({ ...current, workouts: update(current.workouts) }));
@@ -210,6 +218,36 @@ export function PlanEditor({ traineeId, traineeName, traineeAnswers, currentWeek
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the draft / config arrives
   }, [loadAiDraftId, splitOnly, ai.ready, ai.isLoading, config]);
 
+
+  /** A bank workout copied in as a new workout of this week (everything in it stays editable). */
+  function addFromBank(template: BankTemplate, withWarmup: boolean) {
+    planWorkouts.addWorkout(bankWorkoutToDraft(template, withWarmup));
+    setOpenSheet(null);
+    showToast(fill(copy.bank.toastAdded, { name: template.title }));
+  }
+
+  // From the bank page ("הוספה לאימון" → her new plan / this plan): once; the router state is cleared.
+  const bankAdded = useRef(false);
+  useEffect(() => {
+    if (!bankStart || bankAdded.current) return;
+    bankAdded.current = true;
+    navigate(location.pathname, { replace: true, state: null });
+    void getBankTemplate(bankStart.templateId)
+      .then((template) => addFromBank(template, bankStart.withWarmup))
+      .catch(() => showToast(copy.bank.loadError));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, with the route state
+  }, [bankStart]);
+
+  /** "שמירה לבנק שלי": this workout as one of her own bank workouts. */
+  async function handleSaveToBank() {
+    if (!selected) return;
+    try {
+      await saveToBank({ workout: workoutToInput(selected, selectedIndex) });
+      showToast(fill(copy.bank.toastSaved, { name: selected.title.trim() || workoutLetter(selectedIndex) }));
+    } catch {
+      showToast(copy.bank.saveError);
+    }
+  }
 
   function handleClearWeek() {
     if (!window.confirm(copy.clearWeekConfirm)) return;
@@ -361,6 +399,8 @@ export function PlanEditor({ traineeId, traineeName, traineeAnswers, currentWeek
             onAddStrength={planWorkouts.addStrength}
             onAddCardio={planWorkouts.addCardio}
             onAddExternal={planWorkouts.addExternal}
+            onAddFromBank={() => setOpenSheet('bank')}
+            colorClassFor={colorClassFor}
           />
           <div ref={planWorkouts.panelRef} className={planWorkouts.leavingKey ? 'plan-workout-panel plan-workout-panel-leaving' : 'plan-workout-panel'} id={panelId} role="tabpanel" aria-labelledby={workoutTabId(selected.key)}>
             {/* Keyed by workout: another workout starts with its rows closed. A cardio workout has its own body. */}
@@ -395,7 +435,7 @@ export function PlanEditor({ traineeId, traineeName, traineeAnswers, currentWeek
               key={selected.key}
               traineeId={traineeId}
               workout={selected}
-              colorClass="workout-color-week"
+              colorClass={colorClassFor(selectedIndex)}
               config={config}
               suggestions={suggestionsFor(selectedIndex)}
               index={selectedIndex}
@@ -408,6 +448,7 @@ export function PlanEditor({ traineeId, traineeName, traineeAnswers, currentWeek
               onRemove={() => planWorkouts.remove(selected)}
               onExerciseRemoved={(name) => showToast(fill(copy.toastRemoved, { name }))}
               onAddExercise={openLibrary}
+              onSaveToBank={() => void handleSaveToBank()}
               block={
                 block
                   ? {
@@ -422,7 +463,7 @@ export function PlanEditor({ traineeId, traineeName, traineeAnswers, currentWeek
           </div>
         </>
       ) : (
-        <StartCards addFocusRef={planWorkouts.emptyFocusRef} onDuplicateWeek={goDuplicateWeek} onAiDraft={() => setOpenSheet('ai')} onFromScratch={planWorkouts.addStrength} onCardio={planWorkouts.addCardio} />
+        <StartCards addFocusRef={planWorkouts.emptyFocusRef} onDuplicateWeek={goDuplicateWeek} onAiDraft={() => setOpenSheet('ai')} onFromScratch={planWorkouts.addStrength} onCardio={planWorkouts.addCardio} onFromBank={() => setOpenSheet('bank')} />
       )}
 
       <label className="plan-notes">
@@ -448,6 +489,7 @@ export function PlanEditor({ traineeId, traineeName, traineeAnswers, currentWeek
         targetSlot={librarySlot && selected?.workoutType ? { workoutType: selected.workoutType, slot: librarySlot } : undefined}
         onAdd={handleAddExercise}
       />
+      <BankPickerSheet isOpen={openSheet === 'bank'} onClose={() => setOpenSheet(null)} onAdd={addFromBank} onNotice={showToast} />
       <AiDraftSheet
         isOpen={openSheet === 'ai'}
         onClose={() => setOpenSheet(null)}

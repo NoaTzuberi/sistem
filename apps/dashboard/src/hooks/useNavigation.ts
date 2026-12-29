@@ -5,6 +5,7 @@ import { ROUTES, TRAINEE_FILTER_PARAM, traineesPath } from '../app/config/routes
 import type { IconName } from '../components/common/Icon/iconPaths';
 import { appCopy } from '../copy';
 import { exerciseLibraryCopy } from '../features/exerciseLibrary/copy';
+import { workoutBankCopy } from '../features/workoutBank/copy';
 import { nutritionCopy } from '../features/nutrition/copy';
 import { useCoachData } from '../services/coach/CoachDataContext';
 import { useAuth } from '../services/auth/AuthContext';
@@ -41,6 +42,7 @@ export function useNavigation(): { groups: NavGroup[]; current: NavItem | undefi
   const copy = useCopy(appCopy);
   const nutrition = useCopy(nutritionCopy);
   const exercises = useCopy(exerciseLibraryCopy);
+  const bank = useCopy(workoutBankCopy);
   const { pathname, search } = useLocation();
   const { trainees } = useCoachData();
   const admin = useCopy(adminCopy);
@@ -87,7 +89,10 @@ export function useNavigation(): { groups: NavGroup[]; current: NavItem | undefi
       {
         id: 'training',
         label: copy.nav.training,
-        items: [{ id: 'exercises', to: ROUTES.EXERCISES, label: exercises.title, icon: 'library', isCurrent: under(ROUTES.EXERCISES) }],
+        items: [
+          { id: 'exercises', to: ROUTES.EXERCISES, label: exercises.title, icon: 'library', isCurrent: under(ROUTES.EXERCISES) },
+          { id: 'workout-bank', to: ROUTES.WORKOUT_BANK, label: bank.title, icon: 'bank', isCurrent: under(ROUTES.WORKOUT_BANK) },
+        ],
       },
       {
         id: 'nutrition',
@@ -126,5 +131,5 @@ export function useNavigation(): { groups: NavGroup[]; current: NavItem | undefi
     }
 
     return { groups, current: groups.flatMap((group) => group.items).find((item) => item.isCurrent) };
-  }, [copy, nutrition, exercises, admin, settings, isAdmin, pathname, search, trainees]);
+  }, [copy, nutrition, exercises, bank, admin, settings, isAdmin, pathname, search, trainees]);
 }

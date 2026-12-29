@@ -147,6 +147,23 @@ export const en: CopyShape<typeof he> = {
   // Plan builder v3. PLACEHOLDER English.
   workoutNoteLabel: 'Note for this workout', // DRAFT
   workoutNoteHint: 'She sees it only in this workout', // DRAFT
+  bank: {
+    menuLabel: 'From the bank',
+    menuHint: 'A ready workout — copy and edit',
+    toastAdded: '"{name}" added from the workout bank',
+    loadError: "Couldn't load the workout from the bank.",
+    saveToBank: 'Save to my bank',
+    toastSaved: '"{name}" saved to your bank',
+    saveError: "Couldn't save the workout to the bank.",
+    fromBank: 'From the workout bank',
+    swap: 'Swap: {name}',
+    swapped: 'Swapped to "{name}"',
+    columns: { exercise: 'Exercise', sets: 'Sets', reps: 'Reps', rest: 'Rest' },
+    addExercise: 'Add exercise',
+    workoutName: 'Workout name',
+    dayChip: '{day}',
+    more: 'More actions',
+  },
   external: {
     menuLabel: 'External workout',
     menuHint: 'Just a name, day and note, e.g. a studio Pilates class',

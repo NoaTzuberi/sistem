@@ -5,17 +5,19 @@ import { getActiveLanguage, useNewPlanFlow } from '@sistem/shared';
 import type { OpenNewPlanFlow, PlanStartMethod } from '@sistem/shared';
 import { planPath } from '../../../app/config/routes';
 import { createPlan, deletePlan, listPlanSources, listPlanWeeks } from '../../../services/coach/coachService';
-import type { SplitOnlyRequest } from '../../planBuilder/types';
+import type { BankStart, SplitOnlyRequest } from '../../planBuilder/types';
 import { describePlanCreateError, isStaleListError } from '../data/planCreateErrors';
 
 export type { PlanLength, PlanStartMethod } from '@sistem/shared';
 
 /** What the builder is told to load into the new plan (its router state). */
-export type PlanStart = { loadAiDraftId: string } | { splitOnly: SplitOnlyRequest };
+export type PlanStart = { loadAiDraftId: string } | { splitOnly: SplitOnlyRequest } | { bankStart: BankStart };
 
 interface OpenOptions extends OpenNewPlanFlow {
   /** From the AI sheet: exactly this start ("use the full plan" / "split only") instead of the latest draft. */
   aiStart?: PlanStart;
+  /** From the workout bank: the builder adds this workout to the plan that opens (new or existing). */
+  bankStart?: BankStart;
 }
 
 /** The replace question on create: one week's draft, or several weeks of a multi-week plan. */
@@ -36,6 +38,7 @@ export function useNewPlanPopover(traineeId: string, latestAiDraftId: string | u
   const navigate = useNavigate();
   const flow = useNewPlanFlow(traineeId, FLOW_API, onCreated);
   const [aiStart, setAiStart] = useState<PlanStart>();
+  const [bankStart, setBankStart] = useState<BankStart>();
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string>();
   const [question, setQuestion] = useState<ReplaceQuestion | null>(null);
@@ -52,6 +55,7 @@ export function useNewPlanPopover(traineeId: string, latestAiDraftId: string | u
   const open = useCallback(
     async (wanted: OpenOptions = {}) => {
       setAiStart(wanted.aiStart);
+      setBankStart(wanted.bankStart);
       setError(undefined);
       setQuestion(null);
       lastAttempt.current = null;
@@ -81,7 +85,7 @@ export function useNewPlanPopover(traineeId: string, latestAiDraftId: string | u
       });
       setQuestion(null);
       onCreated();
-      const start = method === 'ai' ? (aiStart ?? (latestAiDraftId ? { loadAiDraftId: latestAiDraftId } : undefined)) : undefined;
+      const start = method === 'ai' ? (aiStart ?? (latestAiDraftId ? { loadAiDraftId: latestAiDraftId } : undefined)) : bankStart ? { bankStart } : undefined;
       navigate(planPath(traineeId, plan.id), start ? { state: start } : undefined);
     } catch (failure) {
       setIsCreating(false);
@@ -124,7 +128,7 @@ export function useNewPlanPopover(traineeId: string, latestAiDraftId: string | u
   /** Opens the plan already in the chosen week (step 1's draft / published card). */
   function openExisting() {
     const { situation } = flow;
-    if (situation.kind === 'draft' || situation.kind === 'published') navigate(planPath(traineeId, situation.plan.id));
+    if (situation.kind === 'draft' || situation.kind === 'published') navigate(planPath(traineeId, situation.plan.id), bankStart ? { state: { bankStart } } : undefined);
   }
 
   return {

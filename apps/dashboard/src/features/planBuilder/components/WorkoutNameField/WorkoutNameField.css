@@ -14,11 +14,12 @@
   border: 0;
   border-radius: var(--radius-workout-name-field);
   font-family: var(--font-display);
-  font-size: var(--text-workout-name);
+  font-size: var(--text-bank-workout-name);
   font-weight: var(--font-display-weight);
   line-height: var(--line-height-tight);
   color: var(--color-text);
-  background-color: var(--color-workout-name-field);
+  /* A clear white field on the workout's tint (the workout bank prototype, Dec 29). */
+  background-color: var(--color-card);
   transition:
     background-color var(--transition-hover) var(--ease-out),
     box-shadow var(--transition-hover) var(--ease-out);

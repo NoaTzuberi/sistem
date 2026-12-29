@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import type { DragEvent } from 'react';
 import { Icon } from '../../../../components/common/Icon/Icon';
 import { Select } from '../../../../components/common/Select/Select';
 import { Switch } from '../../../../components/common/Switch/Switch';
@@ -6,9 +7,9 @@ import { PillButton } from '../../../../components/common/PillButton/PillButton'
 import { fill, humanizeId, isolateLtr, useCopy, useLanguage, variantLabel } from '@sistem/shared';
 import type { ExerciseFacts, PlanProgression } from '@sistem/types';
 import type { ProgressChip } from '../../data/blockWeeks';
-import { exerciseSpec } from '../../data/planStats';
 import { SUPERSET_LABELS } from '../../data/planDefaults';
-import { isTimedExercise, toPerSetTargets, toSimpleTargets } from '../../planDraft';
+import { isTimedExercise, swapToAlternative, toPerSetTargets, toSimpleTargets } from '../../planDraft';
+import { exerciseValues } from '../../data/exerciseValues';
 import type { DraftExercise } from '../../types';
 import { ExerciseField } from '../ExerciseField/ExerciseField';
 import { SetTargetsTable } from '../SetTargetsTable/SetTargetsTable';
@@ -33,6 +34,15 @@ interface ExerciseRowProps {
   onIntervalChange: (interval: boolean) => void;
   onMove: (direction: -1 | 1) => void;
   onRemove: () => void;
+  /** Desktop drag-to-reorder: the handle starts it, the workout card drops it. */
+  drag?: {
+    isDragging: boolean;
+    isOver: boolean;
+    onDragStart: (event: DragEvent<HTMLElement>) => void;
+    onDragEnd: () => void;
+    onDragOver: (event: DragEvent<HTMLElement>) => void;
+    onDrop: (event: DragEvent<HTMLElement>) => void;
+  };
   /**
    * Multi-week plans only: `chip` = what changed vs the week before ("+2.5 ק״ג ↑"); `showRule` = this
    * week is the one copied forward, so its rule shows on the row and can be changed in the editor.
@@ -58,6 +68,7 @@ export function ExerciseRow({
   onIntervalChange,
   onMove,
   onRemove,
+  drag,
   block,
 }: ExerciseRowProps) {
   const copy = useCopy(planBuilderCopy);
@@ -65,13 +76,15 @@ export function ExerciseRow({
   const [showVariants, setShowVariants] = useState(false);
   const weightRef = useRef<HTMLInputElement>(null);
   const editId = useId();
-  const name = exercise.facts?.name ?? copy.missingExercise;
+  // Her own name (a bank workout) first; the library name goes under it.
+  const name = exercise.label ?? exercise.facts?.name ?? copy.missingExercise;
+  const alternative = exercise.alternatives?.[0];
+  const values = exerciseValues(exercise, language, copy);
   const facts = exercise.facts
     ? [...exercise.facts.primaryMuscles, ...exercise.facts.equipment, exercise.facts.difficulty].map(humanizeId).join(' · ')
     : '';
   const isPerSet = exercise.setTargets !== null;
   const hasProblem = issues.length > 0;
-  const spec = exerciseSpec(exercise);
   const blockText = copy.block;
   const ruleLabel = (rule: PlanProgression | undefined) =>
     rule === 'weight'
@@ -110,15 +123,35 @@ export function ExerciseRow({
   }
 
   return (
-    <li className={isExpanded ? 'exercise-card exercise-card-open' : 'exercise-card'}>
-      <button className="exercise-main" type="button" aria-expanded={isExpanded} aria-controls={isExpanded ? editId : undefined} onClick={onToggle}>
-        {/* The library is facts only (no media yet), so the tile is the fallback: the workout's color and an icon. */}
-        <span className="exercise-thumb" aria-hidden="true">
-          {exercise.supersetGroup ? <span className="exercise-superset-letter">{exercise.supersetGroup}</span> : <Icon name="dumbbell" />}
+    <li
+      className={['exercise-card', isExpanded && 'exercise-card-open', drag?.isDragging && 'exercise-card-dragging', drag?.isOver && 'exercise-card-drop']
+        .filter(Boolean)
+        .join(' ')}
+      onDragOver={drag?.onDragOver}
+      onDrop={drag?.onDrop}
+    >
+      <div className="exercise-row">
+        {/* The handle drags the row (desktop); "↑ ↓" in the open row move it too. */}
+        <span
+          className="exercise-handle"
+          draggable={Boolean(drag)}
+          aria-hidden="true"
+          onDragStart={drag?.onDragStart}
+          onDragEnd={drag?.onDragEnd}
+        >
+          <Icon name="drag" size="sm" />
         </span>
-        <span className="exercise-text">
-          <bdi className="exercise-name">{name}</bdi>
-          {underName.length > 0 && (
+        <div className="exercise-name-col">
+          <button className="exercise-name-button" type="button" aria-expanded={isExpanded} aria-controls={isExpanded ? editId : undefined} onClick={onToggle}>
+            {exercise.supersetGroup && <span className="exercise-superset-letter">{exercise.supersetGroup}</span>}
+            <bdi className="exercise-name">{name}</bdi>
+          </button>
+          {exercise.label && exercise.facts?.name && (
+            <span className="exercise-english">
+              <bdi dir="ltr">{exercise.facts.name}</bdi>
+            </span>
+          )}
+          {underName.length > 0 && !exercise.label && (
             <span className="exercise-under">
               {/* Each part keeps its own direction (an English muscle id next to "22.5 ק״ג"). */}
               {underName.map((part, partIndex) => (
@@ -131,39 +164,25 @@ export function ExerciseRow({
           )}
           {chipText && <span className="exercise-progress">{chipText}</span>}
           {block?.showRule && exercise.progression && <span className="exercise-progress-rule">{ruleLabel(exercise.progression)}</span>}
-        </span>
-        <span className="exercise-spec">
-          <span className="exercise-spec-main">
-            {spec.amount === undefined ? (
-              <span className="exercise-spec-words">
-                {isPerSet ? `${fill(copy.summarySets, { count: spec.sets })} · ${copy.perSetTargets}` : fill(copy.summarySets, { count: spec.sets })}
-              </span>
-            ) : (
-              <>
-                {/* "3 × 12–15" reads left to right in Hebrew too. */}
-                <span className="exercise-spec-number" dir="ltr">
-                  {spec.sets}
-                  <span className="exercise-spec-times">×</span>
-                  {spec.amount}
-                </span>
-                {spec.isSeconds && <span className="exercise-spec-unit">{copy.secondsShort}</span>}
-              </>
-            )}
-          </span>
-          {(exercise.restSec !== undefined || exercise.interval) && (
-            <span className="exercise-rest">
-              {exercise.restSec !== undefined && (
-                <>
-                  <Icon name="clock" size="sm" className="exercise-rest-icon" />
-                  {fill(copy.summarySeconds, { count: isolateLtr(String(exercise.restSec)) })}
-                </>
-              )}
-              {exercise.interval && <span>{copy.interval}</span>}
-            </span>
+          {alternative && (
+            <button className="exercise-swap" type="button" onClick={() => onChange(swapToAlternative(exercise, 0))}>
+              <Icon name="alternate" size="sm" />
+              <bdi>{fill(copy.bank.swap, { name: alternative.label ?? alternative.facts?.name ?? '' })}</bdi>
+            </button>
           )}
-        </span>
-        <span className="exercise-chevron" aria-hidden="true" />
-      </button>
+        </div>
+        <div className="exercise-values">
+          {values.map((value) => (
+            <span key={value.id} className="exercise-value">
+              <small className="exercise-value-label">{value.label}</small>
+              <b className="exercise-value-number">{value.text}</b>
+            </span>
+          ))}
+        </div>
+        <button className="exercise-more" type="button" aria-label={copy.bank.more} aria-expanded={isExpanded} aria-controls={isExpanded ? editId : undefined} onClick={onToggle}>
+          <Icon name="more" size="sm" />
+        </button>
+      </div>
 
       {/* Problems show on the closed row too: she must not have to open every row to find one. */}
       {(hasProblem || warning) && (

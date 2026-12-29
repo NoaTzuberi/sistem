@@ -16,6 +16,8 @@ import { ArchivedTraineePage } from '../../features/trainees/pages/ArchivedTrain
 import { PlanBuilderPage } from '../../features/planBuilder/pages/PlanBuilderPage/PlanBuilderPage';
 import { NutritionBuilderPage } from '../../features/nutrition/pages/NutritionBuilderPage/NutritionBuilderPage';
 import { FoodLibraryPage } from '../../features/nutritionLibrary/pages/FoodLibraryPage/FoodLibraryPage';
+import { BankEditorPage } from '../../features/workoutBank/pages/BankEditorPage/BankEditorPage';
+import { WorkoutBankPage } from '../../features/workoutBank/pages/WorkoutBankPage/WorkoutBankPage';
 import { ExerciseLibraryPage } from '../../features/exerciseLibrary/pages/ExerciseLibraryPage/ExerciseLibraryPage';
 
 export function AppRouter() {
@@ -38,6 +40,9 @@ export function AppRouter() {
           <Route path={ROUTES.ARCHIVED_TRAINEE} element={<ArchivedTraineePage />} />
           <Route path={ROUTES.PLAN} element={<PlanBuilderPage />} />
           <Route path={ROUTES.EXERCISES} element={<ExerciseLibraryPage />} />
+          <Route path={ROUTES.WORKOUT_BANK} element={<WorkoutBankPage />} />
+          <Route path={ROUTES.WORKOUT_BANK_NEW} element={<BankEditorPage />} />
+          <Route path={ROUTES.WORKOUT_BANK_EDIT} element={<BankEditorPage />} />
           <Route path={ROUTES.SETTINGS} element={<CoachSettingsPage />} />
           <Route path={ROUTES.TRAINEE_NUTRITION} element={<NutritionBuilderPage />} />
           {/* The nutrition library: one page, its tab in the path. */}
