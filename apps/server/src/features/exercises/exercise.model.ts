@@ -11,6 +11,7 @@ import {
   FORCE_TYPE_IDS,
   EXERCISE_GOAL_IDS,
   TAG_SOURCE_IDS,
+  EXERCISE_TAG_IDS,
 } from './exercise.constants';
 import { VARIANT_IDS } from '../exerciseFamilies/exerciseFamily.constants';
 import type {
@@ -105,6 +106,10 @@ const exerciseSchema = new Schema<ExerciseDocument>(
     /** One per family + variant: the one offered in the picker, the slots and to the AI. */
     isPrimaryVariant: { type: Boolean, default: undefined },
     familySource: { type: String, enum: TAG_SOURCE_IDS, default: undefined },
+
+    // Workout bank (Dec 29): home / bodyweight tags; needsReview = created by the bank import, to check.
+    tags: { type: [String], enum: EXERCISE_TAG_IDS, default: undefined },
+    needsReview: { type: Boolean, default: undefined },
   },
   { timestamps: true },
 );
@@ -117,5 +122,6 @@ exerciseSchema.index({ reviewStatus: 1 });
 exerciseSchema.index({ contentTier: 1 });
 exerciseSchema.index({ goals: 1 });
 exerciseSchema.index({ familyId: 1, isPrimaryVariant: 1 });
+exerciseSchema.index({ tags: 1 });
 
 export const Exercise = model<ExerciseDocument>('Exercise', exerciseSchema);

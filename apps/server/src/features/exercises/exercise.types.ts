@@ -10,6 +10,7 @@ import type {
   ContentTier,
   Mechanic,
   ForceType,
+  ExerciseTag,
   ExerciseGoal,
   TagSource,
 } from './exercise.constants';
@@ -83,6 +84,8 @@ export interface ExerciseDocument {
   mechanic?: Mechanic;
   forceType?: ForceType;
   isUnilateral?: boolean;
+  tags?: ExerciseTag[];
+  needsReview?: boolean;
   familyId?: Types.ObjectId;
   variant?: VariantId;
   isPrimaryVariant?: boolean;

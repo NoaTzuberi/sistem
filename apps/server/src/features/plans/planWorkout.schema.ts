@@ -1,9 +1,20 @@
 import { Schema } from 'mongoose';
-import { WORKOUT_KIND_IDS, SET_TYPE_IDS, DEFAULT_SET_TYPE, MIN_DAY_OF_WEEK, MAX_DAY_OF_WEEK, SUPERSET_GROUP_PATTERN, PROGRESSION_IDS } from './plan.constants';
+import {
+  WORKOUT_KIND_IDS,
+  SET_TYPE_IDS,
+  DEFAULT_SET_TYPE,
+  MIN_DAY_OF_WEEK,
+  MAX_DAY_OF_WEEK,
+  SUPERSET_GROUP_PATTERN,
+  PROGRESSION_IDS,
+  PER_SIDE_IDS,
+  REPS_UNIT_IDS,
+  MAX_EXERCISE_LABEL_LENGTH,
+} from './plan.constants';
 import { deriveSetCount, validatePlanExerciseTargets } from './planSets';
 import { translate } from '../../i18n';
 import { CARDIO_METRIC_IDS, CARDIO_SPORT_IDS } from '../cardio/cardio.constants';
-import type { PlanCardioFields, PlanExerciseFields, PlanSetTargetFields, PlanWorkoutFields } from './plan.types';
+import type { PlanCardioFields, PlanExerciseAlternativeFields, PlanExerciseFields, PlanSetTargetFields, PlanWorkoutFields } from './plan.types';
 
 // Shared by Plan and Template, so a template workout drops straight into a plan.
 // Units: weights kg, durations and rest seconds.
@@ -16,6 +27,14 @@ const setTargetSchema = new Schema<PlanSetTargetFields>(
     durationSec: { type: Number, min: 1 },
     targetWeight: { type: Number, min: 0 },
     restSec: { type: Number, min: 0 },
+  },
+  { _id: false },
+);
+
+const alternativeSchema = new Schema<PlanExerciseAlternativeFields>(
+  {
+    exerciseId: { type: Schema.Types.ObjectId, ref: 'Exercise', required: true },
+    label: { type: String, trim: true, maxlength: MAX_EXERCISE_LABEL_LENGTH },
   },
   { _id: false },
 );
@@ -45,6 +64,17 @@ const planExerciseSchema = new Schema<PlanExerciseFields>({
   slotId: { type: String, trim: true },
   // Coach-only: '+2.5 kg' / '+1 rep' per week when its week is copied forward in a block.
   progression: { type: String, enum: PROGRESSION_IDS },
+  // Workout bank (Dec 29): her own name, ranges and units from the bank; the player still plays
+  // sets / reps / durationSec / restSec (the low end of a range; `sets` = the top of a sets range).
+  label: { type: String, trim: true, maxlength: MAX_EXERCISE_LABEL_LENGTH },
+  setsMin: { type: Number, min: 1 },
+  restMaxSec: { type: Number, min: 0 },
+  durationMaxSec: { type: Number, min: 1 },
+  repsUnit: { type: String, enum: REPS_UNIT_IDS },
+  perSide: { type: String, enum: PER_SIDE_IDS },
+  targetNote: { type: String, trim: true, maxlength: MAX_EXERCISE_LABEL_LENGTH },
+  // Coach-only: one-tap swaps.
+  alternatives: { type: [alternativeSchema], default: undefined },
 });
 
 planExerciseSchema.pre('validate', function derivePlanExerciseSets() {
@@ -82,5 +112,7 @@ export const planWorkoutSchema = new Schema<PlanWorkoutFields>({
   // Missing = strength (every plan from before cardio).
   kind: { type: String, enum: WORKOUT_KIND_IDS, default: undefined },
   cardio: { type: planCardioSchema, default: undefined },
+  // Coach-only: the bank workout it was copied from.
+  bankTemplateId: { type: Schema.Types.ObjectId, ref: 'Template', default: undefined },
   exercises: { type: [planExerciseSchema], default: [] },
 });

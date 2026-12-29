@@ -50,8 +50,9 @@ function readPerSide(text: string): { perSide?: PerSide; rest: string } {
   return { perSide: map[match[1]], rest: text.replace(match[0], '') };
 }
 
+/** Leftover words of a cell, as written (only spaces trimmed). */
 function tidy(text: string): string | undefined {
-  const cleaned = text.replace(/\s+/g, ' ').replace(/^[\s,.–-]+|[\s,.–-]+$/g, '').trim();
+  const cleaned = text.replace(/\s+/g, ' ').trim();
   return cleaned || undefined;
 }
 
@@ -62,8 +63,8 @@ export function parseSets(cell: string | undefined): ParsedSets | null {
   const head = cell.replace(/\(.*\)/, '');
   const range = readRange(head);
   if (!range) return null;
-  const extra = /\((.*)\)/.exec(cell)?.[1];
-  return { min: range.min, max: range.max, unit, extra: tidy(extra ?? '') };
+  const extra = /\(.*\)/.exec(cell)?.[0];
+  return { min: range.min, max: range.max, unit, extra: extra?.trim() };
 }
 
 /**
@@ -76,20 +77,18 @@ export function parseTarget(cell: string | undefined): ParsedTarget | null {
   const bracket = /\(([^)]*)\)/.exec(cell);
   const main = bracket ? cell.replace(bracket[0], ' ') : cell;
   const extraParts: string[] = [];
-  if (bracket) extraParts.push(bracket[1]);
+  // Her bracket stays as written, brackets included (shown next to the target).
+  if (bracket) extraParts.push(bracket[0].trim());
 
   const side = readPerSide(main);
   const range = readRange(side.rest);
   if (!range) return null;
   let rest = range.rest;
-  let perSide = side.perSide;
-  // "40 שנ' (20 שנ' לכל רגל)": the bracket only says how the time splits.
-  if (!perSide && bracket && /לכל\s+(רגל|צד)/.test(bracket[1]) && SECONDS.test(main)) {
-    perSide = readPerSide(bracket[1]).perSide;
-  }
+  // A bracket ("(20 שנ' לכל רגל)") stays her words as written — never read into the target.
+  const perSide = side.perSide;
 
   if (SECONDS.test(rest)) {
-    rest = rest.replace(SECONDS, '').replace(/רצופות/, '');
+    rest = rest.replace(SECONDS, '');
     if (tidy(rest)) extraParts.unshift(tidy(rest)!);
     return { kind: 'time', minSec: range.min, maxSec: range.max, perSide, extra: tidy(extraParts.join(' · ')) };
   }
@@ -204,6 +203,20 @@ function splitAlternatives(label: string): string[] {
   return out.map((s) => s.trim()).filter(Boolean);
 }
 
+/**
+ * Her Hebrew options, only when they are full names that can stand next to the English ones: "X / Y", or
+ * "X או Y" where both start with the same word ("סקוואט קפיצה או סקוואט מהיר"). "…עם משקולות יד או מוט" is ONE
+ * phrase (its order may differ from the English): it stays whole, on the main exercise.
+ */
+function pairableHebrew(hebrew: string): string[] {
+  const bySlash = hebrew.split(/\s+\/\s+/);
+  if (bySlash.length > 1) return bySlash;
+  const byOr = hebrew.split(/\s+או\s+/);
+  if (byOr.length < 2) return [hebrew];
+  const first = (text: string) => text.trim().split(/\s+/)[0];
+  return byOr.every((part) => first(part) === first(byOr[0])) ? byOr : [hebrew];
+}
+
 const BARE_ENGLISH = /^[A-Za-z0-9\s'’\-/&.]+$/;
 
 function parseOne(label: string): NameOption[] {
@@ -220,7 +233,7 @@ function parseOne(label: string): NameOption[] {
       continue;
     }
     const enOptions = english.flatMap(expandEnglishOptions);
-    const heParts = hebrew.split(/\s+(?:\/|או)\s+/);
+    const heParts = pairableHebrew(hebrew);
     enOptions.forEach((en, index) => {
       // Hebrew and English split alike → pair them; otherwise the whole Hebrew text labels each.
       const he = heParts.length === enOptions.length ? heParts[index] : hebrew;

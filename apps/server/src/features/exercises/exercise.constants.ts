@@ -202,3 +202,7 @@ export const MUSCLE_TO_CATEGORIES: Partial<Record<Muscle, Category[]>> = {
   abductors: ['lower_body'],
   adductors: ['lower_body'],
 };
+
+/** Workout bank (Dec 29): where an exercise fits — "משקל גוף · מתאים לבית". */
+export const EXERCISE_TAG_IDS = ['bodyweight', 'home_friendly'] as const;
+export type ExerciseTag = (typeof EXERCISE_TAG_IDS)[number];

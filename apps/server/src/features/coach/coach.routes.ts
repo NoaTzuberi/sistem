@@ -84,11 +84,16 @@ import {
 import { messageRateLimit } from '../../middleware/rateLimit.middleware';
 import { deleteArchivedTrainee, getArchive, getArchivedTraineeDetail, getArchivedTraineeWorkoutLogs, patchEndCoaching } from './coachArchive.controller';
 
+import { workoutBankRouter } from '../workoutBank/workoutBank.routes';
+
 export const coachRouter = Router();
 
 coachRouter.use(requireAuth, requireRole('coach'));
 
 coachRouter.get('/exercises', getExercises);
+
+// The workout bank (Dec 29): Sistem's ready workouts + her own.
+coachRouter.use('/workout-bank', workoutBankRouter);
 
 // Phase 12b: the training config (splits, workout-type slots) and the library by exercise family.
 coachRouter.get('/training/config', getTrainingConfig);

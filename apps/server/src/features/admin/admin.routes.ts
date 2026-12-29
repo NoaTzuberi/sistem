@@ -21,9 +21,13 @@ import {
 
 // Platform admin only (role read from the database on every request). Coach accounts, the account search
 // (identity only) with its reset link / test-account email, and the system food bank — never trainee data.
+import { patchBankStatus } from '../workoutBank/workoutBank.controller';
+
 export const adminRouter = Router();
 
 adminRouter.use(requireAuth, requireRole('admin'));
+// The workout bank: publish / hide a Sistem workout (the import makes drafts).
+adminRouter.patch('/workout-bank/:id/status', patchBankStatus);
 adminRouter.get('/coaches', getCoaches);
 adminRouter.post('/coaches', postCoach);
 adminRouter.post('/coaches/:coachId/password-link', postPasswordLink);

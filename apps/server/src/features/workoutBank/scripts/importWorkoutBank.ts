@@ -8,8 +8,14 @@
  *   npm run import:workout-bank -w @sistem/server -- --no-db            (parse only, no matching)
  *   npm run import:workout-bank -w @sistem/server -- --dir <folder>     (another folder of .xlsx files)
  *
- * Production only with BOTH `--env-file .env.prod` and `--allow-remote`. `--apply` (writing draft system
- * templates + missing exercises) is added after the owner approves the preview.
+ *   npm run import:workout-bank -w @sistem/server -- --apply --allow-remote  (writes: missing exercises with
+ *     needsReview, the workouts as Sistem DRAFTS — the admin publishes them — and the home tags)
+ *
+ *   … -- --apply --replace-drafts --allow-remote   (rebuilds the import's workouts that are still drafts)
+ *
+ * Production only with BOTH `--env-file .env.prod` and `--allow-remote`. Re-running adds only what is missing.
+ * The review list (unsure names: the sheet's name → the exercise chosen → the others) is written next to the
+ * report: apps/server/data/processed/workout-bank-review.md.
  */
 import '../../../config/envFile';
 import path from 'node:path';
@@ -22,9 +28,11 @@ import { assertSetupDatabase, describeDatabaseUrl } from '../../users/scripts/de
 import { readXlsx } from '../import/xlsxReader';
 import { estimateMinutes, parseWorkbookSheets, type ParsedWorkout } from '../import/workoutBankSheets';
 import { matchName, prepareLibrary, type LibraryExercise, type MatchResult } from '../import/workoutBankMatch';
+import { applyWorkoutBankImport, type ApplyResult } from '../import/workoutBankApply';
 
 const DEFAULT_DIR = path.resolve(__dirname, '../../../../../../docs/reference/workout-bank');
 const REPORT_FILE = path.resolve(__dirname, '../../../../data/processed/workout-bank-dry-run.json');
+const REVIEW_FILE = path.resolve(__dirname, '../../../../data/processed/workout-bank-review.md');
 
 function valueAfter(argv: string[], flag: string): string | undefined {
   const index = argv.indexOf(flag);
@@ -83,8 +91,9 @@ async function loadLibrary(): Promise<LibraryExercise[]> {
 
 async function main() {
   const argv = process.argv.slice(2);
-  if (argv.includes('--apply')) {
-    console.error('--apply is not available yet: it is added after the owner approves the preview (dry run only).');
+  const apply = argv.includes('--apply');
+  if (apply && argv.includes('--no-db')) {
+    console.error('--apply needs the database (drop --no-db).');
     process.exit(1);
   }
   const dir = path.resolve(valueAfter(argv, '--dir') ?? DEFAULT_DIR);
@@ -100,6 +109,7 @@ async function main() {
   // Every distinct English name, matched once.
   const matches = new Map<string, MatchResult & { usedIn: string[]; he?: string }>();
   const hebrewOnly = new Map<string, string[]>();
+  let applied: ApplyResult | null = null;
   if (!argv.includes('--no-db')) {
     assertNotProduction(argv);
     assertSetupDatabase(argv.includes('--allow-remote'));
@@ -124,6 +134,7 @@ async function main() {
           }
         }
       }
+      if (apply) applied = await applyWorkoutBankImport(workouts, matches, argv.includes('--replace-drafts'));
     } finally {
       await mongoose.disconnect();
     }
@@ -164,7 +175,7 @@ async function main() {
   mkdirSync(path.dirname(REPORT_FILE), { recursive: true });
   writeFileSync(REPORT_FILE, JSON.stringify(report, null, 2));
 
-  console.log(`DRY RUN — ${files.length} files, ${workouts.length} workouts (${workouts.filter((w) => w.subcategory === 'warmup').length} warm-ups).`);
+  console.log(`${apply ? "IMPORT" : "DRY RUN"} — ${files.length} files, ${workouts.length} workouts (${workouts.filter((w) => w.subcategory === 'warmup').length} warm-ups).`);
   for (const w of summary) {
     console.log(
       `  ${w.location}${w.homeEquipment ? `/${w.homeEquipment}` : ''} · ${w.subcategory ?? '?'} · ${w.level} · ${w.exercises} ex · ~${w.estimatedMin} min · ${w.title}`,
@@ -176,6 +187,27 @@ async function main() {
     );
   }
   console.log(`Row notes: ${problems.length}. Full report: ${path.relative(process.cwd(), REPORT_FILE)}`);
+
+  // The review list for the coach: every unsure name → the exercise chosen → the other candidates.
+  const unsure = byStatus('unsure');
+  const lines = [
+    '# Workout bank import — names to check',
+    '',
+    'Each line: the workout and sheet row → the name in the sheet → the exercise the import chose → other candidates.',
+    '',
+    ...unsure.map((m) => `- ${m.usedIn[0]}${m.usedIn.length > 1 ? ` (+${m.usedIn.length - 1})` : ''} — ${m.he ? `${m.he} (${m.query})` : m.query} → **${m.best?.name}** · ${m.candidates.slice(1).map((c) => c.name).join(' · ')}`),
+    '',
+    `Created as new exercises (needsReview): ${byStatus('create').length} English + ${hebrewOnly.size} Hebrew-only names.`,
+    '',
+  ];
+  writeFileSync(REVIEW_FILE, lines.join('\n'));
+  console.log(`Review list: ${path.relative(process.cwd(), REVIEW_FILE)} (${unsure.length} names).`);
+  if (applied) {
+    console.log(
+      `APPLIED — exercises: ${applied.exercisesCreated} created, ${applied.exercisesKept} already there; ` +
+        `workouts: ${applied.templatesCreated} created as drafts, ${applied.templatesKept} already there; ${applied.exercisesTagged} exercises got home tags.`,
+    );
+  }
 }
 
 main().catch((error) => {

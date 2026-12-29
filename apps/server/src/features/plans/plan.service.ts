@@ -28,11 +28,19 @@ function toPublicExercise(exercise: PlanExerciseFields & { _id: Types.ObjectId }
     supersetGroup: exercise.supersetGroup,
     setTargets: exercise.setTargets?.length ? exercise.setTargets : undefined,
     interval: exercise.interval || undefined,
+    // Workout bank (Dec 29): her wording, ranges and units — shown to her trainee too.
+    ...(exercise.label ? { label: exercise.label } : {}),
+    ...(exercise.setsMin ? { setsMin: exercise.setsMin } : {}),
+    ...(exercise.restMaxSec !== undefined && exercise.restMaxSec !== null ? { restMaxSec: exercise.restMaxSec } : {}),
+    ...(exercise.durationMaxSec ? { durationMaxSec: exercise.durationMaxSec } : {}),
+    ...(exercise.repsUnit ? { repsUnit: exercise.repsUnit } : {}),
+    ...(exercise.perSide ? { perSide: exercise.perSide } : {}),
+    ...(exercise.targetNote ? { targetNote: exercise.targetNote } : {}),
     resolvedSets: resolvePlanExerciseSets(exercise),
   };
 }
 
-function toPublicWorkout(workout: PlanWorkoutFields & { _id: Types.ObjectId }): PlanWorkout {
+export function toPublicWorkout(workout: PlanWorkoutFields & { _id: Types.ObjectId }): PlanWorkout {
   return {
     id: String(workout._id),
     // Never a number (Dec 22): an old "אימון 2" reads as its letter.

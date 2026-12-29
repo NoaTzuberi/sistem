@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import type { PlanProgression, SetType, TrainingConfig } from '@sistem/types';
+import type { PerSide, PlanProgression, RepsUnit, SetType, TrainingConfig } from '@sistem/types';
 import { msg, type ServerMessage } from '../../i18n';
 import {
   SET_TYPE_IDS,
@@ -16,6 +16,10 @@ import {
   MIN_BLOCK_WEEKS,
   MAX_BLOCK_WEEKS,
   PROGRESSION_IDS,
+  PER_SIDE_IDS,
+  REPS_UNIT_IDS,
+  MAX_EXERCISE_LABEL_LENGTH,
+  MAX_EXERCISE_ALTERNATIVES,
 } from './plan.constants';
 import { isSunday } from './planWeek';
 import { parsePlanCardio } from '../cardio/cardio.validation';
@@ -63,6 +67,14 @@ export interface PlanExerciseInputFields {
   interval?: boolean;
   slotId?: string;
   progression?: PlanProgression;
+  label?: string;
+  setsMin?: number;
+  restMaxSec?: number;
+  durationMaxSec?: number;
+  repsUnit?: RepsUnit;
+  perSide?: PerSide;
+  targetNote?: string;
+  alternatives?: { exerciseId: string; label?: string }[];
 }
 
 export interface PlanWorkoutInputFields {
@@ -74,6 +86,8 @@ export interface PlanWorkoutInputFields {
   /** Set only for cardio (missing = strength). */
   kind?: 'cardio' | 'external';
   cardio?: PlanCardioFields;
+  /** The bank workout it was copied from (coach-only). */
+  bankTemplateId?: string;
   exercises: PlanExerciseInputFields[];
 }
 
@@ -185,6 +199,62 @@ function parseSetTargets(value: unknown, problems: ServerMessage[]): SetTargetIn
   return targets.length > 0 ? targets : undefined;
 }
 
+function readLabel(value: unknown, problems: ServerMessage[]): string | undefined {
+  if (isMissing(value) || value === '') return undefined;
+  if (typeof value !== 'string' || value.trim().length > MAX_EXERCISE_LABEL_LENGTH) {
+    problems.push(msg('plan_bank_field_invalid'));
+    return undefined;
+  }
+  return value.trim() || undefined;
+}
+
+/**
+ * Workout bank fields (Dec 29): her name, the tops of ranges, units and one-tap alternatives. A range top
+ * below its low end is refused; a top equal to it is dropped (no range).
+ */
+function parseBankFields(raw: Record<string, unknown>, low: { sets?: number; restSec?: number; durationSec?: number }, problems: ServerMessage[]) {
+  const label = readLabel(raw.label, problems);
+  const targetNote = readLabel(raw.targetNote, problems);
+  let setsMin = readNumber(raw, 'setsMin', msg('plan_field_sets'), COUNT, problems);
+  let restMaxSec = readNumber(raw, 'restMaxSec', msg('plan_field_rest'), SECONDS_FROM_ZERO, problems);
+  let durationMaxSec = readNumber(raw, 'durationMaxSec', msg('plan_field_duration'), COUNT, problems);
+  // setsMin sits BELOW sets (sets = the top, what the player plays).
+  if (setsMin !== undefined && low.sets !== undefined && setsMin > low.sets) problems.push(msg('plan_range_invalid'));
+  if (restMaxSec !== undefined && (low.restSec === undefined || restMaxSec < low.restSec)) problems.push(msg('plan_range_invalid'));
+  if (durationMaxSec !== undefined && (low.durationSec === undefined || durationMaxSec < low.durationSec)) problems.push(msg('plan_range_invalid'));
+  if (setsMin !== undefined && setsMin === low.sets) setsMin = undefined;
+  if (restMaxSec !== undefined && restMaxSec === low.restSec) restMaxSec = undefined;
+  if (durationMaxSec !== undefined && durationMaxSec === low.durationSec) durationMaxSec = undefined;
+
+  let repsUnit: RepsUnit | undefined;
+  if (!isMissing(raw.repsUnit) && raw.repsUnit !== '') {
+    if ((REPS_UNIT_IDS as readonly unknown[]).includes(raw.repsUnit)) repsUnit = raw.repsUnit === 'reps' ? undefined : (raw.repsUnit as RepsUnit);
+    else problems.push(msg('plan_bank_field_invalid'));
+  }
+  let perSide: PerSide | undefined;
+  if (!isMissing(raw.perSide) && raw.perSide !== '') {
+    if ((PER_SIDE_IDS as readonly unknown[]).includes(raw.perSide)) perSide = raw.perSide as PerSide;
+    else problems.push(msg('plan_bank_field_invalid'));
+  }
+  let alternatives: { exerciseId: string; label?: string }[] | undefined;
+  if (!isMissing(raw.alternatives)) {
+    const list = raw.alternatives;
+    if (!Array.isArray(list) || list.length > MAX_EXERCISE_ALTERNATIVES) problems.push(msg('plan_bank_field_invalid'));
+    else {
+      alternatives = [];
+      for (const item of list) {
+        if (!isRecord(item) || typeof item.exerciseId !== 'string' || !mongoose.isValidObjectId(item.exerciseId)) {
+          problems.push(msg('plan_bank_field_invalid'));
+          break;
+        }
+        alternatives.push({ exerciseId: item.exerciseId, label: readLabel(item.label, problems) });
+      }
+      if (alternatives.length === 0) alternatives = undefined;
+    }
+  }
+  return { label, targetNote, setsMin, restMaxSec, durationMaxSec, repsUnit, perSide, alternatives };
+}
+
 function parseExercise(raw: unknown, problems: ServerMessage[]): PlanExerciseInputFields | null {
   if (!isRecord(raw)) {
     problems.push(msg('plan_exercise_invalid'));
@@ -231,6 +301,14 @@ function parseExercise(raw: unknown, problems: ServerMessage[]): PlanExerciseInp
     else problems.push(msg('plan_progression_unknown'));
   }
 
+  // Ranges only on the simple row (a per-set row defines each set itself).
+  const bank = parseBankFields(raw, setTargets ? {} : { sets, restSec: targets.restSec, durationSec: targets.durationSec }, problems);
+  if (setTargets) {
+    bank.setsMin = undefined;
+    bank.restMaxSec = undefined;
+    bank.durationMaxSec = undefined;
+  }
+
   if (problems.length > before) return null;
 
   const exercise = { exerciseId: raw.exerciseId, sets, ...targets, setTargets, interval };
@@ -240,7 +318,11 @@ function parseExercise(raw: unknown, problems: ServerMessage[]): PlanExerciseInp
     return null;
   }
 
-  return { ...exercise, sets, id: optionalId(raw.id), notes, supersetGroup, slotId, progression };
+  return { ...exercise, sets, id: optionalId(raw.id), notes, supersetGroup, slotId, progression, ...withoutUndefined(bank) };
+}
+
+function withoutUndefined<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as Partial<T>;
 }
 
 /** Structure and per-exercise rules — what even a draft must satisfy to be saved. */
@@ -324,6 +406,11 @@ export function parseSavePlanPayload(body: unknown): ParseResult<SavePlanInput> 
         problems.push(msg('plan_slot_unknown'));
       }
     }
+    let bankTemplateId: string | undefined;
+    if (!isMissing(raw.bankTemplateId)) {
+      if (typeof raw.bankTemplateId === 'string' && mongoose.isValidObjectId(raw.bankTemplateId)) bankTemplateId = raw.bankTemplateId;
+      else problems.push(msg('plan_bank_field_invalid'));
+    }
     if (rawExercises.length > MAX_WORKOUT_EXERCISES) {
       problems.push(msg('plan_too_many_exercises', { max: MAX_WORKOUT_EXERCISES }));
     }
@@ -347,6 +434,7 @@ export function parseSavePlanPayload(body: unknown): ParseResult<SavePlanInput> 
       ...(!isCardio && !isExternal && workoutType && hiddenSlotIds ? { hiddenSlotIds } : {}),
       ...(isCardio && cardio ? { kind: 'cardio' as const, cardio } : {}),
       ...(isExternal ? { kind: 'external' as const } : {}),
+      ...(bankTemplateId && !isCardio && !isExternal ? { bankTemplateId } : {}),
       exercises,
     });
   });

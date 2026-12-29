@@ -11,6 +11,7 @@ import { findCoachLibraryIds } from '../exercises/exercise.service';
 import { isLinkableRecommendation } from '../aiRecommendations/aiRecommendation.service';
 import { Plan } from './plan.model';
 import { PlanNotFoundError, attachExerciseFacts, fillPlanIntros, toPublicPlan } from './plan.service';
+import { getExerciseFactsByIds } from '../exercises/exercise.service';
 import type { LeanPlan } from './plan.service';
 import { addDays, currentWeekStart, localDateString } from './planWeek';
 import { resolveWorkoutStatus } from './planStatus';
@@ -44,6 +45,9 @@ async function toCoachPlans(plans: LeanPlan[]): Promise<CoachPlan[]> {
     attachExerciseFacts(publicPlans),
   ]);
   const locked = new Set(startedPlanIds.map(String));
+  // Coach-only alternatives (workout bank): their library facts in one query.
+  const alternativeIds = new Set(plans.flatMap((plan) => plan.workouts.flatMap((w) => w.exercises.flatMap((e) => (e.alternatives ?? []).map((a) => String(a.exerciseId))))));
+  const alternativeFacts = alternativeIds.size > 0 ? await getExerciseFactsByIds([...alternativeIds]) : new Map();
 
   return publicPlans.map((plan, index) => {
     const { aiRecommendationId, splitId, workouts } = plans[index];
@@ -58,9 +62,23 @@ async function toCoachPlans(plans: LeanPlan[]): Promise<CoachPlan[]> {
           ...workout,
           ...(source?.workoutType ? { workoutType: source.workoutType } : {}),
           ...(source?.hiddenSlotIds?.length ? { hiddenSlotIds: [...source.hiddenSlotIds] } : {}),
+          ...(source?.bankTemplateId ? { bankTemplateId: String(source.bankTemplateId) } : {}),
           exercises: workout.exercises.map((exercise) => {
-            const { slotId, progression } = exercisesById.get(exercise.id) ?? {};
-            return { ...exercise, ...(slotId ? { slotId } : {}), ...(progression ? { progression } : {}) };
+            const { slotId, progression, alternatives } = exercisesById.get(exercise.id) ?? {};
+            return {
+              ...exercise,
+              ...(slotId ? { slotId } : {}),
+              ...(progression ? { progression } : {}),
+              ...(alternatives?.length
+                ? {
+                    alternatives: alternatives.map((alternative) => ({
+                      exerciseId: String(alternative.exerciseId),
+                      ...(alternative.label ? { label: alternative.label } : {}),
+                      exercise: alternativeFacts.get(String(alternative.exerciseId)),
+                    })),
+                  }
+                : {}),
+            };
           }),
         };
       }),

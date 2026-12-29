@@ -1,5 +1,5 @@
 import type { Types } from 'mongoose';
-import type { CardioMetric, CardioSport, PlanProgression, PlanStatus, SetType, WorkoutKind } from '@sistem/types';
+import type { CardioMetric, CardioSport, PerSide, PlanProgression, PlanStatus, RepsUnit, SetType, WorkoutKind } from '@sistem/types';
 import type { CardioStepFields } from '../cardio/cardio.types';
 
 // Units: weights kg, durations and rest seconds.
@@ -29,6 +29,24 @@ export interface PlanExerciseFields {
   slotId?: string;
   /** Coach-only: how it grows when its week is copied into the next weeks of a block. */
   progression?: PlanProgression;
+  /** Workout bank: the coach's own name for it (her Hebrew wording); missing = the library name. */
+  label?: string;
+  /** Workout bank: a sets range "2–3" = setsMin 2 + sets 3 (the player plays `sets`). */
+  setsMin?: number;
+  /** Workout bank: the top of a rest / time range ("60–90″", "45–60 שנ'"); restSec / durationSec = the low end. */
+  restMaxSec?: number;
+  durationMaxSec?: number;
+  repsUnit?: RepsUnit;
+  perSide?: PerSide;
+  /** Workout bank: her leftover cell text, verbatim ("(או 30 שניות)") — shown next to the target. */
+  targetNote?: string;
+  /** Coach-only: other exercises she can swap in with one tap. */
+  alternatives?: PlanExerciseAlternativeFields[];
+}
+
+export interface PlanExerciseAlternativeFields {
+  exerciseId: Types.ObjectId;
+  label?: string;
 }
 
 export interface PlanWorkoutFields {
@@ -43,6 +61,8 @@ export interface PlanWorkoutFields {
   kind?: WorkoutKind;
   /** A cardio workout's blocks (it has no exercises). */
   cardio?: PlanCardioFields;
+  /** Coach-only: the bank workout it was copied from ("מבנק האימונים"). */
+  bankTemplateId?: Types.ObjectId;
   exercises: (PlanExerciseFields & { _id: Types.ObjectId })[];
 }
 

@@ -18,7 +18,7 @@ describe('cells', () => {
   it('reads sets, rounds and blocks', () => {
     expect(parseSets('3')).toEqual({ min: 3, max: 3, unit: 'sets', extra: undefined });
     expect(parseSets('6 סבבים')).toMatchObject({ min: 6, unit: 'rounds' });
-    expect(parseSets("4 בלוקים (מקס' סבבים ב-4 דק')")).toMatchObject({ min: 4, unit: 'blocks', extra: "מקס' סבבים ב-4 דק'" });
+    expect(parseSets("4 בלוקים (מקס' סבבים ב-4 דק')")).toMatchObject({ min: 4, unit: 'blocks', extra: "(מקס' סבבים ב-4 דק')" });
     expect(parseSets('2-3')).toMatchObject({ min: 2, max: 3 });
   });
 
@@ -27,8 +27,11 @@ describe('cells', () => {
     expect(parseTarget('10 צעדים לכל כיוון')).toMatchObject({ kind: 'reps', min: 10, unit: 'steps', perSide: 'direction' });
     expect(parseTarget('30 שניות רצופות')).toMatchObject({ kind: 'time', minSec: 30, maxSec: 30 });
     expect(parseTarget('45-60 שניות')).toMatchObject({ kind: 'time', minSec: 45, maxSec: 60 });
-    expect(parseTarget("40 שנ' (20 שנ' לכל רגל)")).toMatchObject({ kind: 'time', minSec: 40, perSide: 'leg' });
-    expect(parseTarget('12-15 חזרות (או 30 שניות)')).toMatchObject({ kind: 'reps', min: 12, max: 15, extra: 'או 30 שניות' });
+    // Her bracket stays as written; it is never read into "per side".
+    expect(parseTarget("40 שנ' (20 שנ' לכל רגל)")).toEqual({ kind: 'time', minSec: 40, maxSec: 40, perSide: undefined, extra: "(20 שנ' לכל רגל)" });
+    expect(parseTarget('12-15 חזרות (או 30 שניות)')).toMatchObject({ kind: 'reps', min: 12, max: 15, extra: '(או 30 שניות)' });
+    // Her words stay: "רצופות" is kept, as written.
+    expect(parseTarget('30 שניות רצופות')).toMatchObject({ kind: 'time', minSec: 30, extra: 'רצופות' });
     expect(parseTarget('16-20 טפיחות (8-10 לכל צד)')).toMatchObject({ unit: 'taps', min: 16, max: 20 });
   });
 
@@ -48,6 +51,13 @@ describe('cells', () => {
     // A Hebrew "או" before the bracket only describes the bracket's options.
     const curl = parseExerciseName('כפיפת ברכיים במכונה בשכיבה או בישיבה (Lying / Seated Leg Curl)');
     expect(curl.parts[0].options.map((o) => o.en)).toEqual(['Lying Leg Curl', 'Seated Leg Curl']);
+    // One phrase (its order differs from the English): her Hebrew stays whole on every option.
+    expect(curl.parts[0].options.map((o) => o.he)).toEqual(['כפיפת ברכיים במכונה בשכיבה או בישיבה', 'כפיפת ברכיים במכונה בשכיבה או בישיבה']);
+    const press = parseExerciseName('לחיצת חזה בשכיבה עם משקולות יד או מוט (Flat Barbell / Dumbbell Bench Press)');
+    expect(press.parts[0].options[0]).toEqual({ he: 'לחיצת חזה בשכיבה עם משקולות יד או מוט', en: 'Flat Barbell Bench Press' });
+    // Full names on both sides pair up.
+    const squat = parseExerciseName('סקוואט קפיצה או סקוואט מהיר (Jump Squat / Fast Squat)');
+    expect(squat.parts[0].options).toEqual([{ he: 'סקוואט קפיצה', en: 'Jump Squat' }, { he: 'סקוואט מהיר', en: 'Fast Squat' }]);
 
     const stepUp = parseExerciseName('סטפ-אפ גבוה על קופסה/ספסל עם משקולות (Weighted Step-Up) או סקוואט בולגרי');
     expect(stepUp.parts[0].options).toEqual([{ he: 'סטפ-אפ גבוה על קופסה/ספסל עם משקולות', en: 'Weighted Step-Up' }, { he: 'סקוואט בולגרי' }]);

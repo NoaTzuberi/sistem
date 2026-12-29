@@ -39,3 +39,11 @@ export const BLOCK_PROGRESSION = {
   /** "שבוע קל": sets × 0.7, rounded, at least one; weights and reps stay as the week before. */
   deloadSetsFactor: 0.7,
 } as const;
+
+// Workout bank (Dec 29): how a target is counted, and what "per side" means in the coach's wording
+// ("לכל רגל / צד / כיוון / אות / תרגיל"). Shown next to the reps; the player still counts the number.
+export const REPS_UNIT_IDS = ['reps', 'steps', 'taps'] as const;
+export const PER_SIDE_IDS = ['leg', 'side', 'direction', 'letter', 'exercise'] as const;
+/** The coach's own name for an exercise (her wording from the bank), and its alternatives. */
+export const MAX_EXERCISE_LABEL_LENGTH = 120;
+export const MAX_EXERCISE_ALTERNATIVES = 5;

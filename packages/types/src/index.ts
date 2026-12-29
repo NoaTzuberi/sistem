@@ -369,11 +369,37 @@ export interface PlanExercise {
   slotId?: string;
   /** Coach-only: how it grows when its week is copied forward in a multi-week plan. */
   progression?: PlanProgression;
+  /** Workout bank: the coach's own name for it (shown instead of the library name). */
+  label?: string;
+  /** A sets range "2–3": setsMin 2, sets 3 (the player plays `sets`). */
+  setsMin?: number;
+  /** The top of a rest / time range: "60–90″" = restSec 60 + restMaxSec 90. */
+  restMaxSec?: number;
+  durationMaxSec?: number;
+  /** Missing = reps. */
+  repsUnit?: RepsUnit;
+  perSide?: PerSide;
+  /** Her leftover cell text, verbatim ("(או 30 שניות)", "רצופות") — shown next to the target. */
+  targetNote?: string;
+  /** Coach-only (trainee APIs leave it out). */
+  alternatives?: PlanExerciseAlternative[];
   resolvedSets: ResolvedPlanSet[];
 }
 
 /** A per-exercise progression rule of a multi-week plan: +2.5 kg or +1 rep per week. */
 export type PlanProgression = 'weight' | 'reps';
+
+/** Workout bank (Dec 29): what the reps count, and what "per side" means ("לכל רגל / צד / כיוון / אות / תרגיל"). */
+export type RepsUnit = 'reps' | 'steps' | 'taps';
+export type PerSide = 'leg' | 'side' | 'direction' | 'letter' | 'exercise';
+
+/** Coach-only: an exercise she can swap in with one tap (from the workout bank). */
+export interface PlanExerciseAlternative {
+  exerciseId: string;
+  /** The coach's own name for it; missing = the library name. */
+  label?: string;
+  exercise?: ExerciseFacts;
+}
 
 export interface PlanWorkout {
   id: string;
@@ -389,6 +415,8 @@ export interface PlanWorkout {
   /** Missing = strength. A cardio workout has no exercises; its blocks are in `cardio`. */
   kind?: WorkoutKind;
   cardio?: PlanCardio;
+  /** Coach-only: the bank workout it was copied from. */
+  bankTemplateId?: string;
   exercises: PlanExercise[];
 }
 
@@ -588,6 +616,15 @@ export interface PlanExerciseInput {
   slotId?: string;
   /** Multi-week plans: +2.5 kg / +1 rep per week when copied forward; omitted = none. */
   progression?: PlanProgression;
+  /** Workout bank fields (Dec 29) — see PlanExercise. */
+  label?: string;
+  setsMin?: number;
+  restMaxSec?: number;
+  durationMaxSec?: number;
+  repsUnit?: RepsUnit;
+  perSide?: PerSide;
+  targetNote?: string;
+  alternatives?: { exerciseId: string; label?: string }[];
 }
 
 export interface PlanWorkoutInput {
@@ -603,6 +640,8 @@ export interface PlanWorkoutInput {
   /** Omitted = strength. A cardio workout sends `cardio` and no exercises. */
   kind?: WorkoutKind;
   cardio?: PlanCardio;
+  /** The bank workout it was copied from (coach-only chip); null / omitted = none. */
+  bankTemplateId?: string | null;
   exercises: PlanExerciseInput[];
 }
 
@@ -2534,3 +2573,93 @@ export * from './coachConnect';
 import type { ReactionId, ReactionTargetType } from './coachConnect';
 // Her own activities (Dec 22).
 export * from './activities';
+
+// ---------------------------------------------------------------------------
+// Workout bank (Dec 29): ready workouts — Sistem's (system, published by the admin) and the coach's own.
+// A bank workout is a plan workout plus how it is found (location, type, level, equipment).
+// ---------------------------------------------------------------------------
+
+export type BankScope = 'system' | 'coach';
+export type BankStatus = 'draft' | 'published';
+export type BankLocation = 'gym' | 'home';
+/** Only for home: no equipment (bodyweight) or home gear (bands, TRX, dumbbells, bottles). */
+export type BankHomeEquipment = 'none' | 'home_gear';
+export type BankSubcategory = 'lower' | 'upper' | 'full_body' | 'glutes' | 'legs' | 'core' | 'back' | 'aerobic' | 'warmup';
+export type BankLevel = 'beginner' | 'experienced' | 'any';
+export type BankEquipment = 'barbell' | 'smith' | 'machines' | 'cables' | 'dumbbells' | 'bands' | 'loop_band' | 'trx' | 'bottles' | 'bench' | 'none';
+export type BankFocus = 'glutes' | 'legs' | 'core' | 'posterior' | 'unilateral' | 'power' | 'stability' | 'glute_finisher';
+
+/** A timed block: EMOM-style rounds (work / rest per station), AMRAP blocks, or the warm-up. */
+export interface BankCircuit {
+  kind: 'interval' | 'amrap' | 'warmup';
+  label?: string;
+  rounds?: number;
+  workSec?: number;
+  restSec?: number;
+  blocks?: number;
+  blockSec?: number;
+  restBetweenBlocksSec?: number;
+  totalMin?: number;
+}
+
+export interface BankTemplateSummary {
+  id: string;
+  scope: BankScope;
+  /** A system workout stays a draft (admin only) until the admin publishes it. */
+  status: BankStatus;
+  title: string;
+  /** A short line above the title ("אופציה 1", "גרסה A"). */
+  kicker?: string;
+  description?: string;
+  location: BankLocation;
+  homeEquipment?: BankHomeEquipment;
+  subcategory: BankSubcategory;
+  focus: BankFocus[];
+  level: BankLevel;
+  equipment: BankEquipment[];
+  durationMin?: number;
+  circuit?: BankCircuit;
+  exerciseCount: number;
+  setCount: number;
+  updatedAt: string;
+}
+
+/** An import choice to check: the sheet's name → the exercise chosen → the other candidates (admin only). */
+export interface BankReviewItem {
+  row: number;
+  sheetName: string;
+  chosen: string;
+  others: string[];
+}
+
+export interface BankTemplate extends BankTemplateSummary {
+  /** The workout as it copies into a plan (exercise facts and alternatives attached). */
+  workout: PlanWorkout;
+  /** The matching warm-up (same location / equipment), to add before it — or null. */
+  warmup: { id: string; title: string; workout: PlanWorkout } | null;
+  review?: BankReviewItem[];
+}
+
+export interface BankListResponse {
+  items: BankTemplateSummary[];
+  counts: { system: number; mine: number };
+}
+
+/** The bank fields a coach sets on her own workout (omitted = kept / derived). */
+export interface BankFieldsInput {
+  title?: string;
+  location?: BankLocation;
+  homeEquipment?: BankHomeEquipment | null;
+  subcategory?: BankSubcategory;
+  level?: BankLevel;
+}
+
+/** POST /coach/workout-bank — a plan workout saved to "שלי" ("שמירה לבנק שלי"). */
+export interface SaveToBankPayload extends BankFieldsInput {
+  workout: PlanWorkoutInput;
+}
+
+/** PUT /coach/workout-bank/:id — her own workout: its fields and / or its workout. */
+export interface UpdateBankTemplatePayload extends BankFieldsInput {
+  workout?: PlanWorkoutInput;
+}
