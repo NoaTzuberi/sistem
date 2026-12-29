@@ -45,6 +45,8 @@
 }
 
 .bank-type-icon {
+  /* The back icon's spine takes the tile's color (the tint here; the fill once chosen). */
+  --body-icon-spine: var(--bank-t);
   display: grid;
   place-items: center;
   width: 28px;
@@ -57,6 +59,7 @@
 
 /* On the chosen chip the tile turns a lighter shade of the fill. */
 .bank-type[aria-pressed='true'] .bank-type-icon {
+  --body-icon-spine: var(--bank-c);
   color: var(--bank-on);
   background-color: color-mix(in srgb, var(--bank-on) 22%, transparent);
 }

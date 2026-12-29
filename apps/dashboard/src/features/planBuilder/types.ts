@@ -1,4 +1,4 @@
-import type { ExerciseFacts, PerSide, PlanCardio, PlanProgression, RepsUnit, SetType } from '@sistem/types';
+import type { BankSubcategory, ExerciseFacts, PerSide, PlanCardio, PlanProgression, RepsUnit, SetType } from '@sistem/types';
 
 // The plan as it is being edited. Every item has a client `key` (stable across
 // renders, drags and saves); `id` appears once the server has stored the item.
@@ -72,8 +72,9 @@ export interface DraftWorkout {
    */
   kind?: 'cardio' | 'external';
   cardio?: PlanCardio;
-  /** Copied from this bank workout ("מבנק האימונים"). */
+  /** Copied from this bank workout ("מבנק האימונים"), and its type (the tab's icon). */
   bankTemplateId?: string;
+  bankSubcategory?: BankSubcategory;
   exercises: DraftExercise[];
 }
 

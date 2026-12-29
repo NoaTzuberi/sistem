@@ -42,6 +42,7 @@
 
 /* Its icon tile, filled with its color. */
 .workout-hero-icon {
+  --body-icon-spine: var(--workout-color);
   display: grid;
   flex: none;
   place-items: center;

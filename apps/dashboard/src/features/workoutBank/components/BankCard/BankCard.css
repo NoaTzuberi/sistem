@@ -68,6 +68,7 @@
 }
 
 .bank-card-icon {
+  --body-icon-spine: var(--bank-c);
   display: grid;
   flex: none;
   place-items: center;

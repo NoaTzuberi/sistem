@@ -1,6 +1,6 @@
 import { describePrescription, fill, rangeText, sharedCopy, useCopy, useLanguage } from '@sistem/shared';
 import type { BankCircuit, PlanExercise } from '@sistem/types';
-import { Icon } from '../../../../components/common/Icon/Icon';
+import { BodyIcon } from '../../../../components/common/BodyIcon/BodyIcon';
 import { workoutBankCopy } from '../../copy';
 import './BankCircuitCard.css';
 
@@ -26,7 +26,7 @@ export function BankCircuitCard({ circuit, stations }: BankCircuitCardProps) {
     <section className="bank-circuit">
       <header className="bank-circuit-head">
         <span className="bank-circuit-icon">
-          <Icon name="bolt" />
+          <BodyIcon name="aerobic" />
         </span>
         <div>
           <b className="bank-circuit-title">

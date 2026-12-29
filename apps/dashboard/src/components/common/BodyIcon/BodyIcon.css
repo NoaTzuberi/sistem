@@ -1,0 +1,25 @@
+.body-icon {
+  flex: none;
+  width: var(--size-body-icon-md);
+  height: var(--size-body-icon-md);
+}
+
+.body-icon-sm {
+  width: var(--size-body-icon-sm);
+  height: var(--size-body-icon-sm);
+}
+
+.body-icon-lg {
+  width: var(--size-body-icon-lg);
+  height: var(--size-body-icon-lg);
+}
+
+.body-icon-xl {
+  width: var(--size-body-icon-xl);
+  height: var(--size-body-icon-xl);
+}
+
+/* The back icon's spine is drawn in its tile's color: each tile sets --body-icon-spine to its own background. */
+.body-icon-spine {
+  stroke: var(--body-icon-spine, var(--color-card));
+}

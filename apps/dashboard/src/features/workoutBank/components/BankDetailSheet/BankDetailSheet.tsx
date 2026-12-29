@@ -1,9 +1,10 @@
-import { fill, useCopy, useLanguage } from '@sistem/shared';
+import { bodyIconForSubcategory, fill, useCopy, useLanguage } from '@sistem/shared';
+import { BodyIcon } from '../../../../components/common/BodyIcon/BodyIcon';
 import { Icon } from '../../../../components/common/Icon/Icon';
 import { SideSheet } from '../../../../components/common/SideSheet/SideSheet';
 import { StateLine } from '../../../../components/common/StateLine/StateLine';
 import { Switch } from '../../../../components/common/Switch/Switch';
-import { typeIcon, typeTone } from '../../data/bankTones';
+import { typeTone } from '../../data/bankTones';
 import { displayTitle, exerciseNumbers, placeAndLevel } from '../../data/bankText';
 import type { BankTemplateState } from '../../hooks/useBankTemplate';
 import { BankCircuitCard } from '../BankCircuitCard/BankCircuitCard';
@@ -37,7 +38,7 @@ export function BankDetailSheet({ isOpen, detail, isAdmin, onClose, onAdd, onDup
   const hero = template ? (
     <div className="bank-detail-hero" data-bank-tone={typeTone(template.subcategory)}>
       <span className="bank-detail-icon">
-        <Icon name={typeIcon(template.subcategory)} />
+        <BodyIcon name={bodyIconForSubcategory(template.subcategory) ?? 'full'} size="xl" />
       </span>
       {template.kicker && (
         <span className="bank-detail-kicker" dir="auto">
@@ -132,7 +133,7 @@ export function BankDetailSheet({ isOpen, detail, isAdmin, onClose, onAdd, onDup
           {template.warmup && (
             <div className="bank-detail-warmup">
               <span className="bank-detail-warmup-icon">
-                <Icon name="flame" />
+                <BodyIcon name="warmup" />
               </span>
               <div className="bank-detail-warmup-text">
                 <b>{copy.warmupTitle}</b>

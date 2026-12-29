@@ -78,12 +78,7 @@ export const ICON_PATHS = {
     'M3 3l18 18',
   ],
   undo: ['M9 14L4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 0 11H11'],
-  // Workout bank (Dec 29, the approved prototype): types, places, equipment, rows.
-  leg: ['M9 3v8l-3 10M15 3v8l3 10M9 11h6'],
-  arm: ['M5 19c0-6 3-9 7-9 2 0 3-2 3-4M15 6l3-2M12 10c3 0 6 2 7 6'],
-  glute: ['M5 8c0 8 3 12 7 12s7-4 7-12M12 10v10'],
-  core: ['M12 4a5 5 0 0 1 5 5v6a5 5 0 0 1-10 0V9a5 5 0 0 1 5-5z', 'M12 4v16M7 10h10M7 14h10'],
-  bolt: ['M13 2L4 14h7l-1 8 9-12h-7z'],
+  // Workout bank (Dec 29, the approved prototype): places, equipment, rows. Workout types use BodyIcon.
   gym: ['M3 10v4M21 10v4M6 7v10M18 7v10M6 12h12'],
   home: ['M4 11l8-7 8 7v9H4z', 'M10 20v-6h4v6'],
   grid: [

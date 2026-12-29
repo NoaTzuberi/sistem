@@ -1,4 +1,5 @@
-import { cardioMinutesLabel, cardioTotals, dayName, fill, useCopy, useLanguage } from '@sistem/shared';
+import { bodyIconForWorkout, cardioMinutesLabel, cardioTotals, dayName, fill, useCopy, useLanguage } from '@sistem/shared';
+import { BodyIcon } from '../../../../components/common/BodyIcon/BodyIcon';
 import { Icon } from '../../../../components/common/Icon/Icon';
 import { workoutSetCount } from '../../data/planStats';
 import { workoutTabId } from '../../data/workoutTabs';
@@ -42,6 +43,7 @@ export function WorkoutTabs({ workouts, selectedKey, issueKeys, panelId, onSelec
           const isSelected = workout.key === selectedKey;
           const isCardio = workout.kind === 'cardio' && workout.cardio !== undefined;
           const isExternal = workout.kind === 'external';
+          const bodyIcon = bodyIconForWorkout(workout);
           const counts = isExternal
             ? copy.external.tabMeta
             : isCardio && workout.cardio
@@ -60,8 +62,9 @@ export function WorkoutTabs({ workouts, selectedKey, issueKeys, panelId, onSelec
               tabIndex={isSelected ? 0 : -1}
               onClick={() => onSelect(workout.key)}
             >
+              {/* Its body-region icon when its type is known (a bank or typed workout), else its letter. */}
               <span className="workout-tab-dot" aria-hidden="true">
-                {workoutLetter(index)}
+                {bodyIcon ? <BodyIcon name={bodyIcon} /> : workoutLetter(index)}
               </span>
               <span className="workout-tab-text">
                 <bdi className="workout-tab-name">{workout.title.trim() || workoutLetter(index)}</bdi>

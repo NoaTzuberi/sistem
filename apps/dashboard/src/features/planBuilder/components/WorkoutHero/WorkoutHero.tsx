@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { dayNames, useCopy, useLanguage, workoutTypeLabel } from '@sistem/shared';
+import { bodyIconForWorkout, dayNames, useCopy, useLanguage, workoutTypeLabel } from '@sistem/shared';
+import { BodyIcon } from '../../../../components/common/BodyIcon/BodyIcon';
 import type { TrainingConfig, WorkoutTypeConfig } from '@sistem/types';
 import { ActionMenu } from '../../../../components/common/ActionMenu/ActionMenu';
 import { Icon } from '../../../../components/common/Icon/Icon';
@@ -55,6 +56,8 @@ export function WorkoutHero({ workout, config, type, letter, defaultTitle, autoF
   // THIS workout's note, always in view inside the workout (Dec 22: a note behind a chip, next to the
   // plan-wide box below, read as "one note copied to every workout").
   const notesId = useId();
+  // Its body-region icon when its type is known (a bank or typed workout, cardio's pulse).
+  const bodyIcon = bodyIconForWorkout(workout);
 
   return (
     <div className="workout-hero">
@@ -64,7 +67,7 @@ export function WorkoutHero({ workout, config, type, letter, defaultTitle, autoF
       <div className="workout-hero-top">
         {/* The workout's icon tile in its color (its letter is on its tab). */}
         <span className="workout-hero-icon" aria-hidden="true" data-letter={letter}>
-          <Icon name={workout.kind === 'cardio' ? 'pulse' : workout.kind === 'external' ? 'calendar' : 'dumbbell'} />
+          {bodyIcon ? <BodyIcon name={bodyIcon} size="lg" /> : <Icon name={workout.kind === 'external' ? 'calendar' : 'dumbbell'} />}
         </span>
         <WorkoutNameField workout={workout} defaultTitle={defaultTitle} autoFocus={autoFocusTitle} onCommit={(title) => onChange({ ...workout, title })} />
         {onSaveToBank && (

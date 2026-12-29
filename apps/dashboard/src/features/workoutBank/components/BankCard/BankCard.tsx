@@ -1,7 +1,8 @@
-import { bankEquipmentLabel, bankFocusLabel, bankLevelLabel, bankPlaceLabel, sharedCopy, useCopy, useLanguage } from '@sistem/shared';
+import { bankEquipmentLabel, bankFocusLabel, bankLevelLabel, bankPlaceLabel, bodyIconForSubcategory, sharedCopy, useCopy, useLanguage } from '@sistem/shared';
+import { BodyIcon } from '../../../../components/common/BodyIcon/BodyIcon';
 import type { BankTemplateSummary } from '@sistem/types';
 import { Icon } from '../../../../components/common/Icon/Icon';
-import { EQUIPMENT_ICONS, typeIcon, typeTone } from '../../data/bankTones';
+import { EQUIPMENT_ICONS, typeTone } from '../../data/bankTones';
 import { cardKicker, displayTitle } from '../../data/bankText';
 import { workoutBankCopy } from '../../copy';
 import '../../bankTones.css';
@@ -25,7 +26,7 @@ export function BankCard({ item, onOpen }: BankCardProps) {
     <button className="bank-card" type="button" data-bank-tone={typeTone(item.subcategory)} onClick={() => onOpen(item.id)}>
       <span className="bank-card-head">
         <span className="bank-card-icon">
-          <Icon name={typeIcon(item.subcategory)} />
+          <BodyIcon name={bodyIconForSubcategory(item.subcategory) ?? 'full'} size="lg" />
         </span>
         <span className="bank-card-titles">
           {kicker && (

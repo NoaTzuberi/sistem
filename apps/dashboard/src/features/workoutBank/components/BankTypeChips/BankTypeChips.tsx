@@ -1,4 +1,5 @@
-import { bankSubcategoryLabel, useCopy, useLanguage } from '@sistem/shared';
+import { bankSubcategoryLabel, bodyIconForSubcategory, useCopy, useLanguage } from '@sistem/shared';
+import { BodyIcon } from '../../../../components/common/BodyIcon/BodyIcon';
 import type { BankSubcategory } from '@sistem/types';
 import { Icon } from '../../../../components/common/Icon/Icon';
 import { TYPE_FILTERS } from '../../data/bankTones';
@@ -30,11 +31,16 @@ export function BankTypeChips({ type, available, onChange }: BankTypeChipsProps)
           onClick={() => onChange(filter.id)}
         >
           <span className="bank-type-icon">
-            <Icon name={filter.icon} size="sm" />
+            <TypeIcon id={filter.id} />
           </span>
           {bankSubcategoryLabel(filter.id, language)}
         </button>
       ))}
     </div>
   );
+}
+
+function TypeIcon({ id }: { id: BankSubcategory | 'all' }) {
+  const body = bodyIconForSubcategory(id);
+  return body ? <BodyIcon name={body} size="sm" /> : <Icon name="grid" size="sm" />;
 }

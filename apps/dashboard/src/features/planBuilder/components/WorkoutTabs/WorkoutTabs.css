@@ -37,8 +37,9 @@
   transform: scale(0.97);
 }
 
-/* The colored letter tile (Karantina). */
+/* The colored letter tile (Karantina), or its body-region icon (the spine in the tile's color). */
 .workout-tab-dot {
+  --body-icon-spine: var(--workout-color-soft);
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -103,6 +104,7 @@
 }
 
 .workout-tab[aria-selected='true'] .workout-tab-dot {
+  --body-icon-spine: var(--workout-color);
   color: var(--workout-on); /* contrast-ignore: owner — white on the exact pink / purple, ink on orange / blue (2026-11-10) */
   background-color: var(--workout-color);
 }

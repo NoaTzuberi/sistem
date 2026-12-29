@@ -30,6 +30,7 @@
 }
 
 .bank-detail-icon {
+  --body-icon-spine: var(--bank-c);
   display: grid;
   place-items: center;
   width: var(--size-bank-hero-icon);

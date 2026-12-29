@@ -54,6 +54,7 @@ export function draftWorkoutFrom(workout: PlanWorkout): DraftWorkout {
     workoutType: workout.workoutType,
     hiddenSlotIds: workout.hiddenSlotIds,
     bankTemplateId: workout.bankTemplateId,
+    bankSubcategory: workout.bankSubcategory,
     ...(workout.kind === 'cardio' && workout.cardio ? { kind: 'cardio' as const, cardio: workout.cardio } : {}),
     ...(workout.kind === 'external' ? { kind: 'external' as const } : {}),
     exercises: workout.exercises.map(draftExerciseFrom),
@@ -88,6 +89,7 @@ export function bankWorkoutToDraft(template: BankTemplate, withWarmup: boolean):
     title: planTitleFor(template),
     dayOfWeek: undefined,
     bankTemplateId: template.id,
+    bankSubcategory: template.subcategory,
     exercises: [...warmup, ...workout.exercises.map(fresh)],
   };
 }
@@ -184,6 +186,7 @@ export function toPayload(draft: PlanDraft): SavePlanPayload {
       ...(workout.kind === 'cardio' && workout.cardio ? { kind: 'cardio' as const, cardio: workout.cardio } : {}),
       ...(workout.kind === 'external' ? { kind: 'external' as const } : {}),
       ...(workout.bankTemplateId && !workout.kind ? { bankTemplateId: workout.bankTemplateId } : {}),
+      ...(workout.bankSubcategory && !workout.kind ? { bankSubcategory: workout.bankSubcategory } : {}),
       exercises: workout.kind === 'external' ? [] : workout.exercises.map(exerciseToInput),
     })),
   };
